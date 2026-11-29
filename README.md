@@ -1,5 +1,7 @@
 # EzShop 简易商店
 
+[![测试](https://github.com/Hoshiikunn/EzShop/actions/workflows/maven.yml/badge.svg)](https://github.com/Hoshiikunn/EzShop/actions/workflows/maven.yml)
+
 ### 介绍
 
 由 Hoshiikunn (星井ほしいくん) 开发的 “简易商店” **个人练手**项目。
