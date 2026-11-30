@@ -52,20 +52,22 @@ public final class AddressUtils {
      * @return 归属地描述，如 中国 广东省 深圳市 电信
      */
     public static synchronized String getRealAddress(String ip) {
-        // 空值与 IPv6 暂不解析
-        if (StrUtil.isBlank(ip) || StrUtil.contains(ip, ':')) {
-            return UNKNOWN;
-        }
-        // 内网 IP 无需查询
-        if (NetUtil.isInnerIP(ip)) {
-            return INNER_IP;
-        }
         try {
+            // 空值与 IPv6 暂不解析
+            if (StrUtil.isBlank(ip) || StrUtil.contains(ip, ':')) {
+                return UNKNOWN;
+            }
+            // 内网 IP 无需查询
+            if (NetUtil.isInnerIP(ip)) {
+                return INNER_IP;
+            }
+
             Searcher s = getSearcher();
             // 数据文件缺失或加载失败时降级
             if (s == null) {
                 return UNKNOWN;
             }
+
             // 查询并格式化归属地
             return formatRegion(s.search(ip));
         } catch (Exception e) {
