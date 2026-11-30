@@ -29,6 +29,11 @@
             <!-- 仅开发 不打包 -->
             <optional>true</optional>
         </dependency>
+        <!-- Mockito 静态方法 mock 支持 -->
+        <dependency>
+            <groupId>org.mockito</groupId>
+            <artifactId>mockito-inline</artifactId>
+        </dependency>
         <!-- Redis -->
         <dependency>
             <groupId>org.springframework.boot</groupId>
