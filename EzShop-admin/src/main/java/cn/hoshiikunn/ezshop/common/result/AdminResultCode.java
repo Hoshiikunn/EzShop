@@ -13,6 +13,7 @@ import lombok.Getter;
  *     <li>102 - 用户模块 </li>
  *     <li>103 - 角色模块 </li>
  *     <li>104 - 菜单模块 </li>
+ *     <li>105 - OSS模块 </li>
  * </ul>
  */
 @Getter
@@ -64,6 +65,12 @@ public enum AdminResultCode implements IResultCode {
     MENU_VISIBLE_NOT_ALLOWED(104014, "菜单不可设置可见性"),
     MENU_OPEN_STYLE_NOT_ALLOWED(104015, "菜单不可设置打开方式"),
     MENU_ICON_NOT_ALLOWED(104016, "菜单不可设置图标"),
+
+    // ==================== OSS模块 - 105 ====================
+    FILE_CANNOT_BE_EMPTY(105001, "文件不能为空"),
+    FILE_TYPE_NOT_SUPPORTED(105002, "文件类型不支持"),
+    OSS_CONFIG_NOT_EXIST(105003, "OSS配置不存在");
+
     ;
 
     // 响应码
