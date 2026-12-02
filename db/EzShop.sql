@@ -1,6 +1,6 @@
 /*==============================================================*/
 /* DBMS name:      MySQL 5.0                                    */
-/* Created on:     2026/11/27 16:42:50                          */
+/* Created on:     2026/12/2 22:05:15                           */
 /*==============================================================*/
 
 
@@ -17,6 +17,10 @@ drop index idx_pid on sys_menu;
 drop table if exists sys_menu;
 
 drop table if exists sys_oper_log;
+
+drop index uk_config_key on sys_oss_config;
+
+drop table if exists sys_oss_config;
 
 drop index uk_role_key on sys_role;
 
@@ -147,6 +151,42 @@ create table sys_oper_log
 );
 
 alter table sys_oper_log comment '操作日志表';
+
+/*==============================================================*/
+/* Table: sys_oss_config                                        */
+/*==============================================================*/
+create table sys_oss_config
+(
+   id                   bigint not null comment '配置ID',
+   config_name          varchar(50) not null comment '配置名称',
+   config_key           varchar(64) not null comment '配置键',
+   provider             varchar(32) not null comment '服务商',
+   endpoint             varchar(255) not null comment '接入域名',
+   region               varchar(64) comment '地域',
+   bucket_name          varchar(64) not null comment '存储桶名称',
+   prefix               varchar(255) comment '对象键前缀',
+   domain               varchar(255) comment '访问域名',
+   access_key           varchar(128) not null comment 'AccessKey',
+   secret_key           varchar(255) not null comment 'SecretKey',
+   is_default           tinyint not null default 0 comment '是否默认 0-否 1-是',
+   status               tinyint not null default 1 comment '状态 0-禁用 1-启用',
+   remark               varchar(255) comment '备注',
+   creator              bigint comment '创建者',
+   create_time          datetime comment '创建时间',
+   updater              bigint comment '更新者',
+   update_time          datetime comment '更新时间',
+   primary key (id)
+);
+
+alter table sys_oss_config comment 'OSS 存储配置表';
+
+/*==============================================================*/
+/* Index: uk_config_key                                         */
+/*==============================================================*/
+create unique index uk_config_key on sys_oss_config
+(
+   config_key
+);
 
 /*==============================================================*/
 /* Table: sys_role                                              */
