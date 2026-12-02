@@ -9,8 +9,9 @@ import javax.servlet.http.HttpServletRequest;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 
 /**
- * 客户端 IP 工具测试类
+ * IP 工具测试类
  */
+@DisplayName("IP 工具")
 public class IpUtilsTest {
 
     @Test
