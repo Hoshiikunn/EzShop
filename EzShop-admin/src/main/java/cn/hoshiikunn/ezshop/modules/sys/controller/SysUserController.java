@@ -96,7 +96,7 @@ public class SysUserController {
     @PostMapping("/{id}/reset/password")
     @Operation(summary = "重置用户密码")
     @OperLog(module = "用户管理", operation = "重置用户密码")
-    @RequiresPermissions("sys:user:reset-password")
+    @RequiresPermissions("sys:user:reset:password")
     public Result<SysUserResetPasswordVO> resetPassword(@PathVariable Long id) {
         SysUserResetPasswordVO vo = userService.resetPassword(id);
 

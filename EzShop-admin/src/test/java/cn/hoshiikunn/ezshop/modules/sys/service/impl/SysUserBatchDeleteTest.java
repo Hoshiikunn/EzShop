@@ -38,7 +38,7 @@ import static org.mockito.Mockito.*;
 @DisplayName("用户批量删除")
 @ExtendWith(MockitoExtension.class)
 @MockitoSettings(strictness = Strictness.LENIENT)
-public class SysUserServiceImplTest {
+public class SysUserBatchDeleteTest {
 
     /**
      * 操作人ID
