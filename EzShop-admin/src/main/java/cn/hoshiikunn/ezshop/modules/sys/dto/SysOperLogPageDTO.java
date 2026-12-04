@@ -10,6 +10,9 @@ import org.springframework.format.annotation.DateTimeFormat;
 
 import java.util.Date;
 
+/**
+ * 操作日志分页条件查询参数
+ */
 @Data
 @EqualsAndHashCode(callSuper = true)
 @Schema(description = "操作日志分页条件查询参数")
