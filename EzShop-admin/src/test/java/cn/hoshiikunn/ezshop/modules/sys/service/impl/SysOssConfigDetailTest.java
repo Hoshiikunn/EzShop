@@ -22,10 +22,7 @@ import java.util.Arrays;
 import java.util.Date;
 
 import static cn.hoshiikunn.ezshop.common.result.AdminResultCode.OSS_CONFIG_NOT_EXIST;
-import static org.junit.jupiter.api.Assertions.assertAll;
-import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.junit.jupiter.api.Assertions.assertFalse;
-import static org.junit.jupiter.api.Assertions.assertThrows;
+import static org.junit.jupiter.api.Assertions.*;
 import static org.mockito.Mockito.when;
 
 /**
@@ -66,17 +63,9 @@ public class SysOssConfigDetailTest {
                 SysOssConfigEntity.class);
     }
 
-    /**
-     * Given 库中存在 1 条配置，可展示字段全部有值：
-     *       id、配置名称、配置键、服务商、接入域名、地域、存储桶、对象键前缀、访问域名、
-     *       AccessKey ID、是否默认、状态、备注、创建时间、更新时间
-     * When  按 ID 调用 getOssConfigInfo() 查询详情
-     * Then  返回该条配置，可展示字段逐项回显，AccessKey ID 原样返回，供修改表单回填
-     */
     @Test
     @DisplayName("存在 可展示字段逐项回显，AccessKey ID 原样")
     void shouldReturnDisplayFieldsWhenConfigExists() {
-        // given
         Date createTime = new Date();
         Date updateTime = new Date();
         SysOssConfigEntity config = config(1L, "aliyun-prod", DEFAULT, ENABLED);
@@ -88,10 +77,8 @@ public class SysOssConfigDetailTest {
         config.setUpdateTime(updateTime);
         when(dao.selectById(1L)).thenReturn(config);
 
-        // when
         SysOssConfigVO vo = service.getOssConfigInfo(1L);
 
-        // then
         assertAll(
                 () -> assertEquals(1L, vo.getId()),
                 () -> assertEquals("阿里云-生产", vo.getConfigName()),
@@ -111,21 +98,13 @@ public class SysOssConfigDetailTest {
         );
     }
 
-    /**
-     * Given 库中存在 1 条配置，SecretKey 有值
-     * When  按 ID 调用 getOssConfigInfo() 查询详情
-     * Then  返回的记录不包含 secretKey 字段，序列化后的响应中也不含 SecretKey 明文
-     */
     @Test
     @DisplayName("密钥 详情不携带 SecretKey")
     void shouldHideSecretKeyWhenQueryingDetail() throws Exception {
-        // given
         when(dao.selectById(1L)).thenReturn(config(1L, "aliyun-prod", DEFAULT, ENABLED));
 
-        // when
         SysOssConfigVO vo = service.getOssConfigInfo(1L);
 
-        // then
         assertFalse(Arrays.stream(SysOssConfigVO.class.getDeclaredFields())
                 .anyMatch(field -> "secretKey".equals(field.getName())), "VO 不得声明 secretKey 字段");
         String json = new ObjectMapper().writeValueAsString(vo);
@@ -133,18 +112,11 @@ public class SysOssConfigDetailTest {
         assertFalse(json.contains(RAW_SECRET), json);
     }
 
-    /**
-     * Given 按 ID 查询的配置在库中不存在
-     * When  调用 getOssConfigInfo() 查询详情
-     * Then  抛出『OSS配置不存在』业务异常
-     */
     @Test
     @DisplayName("不存在 抛出 OSS配置不存在")
     void shouldThrowWhenConfigDoesNotExist() {
-        // given
         when(dao.selectById(1L)).thenReturn(null);
 
-        // when + then
         BusinessException e = assertThrows(BusinessException.class,
                 () -> service.getOssConfigInfo(1L));
 
@@ -152,21 +124,13 @@ public class SysOssConfigDetailTest {
         assertEquals(OSS_CONFIG_NOT_EXIST.getMsg(), e.getMsg());
     }
 
-    /**
-     * Given 库中存在 1 条禁用状态的配置
-     * When  按 ID 调用 getOssConfigInfo() 查询详情
-     * Then  正常返回该条配置，详情查询不按状态过滤
-     */
     @Test
     @DisplayName("状态 禁用配置也可查看")
     void shouldReturnDisabledConfigWhenQueryingDetail() {
-        // given
         when(dao.selectById(1L)).thenReturn(config(1L, "aliyun-prod", NOT_DEFAULT, DISABLED));
 
-        // when
         SysOssConfigVO vo = service.getOssConfigInfo(1L);
 
-        // then
         assertEquals(DISABLED, vo.getStatus());
     }
 

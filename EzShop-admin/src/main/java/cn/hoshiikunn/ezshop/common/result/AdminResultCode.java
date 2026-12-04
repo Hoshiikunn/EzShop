@@ -69,7 +69,10 @@ public enum AdminResultCode implements IResultCode {
     // ==================== OSS模块 - 105 ====================
     FILE_CANNOT_BE_EMPTY(105001, "文件不能为空"),
     FILE_TYPE_NOT_SUPPORTED(105002, "文件类型不支持"),
-    OSS_CONFIG_NOT_EXIST(105003, "OSS配置不存在");
+    OSS_CONFIG_NOT_EXIST(105003, "OSS配置不存在"),
+    DEFAULT_CONFIG_CANNOT_DISABLE(105004, "无法禁用默认配置"),
+    OSS_CONFIG_KEY_EXISTS(105005, "OSS配置键已存在"),
+    OSS_CONFIG_NAME_EXISTS(105006, "OSS配置名称已存在"),
 
     ;
 
