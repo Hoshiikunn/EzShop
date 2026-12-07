@@ -52,4 +52,11 @@ public interface SysOssConfigService extends BaseService<SysOssConfigEntity> {
      * @param dto OSS配置更换凭证参数
      */
     void changeOssConfigCredential(SysOssConfigCredentialDTO dto);
+
+    /**
+     * 删除OSS配置
+     *
+     * @param id 配置ID
+     */
+    void deleteOssConfig(Long id);
 }

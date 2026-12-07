@@ -137,4 +137,18 @@ public class SysOssConfigServiceImpl extends BaseServiceImpl<SysOssConfigDao, Sy
             throw new BusinessException(OSS_CONFIG_NOT_EXIST);
         }
     }
+
+    @Override
+    public void deleteOssConfig(Long id) {
+        // 检查配置存在性
+        SysOssConfigEntity config = this.getById(id);
+        if (config == null) {
+            throw new BusinessException(OSS_CONFIG_NOT_EXIST, "被删除的OSS配置不存在");
+        }
+
+        boolean removed = this.removeById(id);
+        if (!removed) {
+            throw new BusinessException(OSS_CONFIG_NOT_EXIST, "被删除的OSS配置不存在");
+        }
+    }
 }

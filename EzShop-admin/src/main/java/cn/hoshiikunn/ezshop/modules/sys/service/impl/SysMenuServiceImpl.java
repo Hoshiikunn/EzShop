@@ -163,7 +163,7 @@ public class SysMenuServiceImpl extends BaseServiceImpl<SysMenuDao, SysMenuEntit
         // 菜单存在性
         SysMenuEntity entity = this.getById(id);
         if (entity == null) {
-            throw new BusinessException(MENU_NOT_FOUND);
+            throw new BusinessException(MENU_NOT_FOUND, "被删除的菜单不存在");
         }
 
         // 存在子菜单不允许删除
