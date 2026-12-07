@@ -97,7 +97,7 @@ public class SysOssConfigListTest {
     }
 
     @Test
-    @DisplayName("字段映射 可展示字段逐项一致，AccessKey 原样回显")
+    @DisplayName("字段映射 可展示字段逐项一致")
     void shouldMapDisplayFieldsWhenListingConfigs() {
         Date createTime = new Date();
         Date updateTime = new Date();
@@ -121,7 +121,6 @@ public class SysOssConfigListTest {
                 () -> assertEquals("ALIYUN", vo.getProvider()),
                 () -> assertEquals("https://oss-cn-shenzhen.aliyuncs.com", vo.getEndpoint()),
                 () -> assertEquals("ezshop", vo.getBucketName()),
-                () -> assertEquals("LTAI5tBr31XcMkcY", vo.getAccessKey()),
                 () -> assertEquals(ENABLED, vo.getStatus()),
                 () -> assertEquals(updateTime, vo.getUpdateTime())
         );
@@ -141,8 +140,8 @@ public class SysOssConfigListTest {
     }
 
     @Test
-    @DisplayName("密钥 列表不携带 SecretKey")
-    void shouldHideSecretKeyWhenListingConfigs() throws Exception {
+    @DisplayName("凭证 列表不携带 AccessKey 与 SecretKey")
+    void shouldHideCredentialsWhenListingConfigs() throws Exception {
         when(dao.selectList(any())).thenReturn(Collections.singletonList(
                 config(1L, "aliyun-prod", ENABLED)));
 
@@ -150,9 +149,12 @@ public class SysOssConfigListTest {
 
         SysOssConfigListVO vo = result.get(0);
         assertFalse(Arrays.stream(SysOssConfigListVO.class.getDeclaredFields())
-                .anyMatch(field -> "secretKey".equals(field.getName())), "VO 不得声明 secretKey 字段");
+                .anyMatch(field -> "accessKey".equals(field.getName())
+                        || "secretKey".equals(field.getName())), "VO 不得声明凭证字段");
         String json = new ObjectMapper().writeValueAsString(vo);
+        assertFalse(json.contains("accessKey"), json);
         assertFalse(json.contains("secretKey"), json);
+        assertFalse(json.contains("LTAI5tBr31XcMkcY"), json);
         assertFalse(json.contains(RAW_SECRET), json);
     }
 
