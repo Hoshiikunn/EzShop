@@ -6,6 +6,7 @@ import cn.hoshiikunn.ezshop.modules.sys.dao.SysRoleDao;
 import cn.hoshiikunn.ezshop.modules.sys.dto.SysRoleDTO;
 import cn.hoshiikunn.ezshop.modules.sys.dto.SysRolePageDTO;
 import cn.hoshiikunn.ezshop.modules.sys.dto.SysRoleStatusDTO;
+import cn.hoshiikunn.ezshop.modules.sys.entity.SysOssConfigEntity;
 import cn.hoshiikunn.ezshop.modules.sys.entity.SysRoleEntity;
 import cn.hoshiikunn.ezshop.modules.sys.service.SysRoleMenuService;
 import cn.hoshiikunn.ezshop.modules.sys.service.SysRoleService;
@@ -168,14 +169,10 @@ public class SysRoleServiceImpl extends BaseServiceImpl<SysRoleDao, SysRoleEntit
         }
 
         // 更新角色状态
-        SysRoleEntity updateEntity = new SysRoleEntity();
-        updateEntity.setId(roleEntity.getId());
-        updateEntity.setStatus(dto.getStatus());
-
-        boolean updated = this.updateById(updateEntity);
-        if (!updated) {
-            throw new BusinessException(ROLE_NOT_FOUND, "被变更的角色不存在");
-        }
+        this.lambdaUpdate()
+                .eq(SysRoleEntity::getId, dto.getId())
+                .set(SysRoleEntity::getStatus, dto.getStatus())
+                .update();
     }
 
     @Override
