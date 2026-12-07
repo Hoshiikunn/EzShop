@@ -5,8 +5,11 @@ import cn.hoshiikunn.ezshop.modules.sys.dao.SysOssConfigDao;
 import cn.hoshiikunn.ezshop.modules.sys.dto.SysOssConfigStatusDTO;
 import cn.hoshiikunn.ezshop.modules.sys.entity.SysOssConfigEntity;
 import com.baomidou.mybatisplus.core.MybatisConfiguration;
+import com.baomidou.mybatisplus.core.conditions.Wrapper;
+import com.baomidou.mybatisplus.core.conditions.update.LambdaUpdateWrapper;
 import com.baomidou.mybatisplus.core.metadata.TableInfoHelper;
 import org.apache.ibatis.builder.MapperBuilderAssistant;
+import org.jasypt.encryption.StringEncryptor;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
@@ -22,9 +25,8 @@ import org.springframework.test.util.ReflectionTestUtils;
 import static cn.hoshiikunn.ezshop.common.result.AdminResultCode.OSS_CONFIG_NOT_EXIST;
 import static org.junit.jupiter.api.Assertions.*;
 import static org.mockito.ArgumentMatchers.any;
-import static org.mockito.Mockito.never;
-import static org.mockito.Mockito.verify;
-import static org.mockito.Mockito.when;
+import static org.mockito.ArgumentMatchers.isNull;
+import static org.mockito.Mockito.*;
 
 /**
  * OSS配置状态 测试
@@ -40,17 +42,22 @@ public class SysOssConfigStatusTest {
     private static final int DISABLED = 0;
     private static final int ENABLED = 1;
 
+    /**
+     * 加解密组件 用于构造 service
+     */
+    private final StringEncryptor stringEncryptor = TestStringEncryptors.stringEncryptor();
+
     @Mock
     private SysOssConfigDao dao;
 
     @Captor
-    private ArgumentCaptor<SysOssConfigEntity> entityCaptor;
+    private ArgumentCaptor<Wrapper<SysOssConfigEntity>> wrapperCaptor;
 
     private SysOssConfigServiceImpl service;
 
     @BeforeEach
     void setUp() {
-        service = new SysOssConfigServiceImpl();
+        service = new SysOssConfigServiceImpl(stringEncryptor);
         // baseMapper 由 MP 运行时注入，单测中手动塞 mock
         ReflectionTestUtils.setField(service, "baseMapper", dao);
         // lambdaQuery 依赖 MP 实体元数据，纯单测没有启动流程时需手动注册
@@ -69,6 +76,7 @@ public class SysOssConfigStatusTest {
         assertEquals(OSS_CONFIG_NOT_EXIST.getCode(), e.getCode());
         assertEquals("被变更的OSS配置不存在", e.getMsg());
         verify(dao, never()).updateById(any(SysOssConfigEntity.class));
+        verify(dao, never()).update(any(SysOssConfigEntity.class), any());
     }
 
     @Test
@@ -79,36 +87,39 @@ public class SysOssConfigStatusTest {
         service.changeOssConfigStatus(statusDto(ENABLED));
 
         verify(dao, never()).updateById(any(SysOssConfigEntity.class));
+        verify(dao, never()).update(any(SysOssConfigEntity.class), any());
     }
 
     @Test
-    @DisplayName("启用改禁用 仅更新 id 与状态")
+    @DisplayName("启用改禁用 仅 SET status 不写审计字段")
     void shouldChangeStatusFromEnabledToDisabled() {
         when(dao.selectById(1L)).thenReturn(config(1L, ENABLED));
 
         service.changeOssConfigStatus(statusDto(DISABLED));
 
-        verify(dao).updateById(entityCaptor.capture());
-        SysOssConfigEntity entity = entityCaptor.getValue();
-        assertEquals(1L, entity.getId());
-        assertEquals(DISABLED, entity.getStatus());
-        assertNull(entity.getConfigName());
-        assertNull(entity.getAccessKey());
-        assertNull(entity.getSecretKey());
-        assertNull(entity.getRegion());
+        verify(dao).update(isNull(), wrapperCaptor.capture());
+        LambdaUpdateWrapper<SysOssConfigEntity> wrapper =
+                (LambdaUpdateWrapper<SysOssConfigEntity>) wrapperCaptor.getValue();
+        assertNull(wrapper.getEntity(), "wrapper-only 更新不触发审计字段填充");
+        String sqlSet = wrapper.getSqlSet();
+        assertTrue(sqlSet.contains("status"), sqlSet);
+        assertFalse(sqlSet.contains("update_time"), sqlSet);
+        assertFalse(sqlSet.contains("updater"), sqlSet);
+        assertTrue(wrapper.getParamNameValuePairs().containsValue(DISABLED));
     }
 
     @Test
-    @DisplayName("禁用改启用 仅更新 id 与状态")
+    @DisplayName("禁用改启用 仅 SET status 不写审计字段")
     void shouldChangeStatusFromDisabledToEnabled() {
         when(dao.selectById(1L)).thenReturn(config(1L, DISABLED));
 
         service.changeOssConfigStatus(statusDto(ENABLED));
 
-        verify(dao).updateById(entityCaptor.capture());
-        SysOssConfigEntity entity = entityCaptor.getValue();
-        assertEquals(1L, entity.getId());
-        assertEquals(ENABLED, entity.getStatus());
+        verify(dao).update(isNull(), wrapperCaptor.capture());
+        LambdaUpdateWrapper<SysOssConfigEntity> wrapper =
+                (LambdaUpdateWrapper<SysOssConfigEntity>) wrapperCaptor.getValue();
+        assertTrue(wrapper.getParamNameValuePairs().containsValue(ENABLED));
+        assertFalse(wrapper.getSqlSet().contains("update_time"), wrapper.getSqlSet());
     }
 
     /**

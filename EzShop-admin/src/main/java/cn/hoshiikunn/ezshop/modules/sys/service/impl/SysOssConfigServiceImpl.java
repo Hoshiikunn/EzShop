@@ -14,6 +14,8 @@ import cn.hoshiikunn.ezshop.modules.sys.vo.SysOssConfigListVO;
 import cn.hutool.core.bean.BeanUtil;
 import cn.hutool.core.util.StrUtil;
 import com.baomidou.mybatisplus.core.toolkit.Wrappers;
+import lombok.RequiredArgsConstructor;
+import org.jasypt.encryption.StringEncryptor;
 import org.springframework.dao.DuplicateKeyException;
 import org.springframework.stereotype.Service;
 
@@ -26,7 +28,10 @@ import static cn.hoshiikunn.ezshop.common.result.AdminResultCode.*;
  * OSS配置 业务实现类
  */
 @Service
+@RequiredArgsConstructor
 public class SysOssConfigServiceImpl extends BaseServiceImpl<SysOssConfigDao, SysOssConfigEntity> implements SysOssConfigService {
+
+    private final StringEncryptor stringEncryptor;
 
     @Override
     public List<SysOssConfigListVO> getOssConfigList() {
@@ -62,8 +67,11 @@ public class SysOssConfigServiceImpl extends BaseServiceImpl<SysOssConfigDao, Sy
 
         // DTO转实体
         SysOssConfigEntity entity = BeanUtil.toBean(dto, SysOssConfigEntity.class);
+        // 去除左右空格
         entity.setAccessKey(StrUtil.trim(entity.getAccessKey()));
         entity.setSecretKey(StrUtil.trim(entity.getSecretKey()));
+        // SK 加密
+        entity.setSecretKey(stringEncryptor.encrypt(entity.getSecretKey()));
         // 归一化 空串统一为null
         entity.setRegion(StrUtil.blankToDefault(dto.getRegion(), null));
         entity.setPrefix(StrUtil.blankToDefault(dto.getPrefix(), null));
@@ -128,8 +136,9 @@ public class SysOssConfigServiceImpl extends BaseServiceImpl<SysOssConfigDao, Sy
         if (StrUtil.isNotBlank(accessKey)) {
             updateEntity.setAccessKey(accessKey);
         }
+        // SK加密
         if (StrUtil.isNotBlank(secretKey)) {
-            updateEntity.setSecretKey(secretKey);
+            updateEntity.setSecretKey(stringEncryptor.encrypt(secretKey));
         }
 
         // 更新行数为 0 说明配置已被并发删除
@@ -167,10 +176,9 @@ public class SysOssConfigServiceImpl extends BaseServiceImpl<SysOssConfigDao, Sy
         }
 
         // 变更状态
-        SysOssConfigEntity updateEntity = new SysOssConfigEntity();
-        updateEntity.setId(config.getId());
-        updateEntity.setStatus(dto.getStatus());
-
-        this.updateById(updateEntity);
+        this.lambdaUpdate()
+                .eq(SysOssConfigEntity::getId, config.getId())
+                .set(SysOssConfigEntity::getStatus, dto.getStatus())
+                .update();
     }
 }

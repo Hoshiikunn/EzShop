@@ -6,6 +6,7 @@ import cn.hoshiikunn.ezshop.modules.sys.entity.SysOssConfigEntity;
 import com.baomidou.mybatisplus.core.MybatisConfiguration;
 import com.baomidou.mybatisplus.core.metadata.TableInfoHelper;
 import org.apache.ibatis.builder.MapperBuilderAssistant;
+import org.jasypt.encryption.StringEncryptor;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
@@ -17,10 +18,9 @@ import org.mockito.quality.Strictness;
 import org.springframework.test.util.ReflectionTestUtils;
 
 import static cn.hoshiikunn.ezshop.common.result.AdminResultCode.OSS_CONFIG_NOT_EXIST;
-import static org.junit.jupiter.api.Assertions.*;
-import static org.mockito.Mockito.never;
-import static org.mockito.Mockito.verify;
-import static org.mockito.Mockito.when;
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertThrows;
+import static org.mockito.Mockito.*;
 
 /**
  * OSS配置删除 测试
@@ -36,6 +36,11 @@ public class SysOssConfigDeleteTest {
     private static final int DISABLED = 0;
     private static final int ENABLED = 1;
 
+    /**
+     * 加解密组件 用于构造 service
+     */
+    private final StringEncryptor stringEncryptor = TestStringEncryptors.stringEncryptor();
+
     @Mock
     private SysOssConfigDao dao;
 
@@ -43,7 +48,7 @@ public class SysOssConfigDeleteTest {
 
     @BeforeEach
     void setUp() {
-        service = new SysOssConfigServiceImpl();
+        service = new SysOssConfigServiceImpl(stringEncryptor);
         // baseMapper 由 MP 运行时注入，单测中手动塞 mock
         ReflectionTestUtils.setField(service, "baseMapper", dao);
         // lambdaQuery 依赖 MP 实体元数据，纯单测没有启动流程时需手动注册

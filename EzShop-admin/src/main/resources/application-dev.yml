@@ -94,3 +94,8 @@ oss:
       max-size: 500MB
       max-duration: 30m
       allowed-types: mp4,mov,avi
+
+# 凭证加解密口令
+jasypt:
+  encryptor:
+    password: dev-zt7Qm2Vx

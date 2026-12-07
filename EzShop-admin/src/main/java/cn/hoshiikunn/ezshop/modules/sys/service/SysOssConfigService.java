@@ -9,7 +9,6 @@ import cn.hoshiikunn.ezshop.modules.sys.entity.SysOssConfigEntity;
 import cn.hoshiikunn.ezshop.modules.sys.vo.SysOssConfigInfoVO;
 import cn.hoshiikunn.ezshop.modules.sys.vo.SysOssConfigListVO;
 
-import javax.validation.Valid;
 import java.util.List;
 
 /**
