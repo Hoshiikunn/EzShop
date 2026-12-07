@@ -3,6 +3,7 @@ package cn.hoshiikunn.ezshop.modules.sys.controller;
 import cn.hoshiikunn.ezshop.common.annotation.OperLog;
 import cn.hoshiikunn.ezshop.modules.sys.dto.SysOssConfigAddDTO;
 import cn.hoshiikunn.ezshop.modules.sys.dto.SysOssConfigCredentialDTO;
+import cn.hoshiikunn.ezshop.modules.sys.dto.SysOssConfigStatusDTO;
 import cn.hoshiikunn.ezshop.modules.sys.dto.SysOssConfigUpdateDTO;
 import cn.hoshiikunn.ezshop.modules.sys.service.SysOssConfigService;
 import cn.hoshiikunn.ezshop.modules.sys.vo.SysOssConfigInfoVO;
@@ -84,5 +85,15 @@ public class SysOssConfigController {
         ossConfigService.deleteOssConfig(id);
 
         return Result.ok(null, "删除成功");
+    }
+
+    @PostMapping("/change/status")
+    @Operation(summary = "变更配置状态")
+    @OperLog(module = "OSS配置管理", operation = "变更配置状态")
+    @RequiresPermissions("sys:oss:config:status")
+    public Result<Void> changeStatus(@Valid @RequestBody SysOssConfigStatusDTO dto) {
+        ossConfigService.changeOssConfigStatus(dto);
+
+        return Result.ok(null, "变更成功");
     }
 }
