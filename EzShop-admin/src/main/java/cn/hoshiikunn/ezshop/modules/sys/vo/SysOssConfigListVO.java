@@ -32,9 +32,6 @@ public class SysOssConfigListVO implements Serializable {
     @Schema(description = "存储桶名称")
     private String bucketName;
 
-    @Schema(description = "AccessKey")
-    private String accessKey;
-
     @Schema(description = "状态 0-禁用 1-启用")
     private Integer status;
 

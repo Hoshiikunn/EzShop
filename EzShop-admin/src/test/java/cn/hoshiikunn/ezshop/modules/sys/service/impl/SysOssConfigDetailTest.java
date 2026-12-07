@@ -40,7 +40,7 @@ public class SysOssConfigDetailTest {
     private static final int DISABLED = 0;
     private static final int ENABLED = 1;
     /**
-     * 测试用 SecretKey 明文，用于断言
+     * 测试用 SecretKey 明文，加解密与掩码断言均基于它
      */
     private static final String RAW_SECRET = "sk-real-secret-value";
 
@@ -65,7 +65,7 @@ public class SysOssConfigDetailTest {
     }
 
     @Test
-    @DisplayName("存在 可展示字段逐项回显，AccessKey 与 SecretKey 原样")
+    @DisplayName("存在 可展示字段逐项回显，AK 与 SK 掩码展示")
     void shouldReturnDisplayFieldsWhenConfigExists() {
         Date createTime = new Date();
         Date updateTime = new Date();
@@ -90,8 +90,8 @@ public class SysOssConfigDetailTest {
                 () -> assertEquals("ezshop", vo.getBucketName()),
                 () -> assertEquals("ezshop/prod/", vo.getPrefix()),
                 () -> assertEquals("https://static.example.com", vo.getDomain()),
-                () -> assertEquals("LTAI5tBr31XcMkcY", vo.getAccessKey()),
-                () -> assertEquals(RAW_SECRET, vo.getSecretKey()),
+                () -> assertEquals("LTAI5t****MkcY", vo.getAccessKey()),
+                () -> assertEquals("sk-rea****alue", vo.getSecretKey()),
                 () -> assertEquals(ENABLED, vo.getStatus()),
                 () -> assertEquals("生产环境", vo.getRemark()),
                 () -> assertEquals(createTime, vo.getCreateTime()),
@@ -100,8 +100,8 @@ public class SysOssConfigDetailTest {
     }
 
     @Test
-    @DisplayName("密钥 详情携带 AccessKey 与 SecretKey")
-    void shouldCarryCredentialsWhenQueryingDetail() throws Exception {
+    @DisplayName("凭证 详情携带 AccessKey 与 SecretKey 掩码")
+    void shouldCarryMaskedCredentialsWhenQueryingDetail() throws Exception {
         when(dao.selectById(1L)).thenReturn(config(1L, "aliyun-prod", ENABLED));
 
         SysOssConfigInfoVO vo = service.getOssConfigInfo(1L);
@@ -110,7 +110,22 @@ public class SysOssConfigDetailTest {
                 .anyMatch(field -> "secretKey".equals(field.getName())), "VO 应声明 secretKey 字段");
         String json = new ObjectMapper().writeValueAsString(vo);
         assertTrue(json.contains("secretKey"), json);
-        assertTrue(json.contains(RAW_SECRET), json);
+        assertTrue(json.contains("LTAI5t****MkcY"), json);
+        assertTrue(json.contains("sk-rea****alue"), json);
+        assertFalse(json.contains(RAW_SECRET), json);
+    }
+
+    @Test
+    @DisplayName("过短凭证 整体掩码")
+    void shouldFullyMaskShortCredentialWhenQueryingDetail() {
+        SysOssConfigEntity config = config(1L, "aliyun-prod", ENABLED);
+        config.setAccessKey("AK12345");
+        when(dao.selectById(1L)).thenReturn(config);
+
+        SysOssConfigInfoVO vo = service.getOssConfigInfo(1L);
+
+        assertEquals("****", vo.getAccessKey());
+        assertEquals("sk-rea****alue", vo.getSecretKey());
     }
 
     @Test
@@ -147,7 +162,8 @@ public class SysOssConfigDetailTest {
         config.setEndpoint("https://oss-cn-shenzhen.aliyuncs.com");
         config.setBucketName("ezshop");
         config.setAccessKey("LTAI5tBr31XcMkcY");
-        config.setSecretKey(RAW_SECRET);
+        // 库中 SK 为密文 详情解密后掩码
+        config.setSecretKey(stringEncryptor.encrypt(RAW_SECRET));
         config.setStatus(status);
         return config;
     }

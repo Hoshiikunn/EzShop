@@ -33,6 +33,19 @@ public class SysOssConfigServiceImpl extends BaseServiceImpl<SysOssConfigDao, Sy
 
     private final StringEncryptor stringEncryptor;
 
+    /**
+     * 凭证掩码可见前缀长度
+     */
+    private static final int CREDENTIAL_VISIBLE_PREFIX = 6;
+    /**
+     * 凭证掩码可见后缀长度
+     */
+    private static final int CREDENTIAL_VISIBLE_SUFFIX = 4;
+    /**
+     * 凭证掩码占位符
+     */
+    private static final String CREDENTIAL_MASK = "****";
+
     @Override
     public List<SysOssConfigListVO> getOssConfigList() {
         // 查询全量配置 启用优先 最近更新优先
@@ -53,7 +66,12 @@ public class SysOssConfigServiceImpl extends BaseServiceImpl<SysOssConfigDao, Sy
         }
 
         // 实体转换 VO
-        return BeanUtil.toBean(config, SysOssConfigInfoVO.class);
+        SysOssConfigInfoVO vo = BeanUtil.toBean(config, SysOssConfigInfoVO.class);
+        // AK 掩码
+        vo.setAccessKey(maskCredential(vo.getAccessKey()));
+        // SK 库中密文 解密后掩码
+        vo.setSecretKey(maskCredential(stringEncryptor.decrypt(config.getSecretKey())));
+        return vo;
     }
 
     @Override
@@ -180,5 +198,20 @@ public class SysOssConfigServiceImpl extends BaseServiceImpl<SysOssConfigDao, Sy
                 .eq(SysOssConfigEntity::getId, config.getId())
                 .set(SysOssConfigEntity::getStatus, dto.getStatus())
                 .update();
+    }
+
+    /**
+     * 凭证掩码
+     */
+    private String maskCredential(String credential) {
+        if (StrUtil.isBlank(credential)) {
+            return credential;
+        }
+        if (credential.length() <= CREDENTIAL_VISIBLE_PREFIX + CREDENTIAL_VISIBLE_SUFFIX) {
+            return CREDENTIAL_MASK;
+        }
+        return credential.substring(0, CREDENTIAL_VISIBLE_PREFIX)
+                + CREDENTIAL_MASK
+                + credential.substring(credential.length() - CREDENTIAL_VISIBLE_SUFFIX);
     }
 }
