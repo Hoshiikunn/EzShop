@@ -2,6 +2,7 @@ package cn.hoshiikunn.ezshop.modules.sys.controller;
 
 import cn.hoshiikunn.ezshop.common.annotation.OperLog;
 import cn.hoshiikunn.ezshop.modules.sys.dto.SysOssConfigAddDTO;
+import cn.hoshiikunn.ezshop.modules.sys.dto.SysOssConfigCredentialDTO;
 import cn.hoshiikunn.ezshop.modules.sys.dto.SysOssConfigUpdateDTO;
 import cn.hoshiikunn.ezshop.modules.sys.service.SysOssConfigService;
 import cn.hoshiikunn.ezshop.modules.sys.vo.SysOssConfigInfoVO;
@@ -63,5 +64,15 @@ public class SysOssConfigController {
         ossConfigService.updateOssConfig(dto);
 
         return Result.ok(null, "修改成功");
+    }
+
+    @PutMapping("/credential")
+    @Operation(summary = "更换凭证")
+    @OperLog(module = "OSS配置管理", operation = "更换凭证", excludeParamNames = {"secretKey", "accessKey"})
+    @RequiresPermissions("sys:oss:config:credential")
+    public Result<Void> changeCredential(@Valid @RequestBody SysOssConfigCredentialDTO dto) {
+        ossConfigService.changeOssConfigCredential(dto);
+
+        return Result.ok(null, "凭证更换成功");
     }
 }
