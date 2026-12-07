@@ -12,15 +12,12 @@ import cn.hutool.core.util.StrUtil;
 import com.baomidou.mybatisplus.core.toolkit.Wrappers;
 import org.springframework.dao.DuplicateKeyException;
 import org.springframework.stereotype.Service;
-import org.springframework.transaction.annotation.Transactional;
 
 import java.util.List;
 
 import static cn.hoshiikunn.ezshop.common.enums.CommonStatusEnum.ENABLE;
 import static cn.hoshiikunn.ezshop.common.result.AdminResultCode.OSS_CONFIG_KEY_EXISTS;
 import static cn.hoshiikunn.ezshop.common.result.AdminResultCode.OSS_CONFIG_NOT_EXIST;
-import static cn.hoshiikunn.ezshop.modules.sys.enums.DefaultFlagEnum.DEFAULT;
-import static cn.hoshiikunn.ezshop.modules.sys.enums.DefaultFlagEnum.NOT_DEFAULT;
 
 /**
  * OSS配置 业务实现类
@@ -30,9 +27,8 @@ public class SysOssConfigServiceImpl extends BaseServiceImpl<SysOssConfigDao, Sy
 
     @Override
     public List<SysOssConfigVO> getOssConfigList() {
-        // 查询全量配置 默认优先 启用优先 最近更新优先
+        // 查询全量配置 启用优先 最近更新优先
         List<SysOssConfigEntity> configs = this.list(Wrappers.<SysOssConfigEntity>lambdaQuery()
-                .orderByDesc(SysOssConfigEntity::getIsDefault)
                 .orderByDesc(SysOssConfigEntity::getStatus)
                 .orderByDesc(SysOssConfigEntity::getUpdateTime));
 
@@ -53,7 +49,6 @@ public class SysOssConfigServiceImpl extends BaseServiceImpl<SysOssConfigDao, Sy
     }
 
     @Override
-    @Transactional(rollbackFor = Exception.class)
     public void addOssConfig(SysOssConfigDTO dto) {
         // 检查配置键唯一性
         long keyCount = this.count(Wrappers.<SysOssConfigEntity>lambdaQuery()
@@ -72,11 +67,6 @@ public class SysOssConfigServiceImpl extends BaseServiceImpl<SysOssConfigDao, Sy
         // 初始状态启用
         entity.setStatus(ENABLE.getValue());
 
-        // 标记默认时 先清空其他默认配置
-        if (DEFAULT.getValue().equals(dto.getIsDefault())) {
-            replaceDefaultConfig();
-        }
-
         // 写库
         try {
             this.save(entity);
@@ -85,12 +75,23 @@ public class SysOssConfigServiceImpl extends BaseServiceImpl<SysOssConfigDao, Sy
         }
     }
 
-    /**
-     * 替换默认配置
-     */
-    private void replaceDefaultConfig() {
-        this.update(Wrappers.<SysOssConfigEntity>lambdaUpdate()
-                .set(SysOssConfigEntity::getIsDefault, NOT_DEFAULT.getValue())
-                .eq(SysOssConfigEntity::getIsDefault, DEFAULT.getValue()));
+    @Override
+    public void updateOssConfig(SysOssConfigDTO dto) {
+        // 检查配置存在性
+        SysOssConfigEntity config = this.getById(dto.getId());
+        if (config == null) {
+            throw new BusinessException(OSS_CONFIG_NOT_EXIST);
+        }
+
+        // DTO转实体 凭证与配置键不拷贝 沿用落库原值
+        SysOssConfigEntity updateEntity = BeanUtil.toBean(dto, SysOssConfigEntity.class);
+        // 归一化 空串统一为null
+        updateEntity.setRegion(StrUtil.blankToDefault(dto.getRegion(), null));
+        updateEntity.setPrefix(StrUtil.blankToDefault(dto.getPrefix(), null));
+        updateEntity.setDomain(StrUtil.blankToDefault(dto.getDomain(), null));
+        updateEntity.setRemark(StrUtil.blankToDefault(dto.getRemark(), null));
+
+        // 写库
+        this.updateById(updateEntity);
     }
 }

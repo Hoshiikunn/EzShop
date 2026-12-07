@@ -23,7 +23,6 @@ import org.springframework.test.util.ReflectionTestUtils;
 import static cn.hoshiikunn.ezshop.common.result.AdminResultCode.OSS_CONFIG_KEY_EXISTS;
 import static org.junit.jupiter.api.Assertions.*;
 import static org.mockito.ArgumentMatchers.any;
-import static org.mockito.ArgumentMatchers.isNull;
 import static org.mockito.Mockito.*;
 
 /**
@@ -34,11 +33,6 @@ import static org.mockito.Mockito.*;
 @MockitoSettings(strictness = Strictness.STRICT_STUBS)
 public class SysOssConfigSaveTest {
 
-    /**
-     * 是否默认
-     */
-    private static final int NOT_DEFAULT = 0;
-    private static final int DEFAULT = 1;
     /**
      * 初始状态
      */
@@ -72,41 +66,17 @@ public class SysOssConfigSaveTest {
         when(dao.selectCount(any())).thenReturn(1L);
 
         BusinessException e = assertThrows(BusinessException.class,
-                () -> service.addOssConfig(configDto(DEFAULT)));
+                () -> service.addOssConfig(configDto()));
 
         assertEquals(OSS_CONFIG_KEY_EXISTS.getCode(), e.getCode());
         assertEquals(OSS_CONFIG_KEY_EXISTS.getMsg(), e.getMsg());
     }
 
     @Test
-    @DisplayName("标记默认 先清空旧默认再插入")
-    void shouldClearOldDefaultWhenMarkedDefault() {
-        when(dao.selectCount(any())).thenReturn(0L);
-
-        service.addOssConfig(configDto(DEFAULT));
-
-        verify(dao).update(isNull(), any());
-        verify(dao).insert(entityCaptor.capture());
-        assertEquals(DEFAULT, entityCaptor.getValue().getIsDefault());
-    }
-
-    @Test
-    @DisplayName("非默认 不清空旧默认")
-    void shouldNotClearOldDefaultWhenNotMarkedDefault() {
-        when(dao.selectCount(any())).thenReturn(0L);
-
-        service.addOssConfig(configDto(NOT_DEFAULT));
-
-        verify(dao, never()).update(any(), any());
-        verify(dao).insert(entityCaptor.capture());
-        assertEquals(NOT_DEFAULT, entityCaptor.getValue().getIsDefault());
-    }
-
-    @Test
     @DisplayName("可选字段空串归一为 null")
     void shouldNormalizeBlankOptionalFieldsToNull() {
         when(dao.selectCount(any())).thenReturn(0L);
-        SysOssConfigDTO dto = configDto(NOT_DEFAULT);
+        SysOssConfigAddDTO dto = configDto();
         dto.setRegion("");
         dto.setPrefix("  ");
         dto.setDomain("");
@@ -128,7 +98,7 @@ public class SysOssConfigSaveTest {
         doThrow(new DuplicateKeyException("uk_config_key")).when(dao).insert(any(SysOssConfigEntity.class));
 
         BusinessException e = assertThrows(BusinessException.class,
-                () -> service.addOssConfig(configDto(DEFAULT)));
+                () -> service.addOssConfig(configDto()));
 
         assertEquals(OSS_CONFIG_KEY_EXISTS.getCode(), e.getCode());
     }
@@ -138,7 +108,7 @@ public class SysOssConfigSaveTest {
     void shouldCopyRequiredFieldsWhenSaving() {
         when(dao.selectCount(any())).thenReturn(0L);
 
-        service.addOssConfig(configDto(NOT_DEFAULT));
+        service.addOssConfig(configDto());
 
         verify(dao).insert(entityCaptor.capture());
         SysOssConfigEntity entity = entityCaptor.getValue();
@@ -155,7 +125,7 @@ public class SysOssConfigSaveTest {
     /**
      * 构造一条新增配置参数
      */
-    private SysOssConfigDTO configDto(Integer isDefault) {
+    private SysOssConfigDTO configDto() {
         SysOssConfigDTO dto = new SysOssConfigDTO();
         dto.setConfigName("阿里云-生产");
         dto.setConfigKey("aliyun-prod");
@@ -164,7 +134,6 @@ public class SysOssConfigSaveTest {
         dto.setBucketName("ezshop");
         dto.setAccessKey("LTAI5tBr31XcMkcY");
         dto.setSecretKey(RAW_SECRET);
-        dto.setIsDefault(isDefault);
         return dto;
     }
 }
