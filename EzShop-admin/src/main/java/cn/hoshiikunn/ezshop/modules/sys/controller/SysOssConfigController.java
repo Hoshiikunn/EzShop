@@ -75,4 +75,14 @@ public class SysOssConfigController {
 
         return Result.ok(null, "凭证更换成功");
     }
+
+    @DeleteMapping("/{id}")
+    @Operation(summary = "删除配置")
+    @OperLog(module = "OSS配置管理", operation = "删除配置")
+    @RequiresPermissions("sys:oss:config:delete")
+    public Result<Void> delete(@PathVariable Long id) {
+        ossConfigService.deleteOssConfig(id);
+
+        return Result.ok(null, "删除成功");
+    }
 }
