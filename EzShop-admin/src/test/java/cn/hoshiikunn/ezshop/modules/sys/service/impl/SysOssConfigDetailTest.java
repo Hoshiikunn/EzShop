@@ -3,7 +3,7 @@ package cn.hoshiikunn.ezshop.modules.sys.service.impl;
 import cn.hoshiikunn.ezshop.exception.BusinessException;
 import cn.hoshiikunn.ezshop.modules.sys.dao.SysOssConfigDao;
 import cn.hoshiikunn.ezshop.modules.sys.entity.SysOssConfigEntity;
-import cn.hoshiikunn.ezshop.modules.sys.vo.SysOssConfigVO;
+import cn.hoshiikunn.ezshop.modules.sys.vo.SysOssConfigInfoVO;
 import com.baomidou.mybatisplus.core.MybatisConfiguration;
 import com.baomidou.mybatisplus.core.metadata.TableInfoHelper;
 import com.fasterxml.jackson.databind.ObjectMapper;
@@ -59,7 +59,7 @@ public class SysOssConfigDetailTest {
     }
 
     @Test
-    @DisplayName("存在 可展示字段逐项回显，AccessKey ID 原样")
+    @DisplayName("存在 可展示字段逐项回显，AccessKey 与 SecretKey 原样")
     void shouldReturnDisplayFieldsWhenConfigExists() {
         Date createTime = new Date();
         Date updateTime = new Date();
@@ -72,7 +72,7 @@ public class SysOssConfigDetailTest {
         config.setUpdateTime(updateTime);
         when(dao.selectById(1L)).thenReturn(config);
 
-        SysOssConfigVO vo = service.getOssConfigInfo(1L);
+        SysOssConfigInfoVO vo = service.getOssConfigInfo(1L);
 
         assertAll(
                 () -> assertEquals(1L, vo.getId()),
@@ -85,6 +85,7 @@ public class SysOssConfigDetailTest {
                 () -> assertEquals("ezshop/prod/", vo.getPrefix()),
                 () -> assertEquals("https://static.example.com", vo.getDomain()),
                 () -> assertEquals("LTAI5tBr31XcMkcY", vo.getAccessKey()),
+                () -> assertEquals(RAW_SECRET, vo.getSecretKey()),
                 () -> assertEquals(ENABLED, vo.getStatus()),
                 () -> assertEquals("生产环境", vo.getRemark()),
                 () -> assertEquals(createTime, vo.getCreateTime()),
@@ -93,17 +94,17 @@ public class SysOssConfigDetailTest {
     }
 
     @Test
-    @DisplayName("密钥 详情不携带 SecretKey")
-    void shouldHideSecretKeyWhenQueryingDetail() throws Exception {
+    @DisplayName("密钥 详情携带 AccessKey 与 SecretKey")
+    void shouldCarryCredentialsWhenQueryingDetail() throws Exception {
         when(dao.selectById(1L)).thenReturn(config(1L, "aliyun-prod", ENABLED));
 
-        SysOssConfigVO vo = service.getOssConfigInfo(1L);
+        SysOssConfigInfoVO vo = service.getOssConfigInfo(1L);
 
-        assertFalse(Arrays.stream(SysOssConfigVO.class.getDeclaredFields())
-                .anyMatch(field -> "secretKey".equals(field.getName())), "VO 不得声明 secretKey 字段");
+        assertTrue(Arrays.stream(SysOssConfigInfoVO.class.getDeclaredFields())
+                .anyMatch(field -> "secretKey".equals(field.getName())), "VO 应声明 secretKey 字段");
         String json = new ObjectMapper().writeValueAsString(vo);
-        assertFalse(json.contains("secretKey"), json);
-        assertFalse(json.contains(RAW_SECRET), json);
+        assertTrue(json.contains("secretKey"), json);
+        assertTrue(json.contains(RAW_SECRET), json);
     }
 
     @Test
@@ -123,7 +124,7 @@ public class SysOssConfigDetailTest {
     void shouldReturnDisabledConfigWhenQueryingDetail() {
         when(dao.selectById(1L)).thenReturn(config(1L, "aliyun-prod", DISABLED));
 
-        SysOssConfigVO vo = service.getOssConfigInfo(1L);
+        SysOssConfigInfoVO vo = service.getOssConfigInfo(1L);
 
         assertEquals(DISABLED, vo.getStatus());
     }

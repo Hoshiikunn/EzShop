@@ -10,7 +10,7 @@ import java.util.Date;
  * 角色列表信息
  */
 @Data
-@Schema(description = "角色列表信息")
+@Schema(description = "角色列表")
 public class SysRoleListVO implements Serializable {
     private static final long serialVersionUID = 1L;
 

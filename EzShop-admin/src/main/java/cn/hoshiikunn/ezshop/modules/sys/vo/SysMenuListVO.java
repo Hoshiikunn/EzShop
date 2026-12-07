@@ -9,7 +9,7 @@ import java.io.Serializable;
  * 菜单列表信息
  */
 @Data
-@Schema(description = "菜单列表信息")
+@Schema(description = "菜单列表")
 public class SysMenuListVO implements Serializable {
     private static final long serialVersionUID = 1L;
 
