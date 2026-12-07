@@ -1,6 +1,6 @@
 /*==============================================================*/
 /* DBMS name:      MySQL 5.0                                    */
-/* Created on:     2026/12/7 12:52:48                           */
+/* Created on:     2026/12/8 0:53:42                            */
 /*==============================================================*/
 
 
@@ -167,7 +167,7 @@ create table sys_oss_config
    prefix               varchar(255) comment '对象键前缀',
    domain               varchar(255) comment '访问域名',
    access_key           varchar(128) not null comment 'AccessKey ID',
-   secret_key           varchar(255) not null comment 'AccessKey Secret',
+   secret_key           varchar(512) not null comment 'AccessKey Secret',
    status               tinyint not null default 1 comment '状态 0-禁用 1-启用',
    remark               varchar(255) comment '备注',
    creator              bigint comment '创建者',
