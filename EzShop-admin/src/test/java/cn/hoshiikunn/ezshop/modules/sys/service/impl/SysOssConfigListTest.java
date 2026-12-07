@@ -8,6 +8,7 @@ import com.baomidou.mybatisplus.core.conditions.Wrapper;
 import com.baomidou.mybatisplus.core.metadata.TableInfoHelper;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import org.apache.ibatis.builder.MapperBuilderAssistant;
+import org.jasypt.encryption.StringEncryptor;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
@@ -46,6 +47,11 @@ public class SysOssConfigListTest {
      */
     private static final String RAW_SECRET = "sk-real-secret-value";
 
+    /**
+     * 加解密组件 用于构造 service
+     */
+    private final StringEncryptor stringEncryptor = TestStringEncryptors.stringEncryptor();
+
     @Mock
     private SysOssConfigDao dao;
 
@@ -56,7 +62,7 @@ public class SysOssConfigListTest {
 
     @BeforeEach
     void setUp() {
-        service = new SysOssConfigServiceImpl();
+        service = new SysOssConfigServiceImpl(stringEncryptor);
         // baseMapper 由 MP 运行时注入，单测中手动塞 mock
         ReflectionTestUtils.setField(service, "baseMapper", dao);
         // lambdaQuery 依赖 MP 实体元数据，纯单测没有启动流程时需手动注册

@@ -7,6 +7,7 @@ import cn.hoshiikunn.ezshop.modules.sys.entity.SysOssConfigEntity;
 import com.baomidou.mybatisplus.core.MybatisConfiguration;
 import com.baomidou.mybatisplus.core.metadata.TableInfoHelper;
 import org.apache.ibatis.builder.MapperBuilderAssistant;
+import org.jasypt.encryption.StringEncryptor;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
@@ -42,6 +43,11 @@ public class SysOssConfigSaveTest {
      */
     private static final String RAW_SECRET = "sk-real-secret-value";
 
+    /**
+     * 加解密组件 用于密文往返断言
+     */
+    private final StringEncryptor stringEncryptor = TestStringEncryptors.stringEncryptor();
+
     @Mock
     private SysOssConfigDao dao;
 
@@ -52,7 +58,7 @@ public class SysOssConfigSaveTest {
 
     @BeforeEach
     void setUp() {
-        service = new SysOssConfigServiceImpl();
+        service = new SysOssConfigServiceImpl(stringEncryptor);
         // baseMapper 由 MP 运行时注入，单测中手动塞 mock
         ReflectionTestUtils.setField(service, "baseMapper", dao);
         // lambdaQuery 依赖 MP 实体元数据，纯单测没有启动流程时需手动注册
@@ -118,7 +124,9 @@ public class SysOssConfigSaveTest {
         assertEquals("https://oss-cn-shenzhen.aliyuncs.com", entity.getEndpoint());
         assertEquals("ezshop", entity.getBucketName());
         assertEquals("LTAI5tBr31XcMkcY", entity.getAccessKey());
-        assertEquals(RAW_SECRET, entity.getSecretKey());
+        // SK 密文落库 不等于明文 且可解密回明文
+        assertNotEquals(RAW_SECRET, entity.getSecretKey());
+        assertEquals(RAW_SECRET, stringEncryptor.decrypt(entity.getSecretKey()));
         assertEquals(ENABLED, entity.getStatus());
     }
 
@@ -134,7 +142,10 @@ public class SysOssConfigSaveTest {
 
         verify(dao).insert(entityCaptor.capture());
         assertEquals("LTAI5tBr31XcMkcY", entityCaptor.getValue().getAccessKey());
-        assertEquals("sk-real-secret-value", entityCaptor.getValue().getSecretKey());
+        String storedSecret = entityCaptor.getValue().getSecretKey();
+        // SK 密文落库 不等于明文 且可解密回明文
+        assertNotEquals(RAW_SECRET, storedSecret);
+        assertEquals(RAW_SECRET, stringEncryptor.decrypt(storedSecret));
     }
 
     /**

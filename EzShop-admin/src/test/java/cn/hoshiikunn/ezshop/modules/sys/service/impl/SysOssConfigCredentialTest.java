@@ -7,6 +7,7 @@ import cn.hoshiikunn.ezshop.modules.sys.entity.SysOssConfigEntity;
 import com.baomidou.mybatisplus.core.MybatisConfiguration;
 import com.baomidou.mybatisplus.core.metadata.TableInfoHelper;
 import org.apache.ibatis.builder.MapperBuilderAssistant;
+import org.jasypt.encryption.StringEncryptor;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
@@ -38,6 +39,11 @@ public class SysOssConfigCredentialTest {
      */
     private static final String RAW_SECRET = "sk-real-secret-value";
 
+    /**
+     * 加解密组件 用于密文往返断言
+     */
+    private final StringEncryptor stringEncryptor = TestStringEncryptors.stringEncryptor();
+
     @Mock
     private SysOssConfigDao dao;
 
@@ -48,7 +54,7 @@ public class SysOssConfigCredentialTest {
 
     @BeforeEach
     void setUp() {
-        service = new SysOssConfigServiceImpl();
+        service = new SysOssConfigServiceImpl(stringEncryptor);
         // baseMapper 由 MP 运行时注入，单测中手动塞 mock
         ReflectionTestUtils.setField(service, "baseMapper", dao);
         // lambdaQuery 依赖 MP 实体元数据，纯单测没有启动流程时需手动注册
@@ -116,7 +122,9 @@ public class SysOssConfigCredentialTest {
         SysOssConfigEntity entity = entityCaptor.getValue();
         assertEquals(1L, entity.getId());
         assertNull(entity.getAccessKey());
-        assertEquals("sk-new-secret-value", entity.getSecretKey());
+        // SK 密文落库 不等于明文 且可解密回明文
+        assertNotEquals("sk-new-secret-value", entity.getSecretKey());
+        assertEquals("sk-new-secret-value", stringEncryptor.decrypt(entity.getSecretKey()));
     }
 
     @Test
@@ -133,7 +141,9 @@ public class SysOssConfigCredentialTest {
         verify(dao).updateById(entityCaptor.capture());
         SysOssConfigEntity entity = entityCaptor.getValue();
         assertEquals("LTAI5tBr31XcMkcY", entity.getAccessKey());
-        assertEquals("sk-new-secret-value", entity.getSecretKey());
+        // SK 密文落库 不等于明文 且可解密回明文
+        assertNotEquals("sk-new-secret-value", entity.getSecretKey());
+        assertEquals("sk-new-secret-value", stringEncryptor.decrypt(entity.getSecretKey()));
     }
 
     @Test
