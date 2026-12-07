@@ -34,11 +34,6 @@ import static org.mockito.Mockito.when;
 public class SysOssConfigDetailTest {
 
     /**
-     * 是否默认
-     */
-    private static final int NOT_DEFAULT = 0;
-    private static final int DEFAULT = 1;
-    /**
      * 状态
      */
     private static final int DISABLED = 0;
@@ -68,7 +63,7 @@ public class SysOssConfigDetailTest {
     void shouldReturnDisplayFieldsWhenConfigExists() {
         Date createTime = new Date();
         Date updateTime = new Date();
-        SysOssConfigEntity config = config(1L, "aliyun-prod", DEFAULT, ENABLED);
+        SysOssConfigEntity config = config(1L, "aliyun-prod", ENABLED);
         config.setRegion("cn-shenzhen");
         config.setPrefix("ezshop/prod/");
         config.setDomain("https://static.example.com");
@@ -90,7 +85,6 @@ public class SysOssConfigDetailTest {
                 () -> assertEquals("ezshop/prod/", vo.getPrefix()),
                 () -> assertEquals("https://static.example.com", vo.getDomain()),
                 () -> assertEquals("LTAI5tBr31XcMkcY", vo.getAccessKey()),
-                () -> assertEquals(DEFAULT, vo.getIsDefault()),
                 () -> assertEquals(ENABLED, vo.getStatus()),
                 () -> assertEquals("生产环境", vo.getRemark()),
                 () -> assertEquals(createTime, vo.getCreateTime()),
@@ -101,7 +95,7 @@ public class SysOssConfigDetailTest {
     @Test
     @DisplayName("密钥 详情不携带 SecretKey")
     void shouldHideSecretKeyWhenQueryingDetail() throws Exception {
-        when(dao.selectById(1L)).thenReturn(config(1L, "aliyun-prod", DEFAULT, ENABLED));
+        when(dao.selectById(1L)).thenReturn(config(1L, "aliyun-prod", ENABLED));
 
         SysOssConfigVO vo = service.getOssConfigInfo(1L);
 
@@ -127,7 +121,7 @@ public class SysOssConfigDetailTest {
     @Test
     @DisplayName("状态 禁用配置也可查看")
     void shouldReturnDisabledConfigWhenQueryingDetail() {
-        when(dao.selectById(1L)).thenReturn(config(1L, "aliyun-prod", NOT_DEFAULT, DISABLED));
+        when(dao.selectById(1L)).thenReturn(config(1L, "aliyun-prod", DISABLED));
 
         SysOssConfigVO vo = service.getOssConfigInfo(1L);
 
@@ -137,7 +131,7 @@ public class SysOssConfigDetailTest {
     /**
      * 构造一条配置实体
      */
-    private SysOssConfigEntity config(Long id, String configKey, int isDefault, int status) {
+    private SysOssConfigEntity config(Long id, String configKey, int status) {
         SysOssConfigEntity config = new SysOssConfigEntity();
         config.setId(id);
         config.setConfigName("阿里云-生产");
@@ -147,7 +141,6 @@ public class SysOssConfigDetailTest {
         config.setBucketName("ezshop");
         config.setAccessKey("LTAI5tBr31XcMkcY");
         config.setSecretKey(RAW_SECRET);
-        config.setIsDefault(isDefault);
         config.setStatus(status);
         return config;
     }

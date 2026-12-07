@@ -37,11 +37,6 @@ import static org.mockito.Mockito.when;
 public class SysOssConfigListTest {
 
     /**
-     * 是否默认
-     */
-    private static final int NOT_DEFAULT = 0;
-    private static final int DEFAULT = 1;
-    /**
      * 状态
      */
     private static final int DISABLED = 0;
@@ -73,9 +68,9 @@ public class SysOssConfigListTest {
     @DisplayName("库中有配置 全量返回")
     void shouldReturnAllConfigsWhenDatabaseHasRecords() {
         when(dao.selectList(any())).thenReturn(Arrays.asList(
-                config(1L, "aliyun-prod", DEFAULT, ENABLED),
-                config(2L, "aliyun-dev", NOT_DEFAULT, ENABLED),
-                config(3L, "tencent-prod", NOT_DEFAULT, DISABLED)));
+                config(1L, "aliyun-prod", ENABLED),
+                config(2L, "aliyun-dev", ENABLED),
+                config(3L, "tencent-prod", DISABLED)));
 
         List<SysOssConfigVO> result = service.getOssConfigList();
 
@@ -100,7 +95,7 @@ public class SysOssConfigListTest {
     void shouldMapDisplayFieldsWhenListingConfigs() {
         Date createTime = new Date();
         Date updateTime = new Date();
-        SysOssConfigEntity config = config(1L, "aliyun-prod", DEFAULT, ENABLED);
+        SysOssConfigEntity config = config(1L, "aliyun-prod", ENABLED);
         config.setRegion("cn-shenzhen");
         config.setPrefix("ezshop/prod/");
         config.setDomain("https://static.example.com");
@@ -124,7 +119,6 @@ public class SysOssConfigListTest {
                 () -> assertEquals("ezshop/prod/", vo.getPrefix()),
                 () -> assertEquals("https://static.example.com", vo.getDomain()),
                 () -> assertEquals("LTAI5tBr31XcMkcY", vo.getAccessKey()),
-                () -> assertEquals(DEFAULT, vo.getIsDefault()),
                 () -> assertEquals(ENABLED, vo.getStatus()),
                 () -> assertEquals("生产环境", vo.getRemark()),
                 () -> assertEquals(createTime, vo.getCreateTime()),
@@ -133,8 +127,8 @@ public class SysOssConfigListTest {
     }
 
     @Test
-    @DisplayName("排序 默认优先，启用优先，最近更新优先")
-    void shouldSortByDefaultStatusAndUpdateTimeWhenListingConfigs() {
+    @DisplayName("排序 启用优先，最近更新优先")
+    void shouldSortByStatusAndUpdateTimeWhenListingConfigs() {
         when(dao.selectList(any())).thenReturn(Collections.emptyList());
 
         service.getOssConfigList();
@@ -142,14 +136,14 @@ public class SysOssConfigListTest {
         verify(dao).selectList(wrapperCaptor.capture());
         String sqlSegment = wrapperCaptor.getValue().getSqlSegment()
                 .replaceAll("\\s+", " ").trim();
-        assertEquals("ORDER BY is_default DESC,status DESC,update_time DESC", sqlSegment);
+        assertEquals("ORDER BY status DESC,update_time DESC", sqlSegment);
     }
 
     @Test
     @DisplayName("密钥 列表不携带 SecretKey")
     void shouldHideSecretKeyWhenListingConfigs() throws Exception {
         when(dao.selectList(any())).thenReturn(Collections.singletonList(
-                config(1L, "aliyun-prod", DEFAULT, ENABLED)));
+                config(1L, "aliyun-prod", ENABLED)));
 
         List<SysOssConfigVO> result = service.getOssConfigList();
 
@@ -164,7 +158,7 @@ public class SysOssConfigListTest {
     /**
      * 构造一条配置实体
      */
-    private SysOssConfigEntity config(Long id, String configKey, int isDefault, int status) {
+    private SysOssConfigEntity config(Long id, String configKey, int status) {
         SysOssConfigEntity config = new SysOssConfigEntity();
         config.setId(id);
         config.setConfigName("阿里云-生产");
@@ -174,7 +168,6 @@ public class SysOssConfigListTest {
         config.setBucketName("ezshop");
         config.setAccessKey("LTAI5tBr31XcMkcY");
         config.setSecretKey(RAW_SECRET);
-        config.setIsDefault(isDefault);
         config.setStatus(status);
         return config;
     }

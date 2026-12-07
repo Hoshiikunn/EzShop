@@ -1,18 +1,18 @@
 package cn.hoshiikunn.ezshop.modules.sys.controller;
 
 import cn.hoshiikunn.ezshop.common.annotation.OperLog;
-import cn.hoshiikunn.ezshop.modules.sys.dto.SysOssConfigDTO;
+import cn.hoshiikunn.ezshop.modules.sys.dto.SysOssConfigAddDTO;
+import cn.hoshiikunn.ezshop.modules.sys.dto.SysOssConfigUpdateDTO;
 import cn.hoshiikunn.ezshop.modules.sys.service.SysOssConfigService;
 import cn.hoshiikunn.ezshop.modules.sys.vo.SysOssConfigVO;
 import cn.hoshiikunn.ezshop.result.Result;
-import cn.hoshiikunn.ezshop.validation.group.AddGroup;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import lombok.RequiredArgsConstructor;
 import org.apache.shiro.authz.annotation.RequiresPermissions;
-import org.springframework.validation.annotation.Validated;
 import org.springframework.web.bind.annotation.*;
 
+import javax.validation.Valid;
 import java.util.List;
 
 /**
@@ -48,9 +48,19 @@ public class SysOssConfigController {
     @Operation(summary = "添加配置")
     @OperLog(module = "OSS配置管理", operation = "添加配置", excludeParamNames = {"secretKey", "accessKey"})
     @RequiresPermissions("sys:oss:config:add")
-    public Result<Void> add(@Validated(AddGroup.class) @RequestBody SysOssConfigDTO dto) {
+    public Result<Void> add(@Valid @RequestBody SysOssConfigAddDTO dto) {
         ossConfigService.addOssConfig(dto);
 
         return Result.ok(null, "添加成功");
+    }
+
+    @PutMapping("/update")
+    @Operation(summary = "修改配置")
+    @OperLog(module = "OSS配置管理", operation = "修改配置")
+    @RequiresPermissions("sys:oss:config:update")
+    public Result<Void> update(@Valid @RequestBody SysOssConfigUpdateDTO dto) {
+        ossConfigService.updateOssConfig(dto);
+
+        return Result.ok(null, "修改成功");
     }
 }

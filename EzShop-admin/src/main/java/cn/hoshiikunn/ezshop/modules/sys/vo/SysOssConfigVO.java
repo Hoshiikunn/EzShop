@@ -41,11 +41,8 @@ public class SysOssConfigVO implements Serializable {
     @Schema(description = "访问域名")
     private String domain;
 
-    @Schema(description = "AccessKey")
+    @Schema(description = "AccessKey ID")
     private String accessKey;
-
-    @Schema(description = "是否默认 0-否 1-是")
-    private Integer isDefault;
 
     @Schema(description = "状态 0-禁用 1-启用")
     private Integer status;

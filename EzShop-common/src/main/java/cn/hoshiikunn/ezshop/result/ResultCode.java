@@ -19,6 +19,7 @@ public enum ResultCode implements IResultCode {
     UNAUTHORIZED(401, "登录信息已失效，请重新登录"),
     FORBIDDEN(403, "您没有权限"),
     NOT_FOUND(404, "请求地址不存在"),
+    PAYLOAD_TOO_LARGE(413, "文件大小超出限制"),
     INTERNAL_SERVER_ERROR(500, "内部服务错误"),
 
     ;

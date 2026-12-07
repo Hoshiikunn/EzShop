@@ -1,7 +1,8 @@
 package cn.hoshiikunn.ezshop.modules.sys.service;
 
 import cn.hoshiikunn.ezshop.base.BaseService;
-import cn.hoshiikunn.ezshop.modules.sys.dto.SysOssConfigDTO;
+import cn.hoshiikunn.ezshop.modules.sys.dto.SysOssConfigAddDTO;
+import cn.hoshiikunn.ezshop.modules.sys.dto.SysOssConfigUpdateDTO;
 import cn.hoshiikunn.ezshop.modules.sys.entity.SysOssConfigEntity;
 import cn.hoshiikunn.ezshop.modules.sys.vo.SysOssConfigVO;
 
@@ -30,7 +31,14 @@ public interface SysOssConfigService extends BaseService<SysOssConfigEntity> {
     /**
      * 添加OSS配置
      *
-     * @param dto OSS配置参数
+     * @param dto OSS配置新增参数
      */
-    void addOssConfig(SysOssConfigDTO dto);
+    void addOssConfig(SysOssConfigAddDTO dto);
+
+    /**
+     * 修改OSS配置
+     *
+     * @param dto OSS配置修改参数
+     */
+    void updateOssConfig(SysOssConfigUpdateDTO dto);
 }

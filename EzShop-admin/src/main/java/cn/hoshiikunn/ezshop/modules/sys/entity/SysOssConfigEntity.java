@@ -54,19 +54,14 @@ public class SysOssConfigEntity extends BaseEntity {
     private String domain;
 
     /**
-     * AccessKey
+     * AccessKey ID
      */
     private String accessKey;
 
     /**
-     * SecretKey
+     * AccessKey Secret
      */
     private String secretKey;
-
-    /**
-     * 是否默认 0-否 1-是
-     */
-    private Integer isDefault;
 
     /**
      * 状态 0-禁用 1-启用
