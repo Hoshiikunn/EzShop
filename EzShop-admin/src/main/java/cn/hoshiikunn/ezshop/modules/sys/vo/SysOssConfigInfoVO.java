@@ -6,12 +6,9 @@ import lombok.Data;
 import java.io.Serializable;
 import java.util.Date;
 
-/**
- * OSS配置信息
- */
 @Data
 @Schema(description = "OSS配置信息")
-public class SysOssConfigVO implements Serializable {
+public class SysOssConfigInfoVO implements Serializable {
     private static final long serialVersionUID = 1L;
 
     @Schema(description = "配置ID")
@@ -41,8 +38,11 @@ public class SysOssConfigVO implements Serializable {
     @Schema(description = "访问域名")
     private String domain;
 
-    @Schema(description = "AccessKey ID")
+    @Schema(description = "AccessKey")
     private String accessKey;
+
+    @Schema(description = "SecretKey")
+    private String secretKey;
 
     @Schema(description = "状态 0-禁用 1-启用")
     private Integer status;

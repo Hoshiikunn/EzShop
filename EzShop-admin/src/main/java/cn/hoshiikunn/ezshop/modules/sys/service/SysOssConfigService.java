@@ -4,7 +4,8 @@ import cn.hoshiikunn.ezshop.base.BaseService;
 import cn.hoshiikunn.ezshop.modules.sys.dto.SysOssConfigAddDTO;
 import cn.hoshiikunn.ezshop.modules.sys.dto.SysOssConfigUpdateDTO;
 import cn.hoshiikunn.ezshop.modules.sys.entity.SysOssConfigEntity;
-import cn.hoshiikunn.ezshop.modules.sys.vo.SysOssConfigVO;
+import cn.hoshiikunn.ezshop.modules.sys.vo.SysOssConfigInfoVO;
+import cn.hoshiikunn.ezshop.modules.sys.vo.SysOssConfigListVO;
 
 import java.util.List;
 
@@ -18,7 +19,7 @@ public interface SysOssConfigService extends BaseService<SysOssConfigEntity> {
      *
      * @return OSS配置列表
      */
-    List<SysOssConfigVO> getOssConfigList();
+    List<SysOssConfigListVO> getOssConfigList();
 
     /**
      * 获取OSS配置详情
@@ -26,7 +27,7 @@ public interface SysOssConfigService extends BaseService<SysOssConfigEntity> {
      * @param id OSS配置ID
      * @return OSS配置详情
      */
-    SysOssConfigVO getOssConfigInfo(Long id);
+    SysOssConfigInfoVO getOssConfigInfo(Long id);
 
     /**
      * 添加OSS配置

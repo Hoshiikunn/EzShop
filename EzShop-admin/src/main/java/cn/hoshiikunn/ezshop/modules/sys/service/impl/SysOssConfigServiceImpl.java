@@ -7,7 +7,8 @@ import cn.hoshiikunn.ezshop.modules.sys.dto.SysOssConfigAddDTO;
 import cn.hoshiikunn.ezshop.modules.sys.dto.SysOssConfigUpdateDTO;
 import cn.hoshiikunn.ezshop.modules.sys.entity.SysOssConfigEntity;
 import cn.hoshiikunn.ezshop.modules.sys.service.SysOssConfigService;
-import cn.hoshiikunn.ezshop.modules.sys.vo.SysOssConfigVO;
+import cn.hoshiikunn.ezshop.modules.sys.vo.SysOssConfigInfoVO;
+import cn.hoshiikunn.ezshop.modules.sys.vo.SysOssConfigListVO;
 import cn.hutool.core.bean.BeanUtil;
 import cn.hutool.core.util.StrUtil;
 import com.baomidou.mybatisplus.core.toolkit.Wrappers;
@@ -27,18 +28,18 @@ import static cn.hoshiikunn.ezshop.common.result.AdminResultCode.OSS_CONFIG_NOT_
 public class SysOssConfigServiceImpl extends BaseServiceImpl<SysOssConfigDao, SysOssConfigEntity> implements SysOssConfigService {
 
     @Override
-    public List<SysOssConfigVO> getOssConfigList() {
+    public List<SysOssConfigListVO> getOssConfigList() {
         // 查询全量配置 启用优先 最近更新优先
         List<SysOssConfigEntity> configs = this.list(Wrappers.<SysOssConfigEntity>lambdaQuery()
                 .orderByDesc(SysOssConfigEntity::getStatus)
                 .orderByDesc(SysOssConfigEntity::getUpdateTime));
 
         // 实体转换 VO
-        return BeanUtil.copyToList(configs, SysOssConfigVO.class);
+        return BeanUtil.copyToList(configs, SysOssConfigListVO.class);
     }
 
     @Override
-    public SysOssConfigVO getOssConfigInfo(Long id) {
+    public SysOssConfigInfoVO getOssConfigInfo(Long id) {
         // 检查配置存在性
         SysOssConfigEntity config = this.getById(id);
         if (config == null) {
@@ -46,7 +47,7 @@ public class SysOssConfigServiceImpl extends BaseServiceImpl<SysOssConfigDao, Sy
         }
 
         // 实体转换 VO
-        return BeanUtil.toBean(config, SysOssConfigVO.class);
+        return BeanUtil.toBean(config, SysOssConfigInfoVO.class);
     }
 
     @Override

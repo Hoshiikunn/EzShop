@@ -4,7 +4,8 @@ import cn.hoshiikunn.ezshop.common.annotation.OperLog;
 import cn.hoshiikunn.ezshop.modules.sys.dto.SysOssConfigAddDTO;
 import cn.hoshiikunn.ezshop.modules.sys.dto.SysOssConfigUpdateDTO;
 import cn.hoshiikunn.ezshop.modules.sys.service.SysOssConfigService;
-import cn.hoshiikunn.ezshop.modules.sys.vo.SysOssConfigVO;
+import cn.hoshiikunn.ezshop.modules.sys.vo.SysOssConfigInfoVO;
+import cn.hoshiikunn.ezshop.modules.sys.vo.SysOssConfigListVO;
 import cn.hoshiikunn.ezshop.result.Result;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.tags.Tag;
@@ -29,8 +30,8 @@ public class SysOssConfigController {
     @GetMapping("/list")
     @Operation(summary = "配置列表")
     @RequiresPermissions("sys:oss:config:list")
-    public Result<List<SysOssConfigVO>> list() {
-        List<SysOssConfigVO> configs = ossConfigService.getOssConfigList();
+    public Result<List<SysOssConfigListVO>> list() {
+        List<SysOssConfigListVO> configs = ossConfigService.getOssConfigList();
 
         return Result.ok(configs);
     }
@@ -38,8 +39,8 @@ public class SysOssConfigController {
     @GetMapping("/{id}")
     @Operation(summary = "配置详情")
     @RequiresPermissions("sys:oss:config:info")
-    public Result<SysOssConfigVO> info(@PathVariable Long id) {
-        SysOssConfigVO config = ossConfigService.getOssConfigInfo(id);
+    public Result<SysOssConfigInfoVO> info(@PathVariable Long id) {
+        SysOssConfigInfoVO config = ossConfigService.getOssConfigInfo(id);
 
         return Result.ok(config);
     }

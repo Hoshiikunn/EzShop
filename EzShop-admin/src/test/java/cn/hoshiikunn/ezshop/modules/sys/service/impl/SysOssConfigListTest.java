@@ -2,7 +2,7 @@ package cn.hoshiikunn.ezshop.modules.sys.service.impl;
 
 import cn.hoshiikunn.ezshop.modules.sys.dao.SysOssConfigDao;
 import cn.hoshiikunn.ezshop.modules.sys.entity.SysOssConfigEntity;
-import cn.hoshiikunn.ezshop.modules.sys.vo.SysOssConfigVO;
+import cn.hoshiikunn.ezshop.modules.sys.vo.SysOssConfigListVO;
 import com.baomidou.mybatisplus.core.MybatisConfiguration;
 import com.baomidou.mybatisplus.core.conditions.Wrapper;
 import com.baomidou.mybatisplus.core.metadata.TableInfoHelper;
@@ -72,11 +72,11 @@ public class SysOssConfigListTest {
                 config(2L, "aliyun-dev", ENABLED),
                 config(3L, "tencent-prod", DISABLED)));
 
-        List<SysOssConfigVO> result = service.getOssConfigList();
+        List<SysOssConfigListVO> result = service.getOssConfigList();
 
         assertEquals(3, result.size());
         assertEquals(new HashSet<>(Arrays.asList(1L, 2L, 3L)),
-                result.stream().map(SysOssConfigVO::getId).collect(Collectors.toSet()));
+                result.stream().map(SysOssConfigListVO::getId).collect(Collectors.toSet()));
     }
 
     @Test
@@ -84,14 +84,14 @@ public class SysOssConfigListTest {
     void shouldReturnEmptyListWhenDatabaseIsEmpty() {
         when(dao.selectList(any())).thenReturn(Collections.emptyList());
 
-        List<SysOssConfigVO> result = service.getOssConfigList();
+        List<SysOssConfigListVO> result = service.getOssConfigList();
 
         assertNotNull(result);
         assertTrue(result.isEmpty());
     }
 
     @Test
-    @DisplayName("字段映射 可展示字段逐项一致，AccessKey ID 原样回显")
+    @DisplayName("字段映射 可展示字段逐项一致，AccessKey 原样回显")
     void shouldMapDisplayFieldsWhenListingConfigs() {
         Date createTime = new Date();
         Date updateTime = new Date();
@@ -104,24 +104,19 @@ public class SysOssConfigListTest {
         config.setUpdateTime(updateTime);
         when(dao.selectList(any())).thenReturn(Collections.singletonList(config));
 
-        List<SysOssConfigVO> result = service.getOssConfigList();
+        List<SysOssConfigListVO> result = service.getOssConfigList();
 
         assertEquals(1, result.size());
-        SysOssConfigVO vo = result.get(0);
+        SysOssConfigListVO vo = result.get(0);
         assertAll(
                 () -> assertEquals(1L, vo.getId()),
                 () -> assertEquals("阿里云-生产", vo.getConfigName()),
                 () -> assertEquals("aliyun-prod", vo.getConfigKey()),
                 () -> assertEquals("ALIYUN", vo.getProvider()),
                 () -> assertEquals("https://oss-cn-shenzhen.aliyuncs.com", vo.getEndpoint()),
-                () -> assertEquals("cn-shenzhen", vo.getRegion()),
                 () -> assertEquals("ezshop", vo.getBucketName()),
-                () -> assertEquals("ezshop/prod/", vo.getPrefix()),
-                () -> assertEquals("https://static.example.com", vo.getDomain()),
                 () -> assertEquals("LTAI5tBr31XcMkcY", vo.getAccessKey()),
                 () -> assertEquals(ENABLED, vo.getStatus()),
-                () -> assertEquals("生产环境", vo.getRemark()),
-                () -> assertEquals(createTime, vo.getCreateTime()),
                 () -> assertEquals(updateTime, vo.getUpdateTime())
         );
     }
@@ -145,10 +140,10 @@ public class SysOssConfigListTest {
         when(dao.selectList(any())).thenReturn(Collections.singletonList(
                 config(1L, "aliyun-prod", ENABLED)));
 
-        List<SysOssConfigVO> result = service.getOssConfigList();
+        List<SysOssConfigListVO> result = service.getOssConfigList();
 
-        SysOssConfigVO vo = result.get(0);
-        assertFalse(Arrays.stream(SysOssConfigVO.class.getDeclaredFields())
+        SysOssConfigListVO vo = result.get(0);
+        assertFalse(Arrays.stream(SysOssConfigListVO.class.getDeclaredFields())
                 .anyMatch(field -> "secretKey".equals(field.getName())), "VO 不得声明 secretKey 字段");
         String json = new ObjectMapper().writeValueAsString(vo);
         assertFalse(json.contains("secretKey"), json);
