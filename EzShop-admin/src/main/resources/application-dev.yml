@@ -76,24 +76,21 @@ token:
   # 令牌有效时长
   expire: 8h
 
-# OSS 存储配置
+# OSS 配置
 oss:
-  # 通用文件
-  common-file:
-    # 文件大小上限
-    max-size: 50MB
-  # 图片
-  image:
-    max-size: 5MB
-  # 视频
-  video:
-    max-size: 100MB
-
-  # 本地
-  local:
-    # 本地绝对路径
-    resource-path:
-    # 本地相对路径
-    relative-path: ./oss-data
-    # 浏览器访问的根 URL
-    domain: http://localhost:13830
+  # 上传约束
+  upload-constraint:
+    image:
+      # 最大支持的文件大小
+      max-size: 10MB
+      # 允许的类型
+      allowed-types: jpg,jpeg,png,gif,webp
+    audio:
+      max-size: 50MB
+      # 最大持续时间
+      max-duration: 600s
+      allowed-types: mp3,wav,aac
+    video:
+      max-size: 500MB
+      max-duration: 30m
+      allowed-types: mp4,mov,avi
