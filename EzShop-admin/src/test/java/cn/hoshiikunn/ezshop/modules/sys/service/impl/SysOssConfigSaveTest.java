@@ -2,7 +2,7 @@ package cn.hoshiikunn.ezshop.modules.sys.service.impl;
 
 import cn.hoshiikunn.ezshop.exception.BusinessException;
 import cn.hoshiikunn.ezshop.modules.sys.dao.SysOssConfigDao;
-import cn.hoshiikunn.ezshop.modules.sys.dto.SysOssConfigDTO;
+import cn.hoshiikunn.ezshop.modules.sys.dto.SysOssConfigAddDTO;
 import cn.hoshiikunn.ezshop.modules.sys.entity.SysOssConfigEntity;
 import com.baomidou.mybatisplus.core.MybatisConfiguration;
 import com.baomidou.mybatisplus.core.metadata.TableInfoHelper;
@@ -122,11 +122,26 @@ public class SysOssConfigSaveTest {
         assertEquals(ENABLED, entity.getStatus());
     }
 
+    @Test
+    @DisplayName("凭证 首尾空白去除后入库")
+    void shouldTrimCredentialsWhenSaving() {
+        when(dao.selectCount(any())).thenReturn(0L);
+        SysOssConfigAddDTO dto = configDto();
+        dto.setAccessKey(" LTAI5tBr31XcMkcY ");
+        dto.setSecretKey(" sk-real-secret-value ");
+
+        service.addOssConfig(dto);
+
+        verify(dao).insert(entityCaptor.capture());
+        assertEquals("LTAI5tBr31XcMkcY", entityCaptor.getValue().getAccessKey());
+        assertEquals("sk-real-secret-value", entityCaptor.getValue().getSecretKey());
+    }
+
     /**
      * 构造一条新增配置参数
      */
-    private SysOssConfigDTO configDto() {
-        SysOssConfigDTO dto = new SysOssConfigDTO();
+    private SysOssConfigAddDTO configDto() {
+        SysOssConfigAddDTO dto = new SysOssConfigAddDTO();
         dto.setConfigName("阿里云-生产");
         dto.setConfigKey("aliyun-prod");
         dto.setProvider("ALIYUN");
