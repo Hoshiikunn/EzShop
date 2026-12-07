@@ -3,7 +3,8 @@ package cn.hoshiikunn.ezshop.modules.sys.service.impl;
 import cn.hoshiikunn.ezshop.base.BaseServiceImpl;
 import cn.hoshiikunn.ezshop.exception.BusinessException;
 import cn.hoshiikunn.ezshop.modules.sys.dao.SysOssConfigDao;
-import cn.hoshiikunn.ezshop.modules.sys.dto.SysOssConfigDTO;
+import cn.hoshiikunn.ezshop.modules.sys.dto.SysOssConfigAddDTO;
+import cn.hoshiikunn.ezshop.modules.sys.dto.SysOssConfigUpdateDTO;
 import cn.hoshiikunn.ezshop.modules.sys.entity.SysOssConfigEntity;
 import cn.hoshiikunn.ezshop.modules.sys.service.SysOssConfigService;
 import cn.hoshiikunn.ezshop.modules.sys.vo.SysOssConfigVO;
@@ -49,7 +50,7 @@ public class SysOssConfigServiceImpl extends BaseServiceImpl<SysOssConfigDao, Sy
     }
 
     @Override
-    public void addOssConfig(SysOssConfigDTO dto) {
+    public void addOssConfig(SysOssConfigAddDTO dto) {
         // 检查配置键唯一性
         long keyCount = this.count(Wrappers.<SysOssConfigEntity>lambdaQuery()
                 .eq(SysOssConfigEntity::getConfigKey, dto.getConfigKey()));
@@ -59,6 +60,8 @@ public class SysOssConfigServiceImpl extends BaseServiceImpl<SysOssConfigDao, Sy
 
         // DTO转实体
         SysOssConfigEntity entity = BeanUtil.toBean(dto, SysOssConfigEntity.class);
+        entity.setAccessKey(StrUtil.trim(entity.getAccessKey()));
+        entity.setSecretKey(StrUtil.trim(entity.getSecretKey()));
         // 归一化 空串统一为null
         entity.setRegion(StrUtil.blankToDefault(dto.getRegion(), null));
         entity.setPrefix(StrUtil.blankToDefault(dto.getPrefix(), null));
@@ -76,22 +79,29 @@ public class SysOssConfigServiceImpl extends BaseServiceImpl<SysOssConfigDao, Sy
     }
 
     @Override
-    public void updateOssConfig(SysOssConfigDTO dto) {
+    public void updateOssConfig(SysOssConfigUpdateDTO dto) {
         // 检查配置存在性
         SysOssConfigEntity config = this.getById(dto.getId());
         if (config == null) {
             throw new BusinessException(OSS_CONFIG_NOT_EXIST);
         }
 
-        // DTO转实体 凭证与配置键不拷贝 沿用落库原值
-        SysOssConfigEntity updateEntity = BeanUtil.toBean(dto, SysOssConfigEntity.class);
-        // 归一化 空串统一为null
-        updateEntity.setRegion(StrUtil.blankToDefault(dto.getRegion(), null));
-        updateEntity.setPrefix(StrUtil.blankToDefault(dto.getPrefix(), null));
-        updateEntity.setDomain(StrUtil.blankToDefault(dto.getDomain(), null));
-        updateEntity.setRemark(StrUtil.blankToDefault(dto.getRemark(), null));
+        SysOssConfigEntity updateEntity = new SysOssConfigEntity();
+        updateEntity.setConfigName(dto.getConfigName());
+        updateEntity.setProvider(dto.getProvider());
+        updateEntity.setEndpoint(dto.getEndpoint());
+        updateEntity.setBucketName(dto.getBucketName());
 
-        // 写库
-        this.updateById(updateEntity);
+        boolean updated = this.update(updateEntity, Wrappers.<SysOssConfigEntity>lambdaUpdate()
+                .eq(SysOssConfigEntity::getId, dto.getId())
+                .set(SysOssConfigEntity::getRegion, StrUtil.blankToDefault(dto.getRegion(), null))
+                .set(SysOssConfigEntity::getPrefix, StrUtil.blankToDefault(dto.getPrefix(), null))
+                .set(SysOssConfigEntity::getDomain, StrUtil.blankToDefault(dto.getDomain(), null))
+                .set(SysOssConfigEntity::getRemark, StrUtil.blankToDefault(dto.getRemark(), null)));
+
+        // 更新行数为 0 说明配置已被并发删除
+        if (!updated) {
+            throw new BusinessException(OSS_CONFIG_NOT_EXIST);
+        }
     }
 }
