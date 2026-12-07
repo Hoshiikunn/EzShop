@@ -3,11 +3,13 @@ package cn.hoshiikunn.ezshop.modules.sys.service;
 import cn.hoshiikunn.ezshop.base.BaseService;
 import cn.hoshiikunn.ezshop.modules.sys.dto.SysOssConfigAddDTO;
 import cn.hoshiikunn.ezshop.modules.sys.dto.SysOssConfigCredentialDTO;
+import cn.hoshiikunn.ezshop.modules.sys.dto.SysOssConfigStatusDTO;
 import cn.hoshiikunn.ezshop.modules.sys.dto.SysOssConfigUpdateDTO;
 import cn.hoshiikunn.ezshop.modules.sys.entity.SysOssConfigEntity;
 import cn.hoshiikunn.ezshop.modules.sys.vo.SysOssConfigInfoVO;
 import cn.hoshiikunn.ezshop.modules.sys.vo.SysOssConfigListVO;
 
+import javax.validation.Valid;
 import java.util.List;
 
 /**
@@ -59,4 +61,11 @@ public interface SysOssConfigService extends BaseService<SysOssConfigEntity> {
      * @param id 配置ID
      */
     void deleteOssConfig(Long id);
+
+    /**
+     * 变更OSS配置状态
+     *
+     * @param dto OSS配置状态参数
+     */
+    void changeOssConfigStatus(SysOssConfigStatusDTO dto);
 }

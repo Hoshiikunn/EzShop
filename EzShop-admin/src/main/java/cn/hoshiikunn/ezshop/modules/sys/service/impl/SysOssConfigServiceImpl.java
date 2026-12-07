@@ -5,6 +5,7 @@ import cn.hoshiikunn.ezshop.exception.BusinessException;
 import cn.hoshiikunn.ezshop.modules.sys.dao.SysOssConfigDao;
 import cn.hoshiikunn.ezshop.modules.sys.dto.SysOssConfigAddDTO;
 import cn.hoshiikunn.ezshop.modules.sys.dto.SysOssConfigCredentialDTO;
+import cn.hoshiikunn.ezshop.modules.sys.dto.SysOssConfigStatusDTO;
 import cn.hoshiikunn.ezshop.modules.sys.dto.SysOssConfigUpdateDTO;
 import cn.hoshiikunn.ezshop.modules.sys.entity.SysOssConfigEntity;
 import cn.hoshiikunn.ezshop.modules.sys.service.SysOssConfigService;
@@ -150,5 +151,26 @@ public class SysOssConfigServiceImpl extends BaseServiceImpl<SysOssConfigDao, Sy
         if (!removed) {
             throw new BusinessException(OSS_CONFIG_NOT_EXIST, "被删除的OSS配置不存在");
         }
+    }
+
+    @Override
+    public void changeOssConfigStatus(SysOssConfigStatusDTO dto) {
+        // 检查配置存在性
+        SysOssConfigEntity config = this.getById(dto.getId());
+        if (config == null) {
+            throw new BusinessException(OSS_CONFIG_NOT_EXIST, "被变更的OSS配置不存在");
+        }
+
+        // 已是目标状态就直接返回
+        if (config.getStatus().equals(dto.getStatus())) {
+            return;
+        }
+
+        // 变更状态
+        SysOssConfigEntity updateEntity = new SysOssConfigEntity();
+        updateEntity.setId(config.getId());
+        updateEntity.setStatus(dto.getStatus());
+
+        this.updateById(updateEntity);
     }
 }
