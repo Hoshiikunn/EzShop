@@ -67,7 +67,7 @@ public class SysOssConfigUpdateTest {
                 () -> service.updateOssConfig(updateDto()));
 
         assertEquals(OSS_CONFIG_NOT_EXIST.getCode(), e.getCode());
-        assertEquals(OSS_CONFIG_NOT_EXIST.getMsg(), e.getMsg());
+        assertEquals("被修改的OSS配置不存在", e.getMsg());
     }
 
     @Test

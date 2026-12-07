@@ -71,6 +71,7 @@ public enum AdminResultCode implements IResultCode {
     FILE_TYPE_NOT_SUPPORTED(105002, "文件类型不支持"),
     OSS_CONFIG_NOT_EXIST(105003, "OSS配置不存在"),
     OSS_CONFIG_KEY_EXISTS(105004, "OSS配置键已存在"),
+    OSS_CREDENTIAL_REQUIRED(105005, "请至少填写一项要更换的凭证"),
 
     ;
 

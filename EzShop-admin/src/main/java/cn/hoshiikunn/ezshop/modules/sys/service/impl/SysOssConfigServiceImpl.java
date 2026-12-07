@@ -4,6 +4,7 @@ import cn.hoshiikunn.ezshop.base.BaseServiceImpl;
 import cn.hoshiikunn.ezshop.exception.BusinessException;
 import cn.hoshiikunn.ezshop.modules.sys.dao.SysOssConfigDao;
 import cn.hoshiikunn.ezshop.modules.sys.dto.SysOssConfigAddDTO;
+import cn.hoshiikunn.ezshop.modules.sys.dto.SysOssConfigCredentialDTO;
 import cn.hoshiikunn.ezshop.modules.sys.dto.SysOssConfigUpdateDTO;
 import cn.hoshiikunn.ezshop.modules.sys.entity.SysOssConfigEntity;
 import cn.hoshiikunn.ezshop.modules.sys.service.SysOssConfigService;
@@ -18,8 +19,7 @@ import org.springframework.stereotype.Service;
 import java.util.List;
 
 import static cn.hoshiikunn.ezshop.common.enums.CommonStatusEnum.ENABLE;
-import static cn.hoshiikunn.ezshop.common.result.AdminResultCode.OSS_CONFIG_KEY_EXISTS;
-import static cn.hoshiikunn.ezshop.common.result.AdminResultCode.OSS_CONFIG_NOT_EXIST;
+import static cn.hoshiikunn.ezshop.common.result.AdminResultCode.*;
 
 /**
  * OSS配置 业务实现类
@@ -84,7 +84,7 @@ public class SysOssConfigServiceImpl extends BaseServiceImpl<SysOssConfigDao, Sy
         // 检查配置存在性
         SysOssConfigEntity config = this.getById(dto.getId());
         if (config == null) {
-            throw new BusinessException(OSS_CONFIG_NOT_EXIST);
+            throw new BusinessException(OSS_CONFIG_NOT_EXIST, "被修改的OSS配置不存在");
         }
 
         SysOssConfigEntity updateEntity = new SysOssConfigEntity();
@@ -101,6 +101,38 @@ public class SysOssConfigServiceImpl extends BaseServiceImpl<SysOssConfigDao, Sy
                 .set(SysOssConfigEntity::getRemark, StrUtil.blankToDefault(dto.getRemark(), null)));
 
         // 更新行数为 0 说明配置已被并发删除
+        if (!updated) {
+            throw new BusinessException(OSS_CONFIG_NOT_EXIST);
+        }
+    }
+
+    @Override
+    public void changeOssConfigCredential(SysOssConfigCredentialDTO dto) {
+        // 检查配置存在性
+        SysOssConfigEntity config = this.getById(dto.getId());
+        if (config == null) {
+            throw new BusinessException(OSS_CONFIG_NOT_EXIST);
+        }
+
+        // 去首尾空白 空白字段沿用原值
+        String accessKey = StrUtil.trim(dto.getAccessKey());
+        String secretKey = StrUtil.trim(dto.getSecretKey());
+        if (StrUtil.isBlank(accessKey) && StrUtil.isBlank(secretKey)) {
+            throw new BusinessException(OSS_CREDENTIAL_REQUIRED);
+        }
+
+        // 组装要更换的凭证列
+        SysOssConfigEntity updateEntity = new SysOssConfigEntity();
+        updateEntity.setId(config.getId());
+        if (StrUtil.isNotBlank(accessKey)) {
+            updateEntity.setAccessKey(accessKey);
+        }
+        if (StrUtil.isNotBlank(secretKey)) {
+            updateEntity.setSecretKey(secretKey);
+        }
+
+        // 更新行数为 0 说明配置已被并发删除
+        boolean updated = this.updateById(updateEntity);
         if (!updated) {
             throw new BusinessException(OSS_CONFIG_NOT_EXIST);
         }

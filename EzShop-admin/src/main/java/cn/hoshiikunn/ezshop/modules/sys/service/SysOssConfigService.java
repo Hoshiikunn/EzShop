@@ -2,6 +2,7 @@ package cn.hoshiikunn.ezshop.modules.sys.service;
 
 import cn.hoshiikunn.ezshop.base.BaseService;
 import cn.hoshiikunn.ezshop.modules.sys.dto.SysOssConfigAddDTO;
+import cn.hoshiikunn.ezshop.modules.sys.dto.SysOssConfigCredentialDTO;
 import cn.hoshiikunn.ezshop.modules.sys.dto.SysOssConfigUpdateDTO;
 import cn.hoshiikunn.ezshop.modules.sys.entity.SysOssConfigEntity;
 import cn.hoshiikunn.ezshop.modules.sys.vo.SysOssConfigInfoVO;
@@ -42,4 +43,13 @@ public interface SysOssConfigService extends BaseService<SysOssConfigEntity> {
      * @param dto OSS配置修改参数
      */
     void updateOssConfig(SysOssConfigUpdateDTO dto);
+
+    /**
+     * 更换OSS配置凭证
+     * <p>
+     * 更换 AK / SK 凭证
+     *
+     * @param dto OSS配置更换凭证参数
+     */
+    void changeOssConfigCredential(SysOssConfigCredentialDTO dto);
 }
