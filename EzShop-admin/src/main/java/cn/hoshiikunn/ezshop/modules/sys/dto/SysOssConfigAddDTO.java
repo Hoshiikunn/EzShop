@@ -62,12 +62,12 @@ public class SysOssConfigAddDTO implements Serializable {
     @Pattern(regexp = "^(https?://\\S+|\\s*)$", message = "访问域名需以 http:// 或 https:// 开头")
     private String domain;
 
-    @Schema(description = "AccessKey ID", requiredMode = Schema.RequiredMode.REQUIRED)
+    @Schema(description = "AccessKey", requiredMode = Schema.RequiredMode.REQUIRED)
     @NotBlank(message = "AccessKey为必填项")
     @Length(max = 128, message = "AccessKey长度不可超过 128 字符")
     private String accessKey;
 
-    @Schema(description = "AccessKey Secret", requiredMode = Schema.RequiredMode.REQUIRED)
+    @Schema(description = "SecretKey", requiredMode = Schema.RequiredMode.REQUIRED)
     @NotBlank(message = "SecretKey为必填项")
     @Length(max = 255, message = "SecretKey长度不可超过 255 字符")
     private String secretKey;
