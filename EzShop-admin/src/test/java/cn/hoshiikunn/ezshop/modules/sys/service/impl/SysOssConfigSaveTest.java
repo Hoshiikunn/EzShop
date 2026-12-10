@@ -22,6 +22,7 @@ import org.springframework.dao.DuplicateKeyException;
 import org.springframework.test.util.ReflectionTestUtils;
 
 import static cn.hoshiikunn.ezshop.common.result.AdminResultCode.OSS_CONFIG_KEY_EXISTS;
+import static cn.hoshiikunn.ezshop.common.result.AdminResultCode.OSS_PROVIDER_NOT_SUPPORTED;
 import static org.junit.jupiter.api.Assertions.*;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.Mockito.*;
@@ -79,6 +80,21 @@ public class SysOssConfigSaveTest {
     }
 
     @Test
+    @DisplayName("服务商不受支持 拒绝")
+    void shouldRejectWhenProviderNotSupported() {
+        SysOssConfigAddDTO dto = configDto();
+        dto.setProvider("qcloud");
+
+        BusinessException e = assertThrows(BusinessException.class,
+                () -> service.addOssConfig(dto));
+
+        assertEquals(OSS_PROVIDER_NOT_SUPPORTED.getCode(), e.getCode());
+        assertEquals(OSS_PROVIDER_NOT_SUPPORTED.getMsg(), e.getMsg());
+        // 服务商校验前置 未触达数据库
+        verify(dao, never()).insert(any(SysOssConfigEntity.class));
+    }
+
+    @Test
     @DisplayName("可选字段空串归一为 null")
     void shouldNormalizeBlankOptionalFieldsToNull() {
         when(dao.selectCount(any())).thenReturn(0L);
@@ -120,7 +136,7 @@ public class SysOssConfigSaveTest {
         SysOssConfigEntity entity = entityCaptor.getValue();
         assertEquals("阿里云-生产", entity.getConfigName());
         assertEquals("aliyun-prod", entity.getConfigKey());
-        assertEquals("ALIYUN", entity.getProvider());
+        assertEquals("aliyun", entity.getProvider());
         assertEquals("https://oss-cn-shenzhen.aliyuncs.com", entity.getEndpoint());
         assertEquals("ezshop", entity.getBucketName());
         assertEquals("LTAI5tBr31XcMkcY", entity.getAccessKey());
@@ -155,7 +171,7 @@ public class SysOssConfigSaveTest {
         SysOssConfigAddDTO dto = new SysOssConfigAddDTO();
         dto.setConfigName("阿里云-生产");
         dto.setConfigKey("aliyun-prod");
-        dto.setProvider("ALIYUN");
+        dto.setProvider("aliyun");
         dto.setEndpoint("https://oss-cn-shenzhen.aliyuncs.com");
         dto.setBucketName("ezshop");
         dto.setAccessKey("LTAI5tBr31XcMkcY");

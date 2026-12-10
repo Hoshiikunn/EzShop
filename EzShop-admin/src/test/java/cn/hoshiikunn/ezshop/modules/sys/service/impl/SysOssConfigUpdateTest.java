@@ -25,8 +25,10 @@ import org.springframework.test.util.ReflectionTestUtils;
 import java.util.Map;
 
 import static cn.hoshiikunn.ezshop.common.result.AdminResultCode.OSS_CONFIG_NOT_EXIST;
+import static cn.hoshiikunn.ezshop.common.result.AdminResultCode.OSS_PROVIDER_NOT_SUPPORTED;
 import static org.junit.jupiter.api.Assertions.*;
 import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
@@ -74,6 +76,21 @@ public class SysOssConfigUpdateTest {
 
         assertEquals(OSS_CONFIG_NOT_EXIST.getCode(), e.getCode());
         assertEquals("被修改的OSS配置不存在", e.getMsg());
+    }
+
+    @Test
+    @DisplayName("服务商不受支持 拒绝")
+    void shouldRejectWhenProviderNotSupported() {
+        SysOssConfigUpdateDTO dto = updateDto();
+        dto.setProvider("foo");
+
+        BusinessException e = assertThrows(BusinessException.class,
+                () -> service.updateOssConfig(dto));
+
+        assertEquals(OSS_PROVIDER_NOT_SUPPORTED.getCode(), e.getCode());
+        assertEquals(OSS_PROVIDER_NOT_SUPPORTED.getMsg(), e.getMsg());
+        // 服务商校验前置 未触达数据库
+        verify(dao, never()).update(any(SysOssConfigEntity.class), any());
     }
 
     @Test
@@ -134,7 +151,7 @@ public class SysOssConfigUpdateTest {
         verify(dao).update(entityCaptor.capture(), wrapperCaptor.capture());
         SysOssConfigEntity entity = entityCaptor.getValue();
         assertEquals("阿里云-生产", entity.getConfigName());
-        assertEquals("ALIYUN", entity.getProvider());
+        assertEquals("aliyun", entity.getProvider());
         assertEquals("https://oss-cn-shenzhen.aliyuncs.com", entity.getEndpoint());
         assertEquals("ezshop", entity.getBucketName());
         assertNull(entity.getConfigKey());
@@ -164,7 +181,7 @@ public class SysOssConfigUpdateTest {
         config.setId(id);
         config.setConfigName("阿里云-生产");
         config.setConfigKey("aliyun-prod");
-        config.setProvider("ALIYUN");
+        config.setProvider("aliyun");
         config.setEndpoint("https://oss-cn-shenzhen.aliyuncs.com");
         config.setBucketName("ezshop");
         config.setAccessKey("LTAI5tBr31XcMkcY");
@@ -180,7 +197,7 @@ public class SysOssConfigUpdateTest {
         SysOssConfigUpdateDTO dto = new SysOssConfigUpdateDTO();
         dto.setId(1L);
         dto.setConfigName("阿里云-生产");
-        dto.setProvider("ALIYUN");
+        dto.setProvider("aliyun");
         dto.setEndpoint("https://oss-cn-shenzhen.aliyuncs.com");
         dto.setBucketName("ezshop");
         return dto;
