@@ -21,6 +21,7 @@ public enum ResultCode implements IResultCode {
     NOT_FOUND(404, "请求地址不存在"),
     PAYLOAD_TOO_LARGE(413, "文件大小超出限制"),
     INTERNAL_SERVER_ERROR(500, "内部服务错误"),
+    NOT_IMPLEMENTED(501, "功能暂未实现"),
 
     ;
 

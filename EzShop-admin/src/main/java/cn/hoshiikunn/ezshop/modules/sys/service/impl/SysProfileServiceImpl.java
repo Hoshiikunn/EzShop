@@ -10,10 +10,12 @@ import cn.hoshiikunn.ezshop.modules.sys.service.SysProfileService;
 import cn.hoshiikunn.ezshop.modules.sys.service.SysUserRoleService;
 import cn.hoshiikunn.ezshop.modules.sys.service.SysUserService;
 import cn.hoshiikunn.ezshop.modules.sys.vo.SysProfileVO;
+import cn.hoshiikunn.ezshop.oss.OssUploadService;
 import cn.hutool.core.bean.BeanUtil;
 import cn.hutool.core.util.StrUtil;
 import cn.hutool.crypto.digest.BCrypt;
 import lombok.RequiredArgsConstructor;
+import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -23,10 +25,12 @@ import java.util.stream.Collectors;
 
 import static cn.hoshiikunn.ezshop.common.result.AdminResultCode.*;
 import static cn.hoshiikunn.ezshop.modules.sys.enums.IsSuperAdminEnum.IS_SUPER_ADMIN;
+import static cn.hoshiikunn.ezshop.oss.OssSceneEnum.AVATAR;
 
 /**
  * 个人资料业务实现类
  */
+@Slf4j
 @Service
 @RequiredArgsConstructor
 public class SysProfileServiceImpl implements SysProfileService {
@@ -34,6 +38,7 @@ public class SysProfileServiceImpl implements SysProfileService {
     private final SysUserService userService;
     private final SysUserRoleService userRoleService;
     private final TokenService tokenService;
+    private final OssUploadService ossUploadService;
 
     @Override
     public SysProfileVO getProfile() {
@@ -42,7 +47,13 @@ public class SysProfileServiceImpl implements SysProfileService {
             throw new BusinessException(USER_NOT_FOUND);
         }
 
-        return BeanUtil.toBean(user, SysProfileVO.class);
+        SysProfileVO vo = BeanUtil.toBean(user, SysProfileVO.class);
+        // 头像存 objectKey 组装 VO 时现签短期访问链接
+        if (StrUtil.isNotBlank(user.getAvatarKey())) {
+            vo.setAvatarKey(ossUploadService.sign(AVATAR, user.getAvatarKey()));
+        }
+
+        return vo;
     }
 
     @Override
@@ -141,5 +152,36 @@ public class SysProfileServiceImpl implements SysProfileService {
                 .filter(StrUtil::isNotBlank)
                 .sorted()
                 .collect(Collectors.toList());
+    }
+
+    @Override
+    @Transactional(rollbackFor = Exception.class)
+    public void updateAvatar(String objectKey) {
+        Long userId = SecurityUser.requireUserId();
+        SysUserEntity user = userService.getById(userId);
+        if (user == null) {
+            throw new BusinessException(USER_NOT_FOUND);
+        }
+
+        // 只更新头像，并携带旧 version，触发乐观锁和审计字段填充
+        SysUserEntity updateEntity = new SysUserEntity();
+        updateEntity.setId(user.getId());
+        updateEntity.setAvatarKey(objectKey);
+        updateEntity.setVersion(user.getVersion());
+
+        boolean updated = userService.updateById(updateEntity);
+        if (!updated) {
+            throw new BusinessException(USER_NOT_FOUND, "头像更换失败，请刷新后重试");
+        }
+
+        // 旧头像对象尽力清理 失败仅记录 不影响本次更换
+        String oldObjectKey = user.getAvatarKey();
+        if (StrUtil.isNotBlank(oldObjectKey) && !StrUtil.equals(oldObjectKey, objectKey)) {
+            try {
+                ossUploadService.delete(AVATAR, oldObjectKey);
+            } catch (Exception e) {
+                log.warn("旧头像清理失败 userId={} objectKey={}", userId, oldObjectKey, e);
+            }
+        }
     }
 }

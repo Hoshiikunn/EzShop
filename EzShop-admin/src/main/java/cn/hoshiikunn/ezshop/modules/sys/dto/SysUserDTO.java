@@ -34,9 +34,9 @@ public class SysUserDTO implements Serializable {
     @Pattern(regexp = "^(?=.{2,15}$)\\p{IsHan}+(?:·\\p{IsHan}+)*$", message = "真实姓名格式错误")
     private String realName;
 
-    @Schema(description = "头像")
-    @Length(max = 255, message = "头像地址长度超限")
-    private String avatarUrl;
+    @Schema(description = "头像对象键")
+    @Length(max = 255, message = "头像对象键长度超限")
+    private String avatarKey;
 
     @Schema(description = "性别 0-女 1-男", requiredMode = Schema.RequiredMode.REQUIRED)
     @NotNull(message = "性别为必填项")

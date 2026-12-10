@@ -1,4 +1,4 @@
-package cn.hoshiikunn.ezshop.modules.sys.enums;
+package cn.hoshiikunn.ezshop.oss;
 
 import lombok.AllArgsConstructor;
 import lombok.Getter;
@@ -8,7 +8,7 @@ import lombok.Getter;
  */
 @Getter
 @AllArgsConstructor
-public enum SysOssProviderEnum {
+public enum OssProviderEnum {
 
     /**
      * 阿里云
@@ -43,8 +43,8 @@ public enum SysOssProviderEnum {
      * @param value 服务商取值
      * @return 服务商枚举 不匹配返回 null
      */
-    public static SysOssProviderEnum fromValue(String value) {
-        for (SysOssProviderEnum provider : values()) {
+    public static OssProviderEnum fromValue(String value) {
+        for (OssProviderEnum provider : values()) {
             if (provider.getValue().equals(value)) {
                 return provider;
             }

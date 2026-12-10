@@ -41,4 +41,11 @@ public interface SysProfileService {
      * 获取当前登录用户权限标识
      */
     List<String> getPermissions();
+
+    /**
+     * 更换当前登录用户头像
+     *
+     * @param objectKey 头像对象键
+     */
+    void updateAvatar(String objectKey);
 }

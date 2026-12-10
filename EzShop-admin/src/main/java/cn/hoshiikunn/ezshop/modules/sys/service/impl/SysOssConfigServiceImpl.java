@@ -8,10 +8,12 @@ import cn.hoshiikunn.ezshop.modules.sys.dto.SysOssConfigCredentialDTO;
 import cn.hoshiikunn.ezshop.modules.sys.dto.SysOssConfigStatusDTO;
 import cn.hoshiikunn.ezshop.modules.sys.dto.SysOssConfigUpdateDTO;
 import cn.hoshiikunn.ezshop.modules.sys.entity.SysOssConfigEntity;
-import cn.hoshiikunn.ezshop.modules.sys.enums.SysOssProviderEnum;
 import cn.hoshiikunn.ezshop.modules.sys.service.SysOssConfigService;
 import cn.hoshiikunn.ezshop.modules.sys.vo.SysOssConfigInfoVO;
 import cn.hoshiikunn.ezshop.modules.sys.vo.SysOssConfigListVO;
+import cn.hoshiikunn.ezshop.oss.OssClientConfig;
+import cn.hoshiikunn.ezshop.oss.OssConfigProvider;
+import cn.hoshiikunn.ezshop.oss.OssProviderEnum;
 import cn.hutool.core.bean.BeanUtil;
 import cn.hutool.core.util.StrUtil;
 import com.baomidou.mybatisplus.core.toolkit.Wrappers;
@@ -30,7 +32,8 @@ import static cn.hoshiikunn.ezshop.common.result.AdminResultCode.*;
  */
 @Service
 @RequiredArgsConstructor
-public class SysOssConfigServiceImpl extends BaseServiceImpl<SysOssConfigDao, SysOssConfigEntity> implements SysOssConfigService {
+public class SysOssConfigServiceImpl extends BaseServiceImpl<SysOssConfigDao, SysOssConfigEntity>
+        implements SysOssConfigService, OssConfigProvider {
 
     private final StringEncryptor stringEncryptor;
 
@@ -78,7 +81,7 @@ public class SysOssConfigServiceImpl extends BaseServiceImpl<SysOssConfigDao, Sy
     @Override
     public void addOssConfig(SysOssConfigAddDTO dto) {
         // 检查服务商受支持
-        if (SysOssProviderEnum.fromValue(dto.getProvider()) == null) {
+        if (OssProviderEnum.fromValue(dto.getProvider()) == null) {
             throw new BusinessException(OSS_PROVIDER_NOT_SUPPORTED);
         }
 
@@ -115,7 +118,7 @@ public class SysOssConfigServiceImpl extends BaseServiceImpl<SysOssConfigDao, Sy
     @Override
     public void updateOssConfig(SysOssConfigUpdateDTO dto) {
         // 检查服务商受支持
-        if (SysOssProviderEnum.fromValue(dto.getProvider()) == null) {
+        if (OssProviderEnum.fromValue(dto.getProvider()) == null) {
             throw new BusinessException(OSS_PROVIDER_NOT_SUPPORTED);
         }
 
@@ -224,5 +227,21 @@ public class SysOssConfigServiceImpl extends BaseServiceImpl<SysOssConfigDao, Sy
         return credential.substring(0, CREDENTIAL_VISIBLE_PREFIX)
                 + CREDENTIAL_MASK
                 + credential.substring(credential.length() - CREDENTIAL_VISIBLE_SUFFIX);
+    }
+
+    @Override
+    public OssClientConfig getEnabledConfig(String configKey) {
+        // 按配置键取启用配置
+        SysOssConfigEntity config = this.getOne(Wrappers.<SysOssConfigEntity>lambdaQuery()
+                .eq(SysOssConfigEntity::getConfigKey, configKey)
+                .eq(SysOssConfigEntity::getStatus, ENABLE.getValue()));
+        if (config == null) {
+            throw new BusinessException(OSS_CONFIG_NOT_EXIST, "OSS配置「" + configKey + "」不存在或未启用");
+        }
+
+        // 实体转换客户端配置 SK解密
+        OssClientConfig clientConfig = BeanUtil.toBean(config, OssClientConfig.class);
+        clientConfig.setSecretKey(stringEncryptor.decrypt(config.getSecretKey()));
+        return clientConfig;
     }
 }

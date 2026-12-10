@@ -94,6 +94,8 @@ oss:
       max-size: 500MB
       max-duration: 30m
       allowed-types: mp4,mov,avi
+  # 签名 URL 有效期
+  url-expire: 1h
 
 # 凭证加解密口令
 jasypt:

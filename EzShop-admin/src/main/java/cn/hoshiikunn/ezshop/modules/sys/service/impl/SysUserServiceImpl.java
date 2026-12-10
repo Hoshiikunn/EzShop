@@ -127,7 +127,7 @@ public class SysUserServiceImpl extends BaseServiceImpl<SysUserDao, SysUserEntit
         // 处理空串 统一为null
         userEntity.setMobile(StrUtil.blankToDefault(userEntity.getMobile(), null));
         userEntity.setEmail(StrUtil.blankToDefault(userEntity.getEmail(), null));
-        userEntity.setAvatarUrl(StrUtil.blankToDefault(userEntity.getAvatarUrl(), null));
+        userEntity.setAvatarKey(StrUtil.blankToDefault(userEntity.getAvatarKey(), null));
         // 填充字段与随机初始密码
         userEntity.setIsSuperAdmin(NOT_SUPER_ADMIN.getValue());
         userEntity.setStatus(ENABLE.getValue());
@@ -164,7 +164,7 @@ public class SysUserServiceImpl extends BaseServiceImpl<SysUserDao, SysUserEntit
         updateEntity.setGender(dto.getGender());
         updateEntity.setMobile(StrUtil.blankToDefault(dto.getMobile(), null));
         updateEntity.setEmail(StrUtil.blankToDefault(dto.getEmail(), null));
-        updateEntity.setAvatarUrl(StrUtil.blankToDefault(dto.getAvatarUrl(), null));
+        updateEntity.setAvatarKey(StrUtil.blankToDefault(dto.getAvatarKey(), null));
 
         boolean updated = this.updateById(updateEntity);
         if (!updated) {
