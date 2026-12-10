@@ -83,7 +83,7 @@ public class SysOssConfigSaveTest {
     @DisplayName("服务商不受支持 拒绝")
     void shouldRejectWhenProviderNotSupported() {
         SysOssConfigAddDTO dto = configDto();
-        dto.setProvider("qcloud");
+        dto.setProvider("unknown");
 
         BusinessException e = assertThrows(BusinessException.class,
                 () -> service.addOssConfig(dto));

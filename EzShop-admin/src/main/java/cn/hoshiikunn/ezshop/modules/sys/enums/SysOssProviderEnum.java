@@ -13,7 +13,27 @@ public enum SysOssProviderEnum {
     /**
      * 阿里云
      */
-    ALIYUN("aliyun");
+    ALIYUN("aliyun"),
+
+    /**
+     * 腾讯云
+     */
+    QCLOUD("qcloud"),
+
+    /**
+     * 华为云
+     */
+    HUAWEI("huawei"),
+
+    /**
+     * 七牛云
+     */
+    QINIU("qiniu"),
+
+    /**
+     * MinIO
+     */
+    MINIO("minio");
 
     private final String value;
 
