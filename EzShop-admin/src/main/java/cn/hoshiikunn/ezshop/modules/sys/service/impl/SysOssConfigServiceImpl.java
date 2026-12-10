@@ -8,6 +8,7 @@ import cn.hoshiikunn.ezshop.modules.sys.dto.SysOssConfigCredentialDTO;
 import cn.hoshiikunn.ezshop.modules.sys.dto.SysOssConfigStatusDTO;
 import cn.hoshiikunn.ezshop.modules.sys.dto.SysOssConfigUpdateDTO;
 import cn.hoshiikunn.ezshop.modules.sys.entity.SysOssConfigEntity;
+import cn.hoshiikunn.ezshop.modules.sys.enums.SysOssProviderEnum;
 import cn.hoshiikunn.ezshop.modules.sys.service.SysOssConfigService;
 import cn.hoshiikunn.ezshop.modules.sys.vo.SysOssConfigInfoVO;
 import cn.hoshiikunn.ezshop.modules.sys.vo.SysOssConfigListVO;
@@ -76,6 +77,11 @@ public class SysOssConfigServiceImpl extends BaseServiceImpl<SysOssConfigDao, Sy
 
     @Override
     public void addOssConfig(SysOssConfigAddDTO dto) {
+        // 检查服务商受支持
+        if (SysOssProviderEnum.fromValue(dto.getProvider()) == null) {
+            throw new BusinessException(OSS_PROVIDER_NOT_SUPPORTED);
+        }
+
         // 检查配置键唯一性
         long keyCount = this.count(Wrappers.<SysOssConfigEntity>lambdaQuery()
                 .eq(SysOssConfigEntity::getConfigKey, dto.getConfigKey()));
@@ -108,6 +114,11 @@ public class SysOssConfigServiceImpl extends BaseServiceImpl<SysOssConfigDao, Sy
 
     @Override
     public void updateOssConfig(SysOssConfigUpdateDTO dto) {
+        // 检查服务商受支持
+        if (SysOssProviderEnum.fromValue(dto.getProvider()) == null) {
+            throw new BusinessException(OSS_PROVIDER_NOT_SUPPORTED);
+        }
+
         // 检查配置存在性
         SysOssConfigEntity config = this.getById(dto.getId());
         if (config == null) {
