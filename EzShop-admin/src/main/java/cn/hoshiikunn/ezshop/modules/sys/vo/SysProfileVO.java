@@ -23,8 +23,8 @@ public class SysProfileVO implements Serializable {
     @Schema(description = "真实姓名")
     private String realName;
 
-    @Schema(description = "头像地址")
-    private String avatarUrl;
+    @Schema(description = "头像签名访问 URL")
+    private String avatarKey;
 
     @Schema(description = "性别 0-女 1-男")
     private Integer gender;

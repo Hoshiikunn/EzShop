@@ -1,6 +1,6 @@
 /*==============================================================*/
 /* DBMS name:      MySQL 5.0                                    */
-/* Created on:     2026/12/8 0:53:42                            */
+/* Created on:     2026/12/10 20:31:36                          */
 /*==============================================================*/
 
 
@@ -248,7 +248,7 @@ create table sys_user
    username             varchar(64) not null comment '用户名',
    password             varchar(100) not null comment '密码',
    real_name            varchar(32) not null comment '真实姓名',
-   avatar_url           varchar(255) comment '头像',
+   avatar_key           varchar(255) comment '头像',
    gender               tinyint not null default 1 comment '性别 0-女 1-男',
    mobile               varchar(64) comment '手机号',
    email                varchar(128) comment '邮箱',

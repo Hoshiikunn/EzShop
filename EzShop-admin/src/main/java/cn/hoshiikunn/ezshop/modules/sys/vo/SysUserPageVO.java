@@ -23,8 +23,8 @@ public class SysUserPageVO implements Serializable {
     @Schema(description = "真实姓名")
     private String realName;
 
-    @Schema(description = "头像 Url")
-    private String avatarUrl;
+    @Schema(description = "头像对象键")
+    private String avatarKey;
 
     @Schema(description = "性别 0-女 1-男")
     private Integer gender;

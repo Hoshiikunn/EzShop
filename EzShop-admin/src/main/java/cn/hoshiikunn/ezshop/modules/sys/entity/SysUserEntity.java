@@ -33,9 +33,9 @@ public class SysUserEntity extends BaseEntity {
     private String realName;
 
     /**
-     * 头像 Url
+     * 头像对象键
      */
-    private String avatarUrl;
+    private String avatarKey;
 
     /**
      * 性别 0-女 1-男
