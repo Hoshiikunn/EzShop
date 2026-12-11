@@ -28,9 +28,7 @@ import static cn.hoshiikunn.ezshop.common.result.AdminResultCode.OSS_CONFIG_NOT_
 import static cn.hoshiikunn.ezshop.common.result.AdminResultCode.OSS_PROVIDER_NOT_SUPPORTED;
 import static org.junit.jupiter.api.Assertions.*;
 import static org.mockito.ArgumentMatchers.any;
-import static org.mockito.Mockito.never;
-import static org.mockito.Mockito.verify;
-import static org.mockito.Mockito.when;
+import static org.mockito.Mockito.*;
 
 /**
  * OSS配置修改 测试

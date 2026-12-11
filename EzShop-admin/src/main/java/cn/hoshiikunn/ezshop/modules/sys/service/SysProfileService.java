@@ -3,6 +3,8 @@ package cn.hoshiikunn.ezshop.modules.sys.service;
 import cn.hoshiikunn.ezshop.modules.sys.dto.SysProfilePasswordDTO;
 import cn.hoshiikunn.ezshop.modules.sys.dto.SysProfileUsernameDTO;
 import cn.hoshiikunn.ezshop.modules.sys.vo.SysProfileVO;
+import cn.hoshiikunn.ezshop.oss.OssUploadResult;
+import org.springframework.web.multipart.MultipartFile;
 
 import java.util.List;
 
@@ -45,7 +47,8 @@ public interface SysProfileService {
     /**
      * 更换当前登录用户头像
      *
-     * @param objectKey 头像对象键
+     * @param file 头像文件
+     * @return 对象键与可即时预览的签名 URL
      */
-    void updateAvatar(String objectKey);
+    OssUploadResult changeAvatar(MultipartFile file);
 }

@@ -21,9 +21,7 @@ import java.io.InputStream;
 import java.time.Duration;
 import java.util.Arrays;
 
-import static cn.hoshiikunn.ezshop.result.ResultCode.BAD_REQUEST;
-import static cn.hoshiikunn.ezshop.result.ResultCode.NOT_IMPLEMENTED;
-import static cn.hoshiikunn.ezshop.result.ResultCode.PAYLOAD_TOO_LARGE;
+import static cn.hoshiikunn.ezshop.result.ResultCode.*;
 import static org.junit.jupiter.api.Assertions.*;
 import static org.mockito.ArgumentMatchers.*;
 import static org.mockito.Mockito.*;

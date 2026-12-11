@@ -18,10 +18,13 @@ import org.mockito.junit.jupiter.MockitoSettings;
 import org.mockito.quality.Strictness;
 import org.springframework.test.util.ReflectionTestUtils;
 
+import static cn.hoshiikunn.ezshop.common.enums.CommonStatusEnum.DISABLE;
 import static cn.hoshiikunn.ezshop.common.enums.CommonStatusEnum.ENABLE;
+import static cn.hoshiikunn.ezshop.common.result.AdminResultCode.OSS_CONFIG_DISABLED;
 import static cn.hoshiikunn.ezshop.common.result.AdminResultCode.OSS_CONFIG_NOT_EXIST;
 import static org.junit.jupiter.api.Assertions.*;
-import static org.mockito.ArgumentMatchers.*;
+import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.ArgumentMatchers.anyBoolean;
 import static org.mockito.Mockito.when;
 
 /**
@@ -52,14 +55,29 @@ public class SysOssConfigGetEnabledTest {
     }
 
     @Test
-    @DisplayName("配置不存在或未启用 拒绝")
-    void shouldThrowWhenConfigMissingOrDisabled() {
+    @DisplayName("配置不存在 拒绝")
+    void shouldThrowWhenConfigMissing() {
         when(dao.selectOne(any(), anyBoolean())).thenReturn(null);
 
         BusinessException e = assertThrows(BusinessException.class, () -> service.getEnabledConfig("admin"));
 
         assertEquals(OSS_CONFIG_NOT_EXIST.getCode(), e.getCode());
-        assertEquals("OSS配置「admin」不存在或未启用", e.getMsg());
+        assertEquals("OSS配置「admin」不存在", e.getMsg());
+    }
+
+    @Test
+    @DisplayName("配置已禁用 拒绝")
+    void shouldThrowWhenConfigDisabled() {
+        SysOssConfigEntity entity = new SysOssConfigEntity();
+        entity.setConfigKey("admin");
+        entity.setProvider("aliyun");
+        entity.setStatus(DISABLE.getValue());
+        when(dao.selectOne(any(), anyBoolean())).thenReturn(entity);
+
+        BusinessException e = assertThrows(BusinessException.class, () -> service.getEnabledConfig("admin"));
+
+        assertEquals(OSS_CONFIG_DISABLED.getCode(), e.getCode());
+        assertEquals(OSS_CONFIG_DISABLED.getMsg(), e.getMsg());
     }
 
     @Test

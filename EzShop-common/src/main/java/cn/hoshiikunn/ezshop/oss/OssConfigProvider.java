@@ -10,11 +10,22 @@ import org.springframework.stereotype.Component;
 public interface OssConfigProvider {
 
     /**
+     * 按配置键获取配置
+     * <p>
+     * 不校验启用状态
+     *
+     * @param configKey 配置键
+     * @return 客户端配置
+     * @throws BusinessException 配置不存在时抛出
+     */
+    OssClientConfig getConfig(String configKey);
+
+    /**
      * 按配置键获取启用的配置
      *
      * @param configKey 配置键
-     * @return 启用的配置
-     * @throws BusinessException 配置不存在或未启用时抛出
+     * @return 客户端配置
+     * @throws BusinessException 配置不存在或已禁用时抛出
      */
     OssClientConfig getEnabledConfig(String configKey);
 }

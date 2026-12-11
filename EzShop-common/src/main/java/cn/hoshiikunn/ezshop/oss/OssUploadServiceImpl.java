@@ -53,7 +53,7 @@ public class OssUploadServiceImpl implements OssUploadService {
 
     @Override
     public String sign(OssSceneEnum scene, String objectKey) {
-        OssClientConfig config = ossConfigProvider.getEnabledConfig(scene.getConfigKey());
+        OssClientConfig config = ossConfigProvider.getConfig(scene.getConfigKey());
         OssStorageClient client = route(config);
 
         return client.sign(config, objectKey, ossProperties.getUrlExpire());
@@ -61,7 +61,7 @@ public class OssUploadServiceImpl implements OssUploadService {
 
     @Override
     public void delete(OssSceneEnum scene, String objectKey) {
-        OssClientConfig config = ossConfigProvider.getEnabledConfig(scene.getConfigKey());
+        OssClientConfig config = ossConfigProvider.getConfig(scene.getConfigKey());
         OssStorageClient client = route(config);
 
         client.delete(config, objectKey);

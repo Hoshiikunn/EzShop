@@ -230,16 +230,45 @@ public class SysOssConfigServiceImpl extends BaseServiceImpl<SysOssConfigDao, Sy
     }
 
     @Override
+    public OssClientConfig getConfig(String configKey) {
+        // 按配置键取配置 不校验启用状态
+        return toClientConfig(getEntityByKey(configKey));
+    }
+
+    @Override
     public OssClientConfig getEnabledConfig(String configKey) {
-        // 按配置键取启用配置
-        SysOssConfigEntity config = this.getOne(Wrappers.<SysOssConfigEntity>lambdaQuery()
-                .eq(SysOssConfigEntity::getConfigKey, configKey)
-                .eq(SysOssConfigEntity::getStatus, ENABLE.getValue()));
-        if (config == null) {
-            throw new BusinessException(OSS_CONFIG_NOT_EXIST, "OSS配置「" + configKey + "」不存在或未启用");
+        // 取配置并校验启用状态
+        SysOssConfigEntity config = getEntityByKey(configKey);
+        if (!ENABLE.getValue().equals(config.getStatus())) {
+            throw new BusinessException(OSS_CONFIG_DISABLED);
         }
 
-        // 实体转换客户端配置 SK解密
+        return toClientConfig(config);
+    }
+
+    /**
+     * 按配置键取配置实体
+     *
+     * @param configKey 配置键
+     * @return 配置实体
+     */
+    private SysOssConfigEntity getEntityByKey(String configKey) {
+        SysOssConfigEntity config = this.getOne(Wrappers.<SysOssConfigEntity>lambdaQuery()
+                .eq(SysOssConfigEntity::getConfigKey, configKey));
+        if (config == null) {
+            throw new BusinessException(OSS_CONFIG_NOT_EXIST, "OSS配置「" + configKey + "」不存在");
+        }
+
+        return config;
+    }
+
+    /**
+     * 实体转换客户端配置 SK解密
+     *
+     * @param config 配置实体
+     * @return 客户端配置
+     */
+    private OssClientConfig toClientConfig(SysOssConfigEntity config) {
         OssClientConfig clientConfig = BeanUtil.toBean(config, OssClientConfig.class);
         clientConfig.setSecretKey(stringEncryptor.decrypt(config.getSecretKey()));
         return clientConfig;
