@@ -1,6 +1,6 @@
 /*==============================================================*/
 /* DBMS name:      MySQL 5.0                                    */
-/* Created on:     2026/12/10 20:31:36                          */
+/* Created on:     2026/12/11 14:05:02                          */
 /*==============================================================*/
 
 
@@ -142,6 +142,7 @@ create table sys_oper_log
    request_params       varchar(2000) comment '请求参数',
    status               tinyint not null default 1 comment '状态 0-失败 1-成功',
    error_msg            varchar(500) comment '失败原因',
+   root_cause           varchar(500) comment '根因',
    elapsed_ms           int comment '耗时 (毫秒)',
    creator              bigint comment '创建者',
    create_time          datetime comment '创建时间',
