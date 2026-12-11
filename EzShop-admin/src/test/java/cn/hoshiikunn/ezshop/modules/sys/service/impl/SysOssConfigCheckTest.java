@@ -124,7 +124,7 @@ public class SysOssConfigCheckTest {
         BusinessException e = assertThrows(BusinessException.class, () -> service.checkConnectivity(1L));
 
         assertEquals(OSS_CONFIG_CHECK_FAILED.getCode(), e.getCode());
-        assertEquals("连通性测试失败：凭证无效或错误", e.getMsg());
+        assertEquals("连通性测试未通过，请检查 OSS 配置 (凭证无效或错误)", e.getMsg());
     }
 
     @Test

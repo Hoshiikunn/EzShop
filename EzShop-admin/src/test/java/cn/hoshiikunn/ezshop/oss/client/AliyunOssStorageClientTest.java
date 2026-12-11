@@ -170,7 +170,8 @@ public class AliyunOssStorageClientTest {
         OSS oss = mock(OSS.class);
 
         try (MockedConstruction<OSSClientBuilder> mocked = mockConstruction(OSSClientBuilder.class,
-                (mock, context) -> when(mock.build(anyString(), anyString(), anyString())).thenReturn(oss))) {
+                (mock, context) -> when(mock.build(anyString(), anyString(), anyString(),
+                        any(ClientBuilderConfiguration.class))).thenReturn(oss))) {
             OssCheckResult result = client.check(config());
 
             assertTrue(result.isSuccess());
@@ -193,7 +194,8 @@ public class AliyunOssStorageClientTest {
         when(invalid.getErrorCode()).thenReturn("SignatureDoesNotMatch");
 
         try (MockedConstruction<OSSClientBuilder> mocked = mockConstruction(OSSClientBuilder.class,
-                (mock, context) -> when(mock.build(anyString(), anyString(), anyString())).thenReturn(oss))) {
+                (mock, context) -> when(mock.build(anyString(), anyString(), anyString(),
+                        any(ClientBuilderConfiguration.class))).thenReturn(oss))) {
             doThrow(invalid).when(oss)
                     .putObject(anyString(), anyString(), any(InputStream.class), any(ObjectMetadata.class));
 
@@ -211,14 +213,35 @@ public class AliyunOssStorageClientTest {
         OSS oss = mock(OSS.class);
 
         try (MockedConstruction<OSSClientBuilder> mocked = mockConstruction(OSSClientBuilder.class,
-                (mock, context) -> when(mock.build(anyString(), anyString(), anyString())).thenReturn(oss))) {
+                (mock, context) -> when(mock.build(anyString(), anyString(), anyString(),
+                        any(ClientBuilderConfiguration.class))).thenReturn(oss))) {
             doThrow(new ClientException("connect timeout")).when(oss)
                     .putObject(anyString(), anyString(), any(InputStream.class), any(ObjectMetadata.class));
 
             OssCheckResult result = client.check(config());
 
             assertFalse(result.isSuccess());
-            assertEquals("网络异常，无法连接 OSS", result.getReason());
+            assertEquals("网络连接异常", result.getReason());
+        }
+    }
+
+    @Test
+    @DisplayName("连通性探测 客户端携带超时与重试配置")
+    void shouldConfigureProbeTimeoutsAndRetries() {
+        OSS oss = mock(OSS.class);
+
+        try (MockedConstruction<OSSClientBuilder> mocked = mockConstruction(OSSClientBuilder.class,
+                (mock, context) -> when(mock.build(anyString(), anyString(), anyString(),
+                        any(ClientBuilderConfiguration.class))).thenReturn(oss))) {
+            client.check(config());
+
+            OSSClientBuilder builder = mocked.constructed().get(0);
+            ArgumentCaptor<ClientBuilderConfiguration> captor = ArgumentCaptor.forClass(ClientBuilderConfiguration.class);
+            verify(builder).build(eq(ENDPOINT), eq(ACCESS_KEY), eq(SECRET_KEY), captor.capture());
+            assertEquals(5000, captor.getValue().getConnectionTimeout());
+            assertEquals(5000, captor.getValue().getSocketTimeout());
+            assertEquals(0, captor.getValue().getMaxErrorRetry());
+            verify(oss).shutdown();
         }
     }
 
