@@ -4,6 +4,7 @@ import cn.hoshiikunn.ezshop.exception.BusinessException;
 import cn.hoshiikunn.ezshop.modules.sys.dao.SysOssConfigDao;
 import cn.hoshiikunn.ezshop.modules.sys.dto.SysOssConfigUpdateDTO;
 import cn.hoshiikunn.ezshop.modules.sys.entity.SysOssConfigEntity;
+import cn.hoshiikunn.ezshop.oss.client.OssStorageClientRegistry;
 import com.baomidou.mybatisplus.core.MybatisConfiguration;
 import com.baomidou.mybatisplus.core.conditions.Wrapper;
 import com.baomidou.mybatisplus.core.conditions.update.LambdaUpdateWrapper;
@@ -46,6 +47,9 @@ public class SysOssConfigUpdateTest {
     @Mock
     private SysOssConfigDao dao;
 
+    @Mock
+    private OssStorageClientRegistry registry;
+
     @Captor
     private ArgumentCaptor<SysOssConfigEntity> entityCaptor;
 
@@ -56,7 +60,7 @@ public class SysOssConfigUpdateTest {
 
     @BeforeEach
     void setUp() {
-        service = new SysOssConfigServiceImpl(stringEncryptor);
+        service = new SysOssConfigServiceImpl(stringEncryptor, registry);
         // baseMapper 由 MP 运行时注入，单测中手动塞 mock
         ReflectionTestUtils.setField(service, "baseMapper", dao);
         // lambdaQuery 依赖 MP 实体元数据，纯单测没有启动流程时需手动注册
