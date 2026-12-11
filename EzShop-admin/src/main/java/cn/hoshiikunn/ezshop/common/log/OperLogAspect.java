@@ -70,7 +70,7 @@ public class OperLogAspect {
      * 成功与失败都会留痕，业务异常原样抛出
      *
      * @param joinPoint 切点
-     * @param operLog 操作日志注解
+     * @param operLog   操作日志注解
      * @return 业务方法返回值
      * @throws Throwable 业务方法异常原样抛出
      */
@@ -80,12 +80,12 @@ public class OperLogAspect {
         try {
             Object result = joinPoint.proceed();
             // 成功后写日志
-            saveOperLog(joinPoint, operLog, SUCCESS, null,
+            saveOperLog(joinPoint, operLog, SUCCESS, null, null,
                     System.currentTimeMillis() - beginTime);
             return result;
         } catch (Throwable e) {
             // 失败也要留痕，记录后原样抛出
-            saveOperLog(joinPoint, operLog, FAIL, resolveErrorMsg(e),
+            saveOperLog(joinPoint, operLog, FAIL, resolveErrorMsg(e), resolveRootCause(e),
                     System.currentTimeMillis() - beginTime);
             throw e;
         }
@@ -95,13 +95,13 @@ public class OperLogAspect {
      * 组装并保存操作日志
      *
      * @param joinPoint 切点
-     * @param operLog 操作日志注解
-     * @param status 操作状态
-     * @param errorMsg 失败原因，成功时为 null
-     * @param elapsed 耗时 (毫秒)
+     * @param operLog   操作日志注解
+     * @param status    操作状态
+     * @param errorMsg  失败原因，成功时为 null
+     * @param elapsed   耗时 (毫秒)
      */
     private void saveOperLog(ProceedingJoinPoint joinPoint, OperLog operLog,
-                             OperStatusEnum status, String errorMsg, long elapsed) {
+                             OperStatusEnum status, String errorMsg, String rootCause, long elapsed) {
         try {
             HttpServletRequest request = getRequest();
             String ip = request == null ? null : IpUtils.getClientIp(request);
@@ -119,6 +119,7 @@ public class OperLogAspect {
             entity.setRequestParams(resolveParams(joinPoint, operLog.excludeParamNames()));
             entity.setStatus(status.getValue());
             entity.setErrorMsg(errorMsg);
+            entity.setRootCause(rootCause);
             entity.setElapsedMs((int) elapsed);
             operLogService.save(entity);
         } catch (Exception e) {
@@ -129,7 +130,7 @@ public class OperLogAspect {
     /**
      * 解析失败信息
      * <p>
-     * 业务异常只记业务原因，其余异常记类名与消息，不记堆栈
+     * 业务异常记业务文案，非业务异常记类名与消息
      *
      * @param e 业务执行抛出的异常
      * @return 失败原因，超长时截断
@@ -180,7 +181,7 @@ public class OperLogAspect {
      * <p>
      * 参数逐个序列化拼接，敏感字段值掩码，超长时截断
      *
-     * @param joinPoint 切点
+     * @param joinPoint         切点
      * @param excludeParamNames 排除的敏感参数字段名
      * @return 请求参数 <p>
      * 序列化失败时返回提示文案
@@ -209,7 +210,7 @@ public class OperLogAspect {
     /**
      * 敏感字段值替换为 ***
      *
-     * @param json 序列化后的参数 JSON
+     * @param json              序列化后的参数 JSON
      * @param excludeParamNames 排除的敏感参数字段名
      * @return 掩码后的参数 JSON
      */
@@ -232,5 +233,22 @@ public class OperLogAspect {
     private boolean isFilterObject(Object o) {
         return o instanceof MultipartFile || o instanceof HttpServletRequest
                 || o instanceof HttpServletResponse || o instanceof BindingResult;
+    }
+
+    /**
+     * 解析根因
+     * <p>
+     * 取异常链上的直接原因，无根因返回 null
+     *
+     * @param e 业务执行抛出的异常
+     * @return 根因，无根因返回 null，超长时截断
+     */
+    private String resolveRootCause(Throwable e) {
+        Throwable cause = e.getCause();
+        if (cause == null) {
+            return null;
+        }
+        String msg = StrUtil.blankToDefault(cause.getMessage(), cause.getClass().getSimpleName());
+        return StrUtil.subPre(msg, MAX_ERROR_MSG_LENGTH);
     }
 }

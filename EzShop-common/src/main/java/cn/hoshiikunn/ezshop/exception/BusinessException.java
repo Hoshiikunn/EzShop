@@ -65,4 +65,17 @@ public class BusinessException extends RuntimeException {
         this.code = code;
         this.msg = msg;
     }
+
+    /**
+     * 指定响应码枚举、自定义消息和原始异常构造业务异常
+     *
+     * @param resultCode 响应码枚举
+     * @param msg        自定义消息内容
+     * @param cause      原始异常
+     */
+    public BusinessException(IResultCode resultCode, String msg, Throwable cause) {
+        super(msg, cause);
+        this.code = resultCode.getCode();
+        this.msg = msg;
+    }
 }

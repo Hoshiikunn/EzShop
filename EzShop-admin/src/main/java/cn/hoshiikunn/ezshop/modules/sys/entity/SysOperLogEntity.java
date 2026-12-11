@@ -69,6 +69,11 @@ public class SysOperLogEntity extends BaseEntity {
     private String errorMsg;
 
     /**
+     * 根因
+     */
+    private String rootCause;
+
+    /**
      * 耗时 (毫秒)
      */
     private Integer elapsedMs;

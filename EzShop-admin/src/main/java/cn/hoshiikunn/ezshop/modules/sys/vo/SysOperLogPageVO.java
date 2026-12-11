@@ -47,6 +47,9 @@ public class SysOperLogPageVO implements Serializable {
     @Schema(description = "失败原因")
     private String errorMsg;
 
+    @Schema(description = "根因")
+    private String rootCause;
+
     @Schema(description = "耗时(毫秒)")
     private Integer elapsedMs;
 
