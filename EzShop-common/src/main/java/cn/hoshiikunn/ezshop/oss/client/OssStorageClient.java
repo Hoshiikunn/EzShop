@@ -1,5 +1,6 @@
 package cn.hoshiikunn.ezshop.oss.client;
 
+import cn.hoshiikunn.ezshop.oss.OssCheckResult;
 import cn.hoshiikunn.ezshop.oss.OssClientConfig;
 import cn.hoshiikunn.ezshop.oss.OssProviderEnum;
 
@@ -47,4 +48,14 @@ public interface OssStorageClient {
      * @param objectKey 对象键
      */
     void delete(OssClientConfig config, String objectKey);
+
+    /**
+     * 连通性探测
+     * <p>
+     * 上传并删除一个零字节探针对象 一次探测同时验证凭证与桶的读写可用性
+     *
+     * @param config OSS 客户端配置
+     * @return 探测结果 成功时无失败原因
+     */
+    OssCheckResult check(OssClientConfig config);
 }
