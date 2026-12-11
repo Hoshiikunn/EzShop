@@ -7,6 +7,7 @@ import cn.hoshiikunn.ezshop.modules.sys.entity.SysUserEntity;
 import cn.hoshiikunn.ezshop.modules.sys.service.SysUserRoleService;
 import cn.hoshiikunn.ezshop.modules.sys.service.SysUserService;
 import cn.hoshiikunn.ezshop.modules.sys.vo.SysProfileVO;
+import cn.hoshiikunn.ezshop.oss.OssUploadResult;
 import cn.hoshiikunn.ezshop.oss.OssUploadService;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
@@ -18,9 +19,12 @@ import org.mockito.MockedStatic;
 import org.mockito.junit.jupiter.MockitoExtension;
 import org.mockito.junit.jupiter.MockitoSettings;
 import org.mockito.quality.Strictness;
+import org.springframework.mock.web.MockMultipartFile;
+import org.springframework.web.multipart.MultipartFile;
 
-import static cn.hoshiikunn.ezshop.common.result.AdminResultCode.*;
+import static cn.hoshiikunn.ezshop.common.result.AdminResultCode.OSS_CONFIG_DISABLED;
 import static cn.hoshiikunn.ezshop.oss.OssSceneEnum.AVATAR;
+import static cn.hoshiikunn.ezshop.result.ResultCode.BAD_REQUEST;
 import static cn.hoshiikunn.ezshop.result.ResultCode.INTERNAL_SERVER_ERROR;
 import static org.junit.jupiter.api.Assertions.*;
 import static org.mockito.ArgumentMatchers.*;
@@ -91,16 +95,37 @@ public class SysProfileAvatarTest {
     }
 
     @Test
+    @DisplayName("个人资料 签名失败 降级返回")
+    void shouldDegradeWhenSignFails() {
+        when(userService.getById(USER_ID)).thenReturn(user(OLD_OBJECT_KEY));
+        when(ossUploadService.sign(AVATAR, OLD_OBJECT_KEY)).thenThrow(new RuntimeException("sign failed"));
+
+        SysProfileVO vo;
+        try (MockedStatic<SecurityUser> security = mockStatic(SecurityUser.class)) {
+            security.when(SecurityUser::requireUserId).thenReturn(USER_ID);
+            vo = service.getProfile();
+        }
+
+        assertNull(vo.getAvatarKey());
+        assertEquals("hoshii", vo.getUsername());
+        verify(ossUploadService).sign(AVATAR, OLD_OBJECT_KEY);
+    }
+
+    @Test
     @DisplayName("更换头像 落库对象键并清理旧头像")
     void shouldStoreObjectKeyAndCleanupOldAvatar() {
+        when(ossUploadService.upload(any(MultipartFile.class), eq(AVATAR)))
+                .thenReturn(new OssUploadResult(NEW_OBJECT_KEY, SIGNED_URL));
         when(userService.getById(USER_ID)).thenReturn(user(OLD_OBJECT_KEY));
         when(userService.updateById(any(SysUserEntity.class))).thenReturn(true);
 
+        OssUploadResult result;
         try (MockedStatic<SecurityUser> security = mockStatic(SecurityUser.class)) {
             security.when(SecurityUser::requireUserId).thenReturn(USER_ID);
-            service.updateAvatar(NEW_OBJECT_KEY);
+            result = service.changeAvatar(avatarFile());
         }
 
+        assertEquals(NEW_OBJECT_KEY, result.getObjectKey());
         ArgumentCaptor<SysUserEntity> captor = ArgumentCaptor.forClass(SysUserEntity.class);
         verify(userService).updateById(captor.capture());
         assertEquals(USER_ID, captor.getValue().getId());
@@ -112,12 +137,14 @@ public class SysProfileAvatarTest {
     @Test
     @DisplayName("更换头像 无旧头像 跳过清理")
     void shouldSkipCleanupWhenOldAvatarAbsent() {
+        when(ossUploadService.upload(any(MultipartFile.class), eq(AVATAR)))
+                .thenReturn(new OssUploadResult(NEW_OBJECT_KEY, SIGNED_URL));
         when(userService.getById(USER_ID)).thenReturn(user(null));
         when(userService.updateById(any(SysUserEntity.class))).thenReturn(true);
 
         try (MockedStatic<SecurityUser> security = mockStatic(SecurityUser.class)) {
             security.when(SecurityUser::requireUserId).thenReturn(USER_ID);
-            service.updateAvatar(NEW_OBJECT_KEY);
+            service.changeAvatar(avatarFile());
         }
 
         verify(ossUploadService, never()).delete(any(), anyString());
@@ -126,12 +153,14 @@ public class SysProfileAvatarTest {
     @Test
     @DisplayName("更换头像 新旧对象键相同 跳过清理")
     void shouldSkipCleanupWhenSameObjectKey() {
+        when(ossUploadService.upload(any(MultipartFile.class), eq(AVATAR)))
+                .thenReturn(new OssUploadResult(OLD_OBJECT_KEY, SIGNED_URL));
         when(userService.getById(USER_ID)).thenReturn(user(OLD_OBJECT_KEY));
         when(userService.updateById(any(SysUserEntity.class))).thenReturn(true);
 
         try (MockedStatic<SecurityUser> security = mockStatic(SecurityUser.class)) {
             security.when(SecurityUser::requireUserId).thenReturn(USER_ID);
-            service.updateAvatar(OLD_OBJECT_KEY);
+            service.changeAvatar(avatarFile());
         }
 
         verify(ossUploadService, never()).delete(any(), anyString());
@@ -140,6 +169,8 @@ public class SysProfileAvatarTest {
     @Test
     @DisplayName("旧头像清理失败 不影响本次更换")
     void shouldTolerateCleanupFailure() {
+        when(ossUploadService.upload(any(MultipartFile.class), eq(AVATAR)))
+                .thenReturn(new OssUploadResult(NEW_OBJECT_KEY, SIGNED_URL));
         when(userService.getById(USER_ID)).thenReturn(user(OLD_OBJECT_KEY));
         when(userService.updateById(any(SysUserEntity.class))).thenReturn(true);
         doThrow(new BusinessException(INTERNAL_SERVER_ERROR, "文件删除失败，请稍后重试"))
@@ -147,10 +178,36 @@ public class SysProfileAvatarTest {
 
         try (MockedStatic<SecurityUser> security = mockStatic(SecurityUser.class)) {
             security.when(SecurityUser::requireUserId).thenReturn(USER_ID);
-            assertDoesNotThrow(() -> service.updateAvatar(NEW_OBJECT_KEY));
+            assertDoesNotThrow(() -> service.changeAvatar(avatarFile()));
         }
 
         verify(userService).updateById(any(SysUserEntity.class));
+    }
+
+    @Test
+    @DisplayName("更换头像 配置禁用 转译管理端文案")
+    void shouldTranslateDisabledConfigMessage() {
+        when(ossUploadService.upload(any(MultipartFile.class), eq(AVATAR)))
+                .thenThrow(new BusinessException(OSS_CONFIG_DISABLED, "OSS配置已禁用"));
+
+        BusinessException e = assertThrows(BusinessException.class, () -> service.changeAvatar(avatarFile()));
+
+        assertEquals(OSS_CONFIG_DISABLED.getCode(), e.getCode());
+        assertEquals("文件上传功能已停用，请联系管理员", e.getMsg());
+        verifyNoInteractions(userService);
+    }
+
+    @Test
+    @DisplayName("更换头像 其他业务错误 原样透传")
+    void shouldPassthroughOtherBusinessException() {
+        when(ossUploadService.upload(any(MultipartFile.class), eq(AVATAR)))
+                .thenThrow(new BusinessException(BAD_REQUEST, "上传文件不能为空"));
+
+        BusinessException e = assertThrows(BusinessException.class, () -> service.changeAvatar(avatarFile()));
+
+        assertEquals(BAD_REQUEST.getCode(), e.getCode());
+        assertEquals("上传文件不能为空", e.getMsg());
+        verifyNoInteractions(userService);
     }
 
     /**
@@ -163,5 +220,12 @@ public class SysProfileAvatarTest {
         user.setAvatarKey(avatarKey);
         user.setVersion(5);
         return user;
+    }
+
+    /**
+     * 构造一条头像上传文件
+     */
+    private MultipartFile avatarFile() {
+        return new MockMultipartFile("file", "avatar.jpg", "image/jpeg", new byte[3]);
     }
 }

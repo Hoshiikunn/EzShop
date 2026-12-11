@@ -13,7 +13,8 @@ import org.mockito.junit.jupiter.MockitoSettings;
 import org.mockito.quality.Strictness;
 
 import static cn.hoshiikunn.ezshop.result.ResultCode.BAD_REQUEST;
-import static org.junit.jupiter.api.Assertions.*;
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.mockito.Mockito.*;
 
 /**
@@ -46,7 +47,7 @@ public class OssDeleteTest {
     @DisplayName("按场景删除对象")
     void shouldDeleteObject() {
         OssClientConfig config = config();
-        when(provider.getEnabledConfig(OssSceneEnum.AVATAR.getConfigKey())).thenReturn(config);
+        when(provider.getConfig(OssSceneEnum.AVATAR.getConfigKey())).thenReturn(config);
         when(registry.get(OssProviderEnum.ALIYUN)).thenReturn(client);
 
         service.delete(OssSceneEnum.AVATAR, OBJECT_KEY);
@@ -59,7 +60,7 @@ public class OssDeleteTest {
     void shouldRejectWhenProviderInvalid() {
         OssClientConfig config = config();
         config.setProvider("foo");
-        when(provider.getEnabledConfig(OssSceneEnum.AVATAR.getConfigKey())).thenReturn(config);
+        when(provider.getConfig(OssSceneEnum.AVATAR.getConfigKey())).thenReturn(config);
 
         BusinessException e = assertThrows(BusinessException.class, () -> service.delete(OssSceneEnum.AVATAR, OBJECT_KEY));
 
