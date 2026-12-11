@@ -169,7 +169,7 @@ public class SysProfileServiceImpl implements SysProfileService {
             result = ossUploadService.upload(file, AVATAR);
         } catch (BusinessException e) {
             if (OSS_CONFIG_DISABLED.getCode().equals(e.getCode())) {
-                throw new BusinessException(OSS_CONFIG_DISABLED, "更换头像失败，请联系管理员");
+                throw new BusinessException(OSS_CONFIG_DISABLED, "更换头像失败，请联系管理员", e);
             }
             throw e;
         }
