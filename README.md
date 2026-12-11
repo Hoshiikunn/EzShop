@@ -32,7 +32,7 @@
 | 缓存       | spring-boot-starter-data-redis                                           | 随 parent |
 | 接口文档   | knife4j-openapi3-**spring**-boot-starter                                 | 4.5.0     |
 | 配置提示   | spring-boot-configuration-processor                                      | 随 parent |
-| 文件存储   | 云对象存储 OSS（阿里云已接入，其余运营商按需）                           | aliyun-sdk-oss 3.17.4 |
+| 文件存储   | 云对象存储 OSS                                                           | aliyun-sdk-oss 3.17.4 |
 | 配置加密   | jasypt-spring-boot-starter                                               | 3.0.5     |
 | 日志切面   | spring-boot-starter-aop                                                  | 随 parent |
 | IP 归属地  | ip2region                                                                | 3.3.7     |
