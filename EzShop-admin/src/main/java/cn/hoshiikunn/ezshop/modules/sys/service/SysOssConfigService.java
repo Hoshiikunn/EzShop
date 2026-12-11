@@ -67,4 +67,11 @@ public interface SysOssConfigService extends BaseService<SysOssConfigEntity> {
      * @param dto OSS配置状态参数
      */
     void changeOssConfigStatus(SysOssConfigStatusDTO dto);
+
+    /**
+     * 连通性测试
+     *
+     * @param id 配置ID
+     */
+    void checkConnectivity(Long id);
 }

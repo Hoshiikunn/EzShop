@@ -74,6 +74,7 @@ public enum AdminResultCode implements IResultCode {
     OSS_CREDENTIAL_REQUIRED(105005, "请至少填写一项要更换的凭证"),
     OSS_PROVIDER_NOT_SUPPORTED(105006, "OSS服务商暂不支持"),
     OSS_CONFIG_DISABLED(105007, "OSS配置已禁用"),
+    OSS_CONFIG_CHECK_FAILED(105008, "OSS配置连通性测试失败"),
 
     ;
 
