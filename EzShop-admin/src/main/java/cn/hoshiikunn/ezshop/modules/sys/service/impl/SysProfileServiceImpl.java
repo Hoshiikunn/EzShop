@@ -10,6 +10,7 @@ import cn.hoshiikunn.ezshop.modules.sys.service.SysProfileService;
 import cn.hoshiikunn.ezshop.modules.sys.service.SysUserRoleService;
 import cn.hoshiikunn.ezshop.modules.sys.service.SysUserService;
 import cn.hoshiikunn.ezshop.modules.sys.vo.SysProfileVO;
+import cn.hoshiikunn.ezshop.oss.OssUploadResult;
 import cn.hoshiikunn.ezshop.oss.OssUploadService;
 import cn.hutool.core.bean.BeanUtil;
 import cn.hutool.core.util.StrUtil;
@@ -18,6 +19,7 @@ import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
+import org.springframework.web.multipart.MultipartFile;
 
 import java.util.Collections;
 import java.util.List;
@@ -48,9 +50,14 @@ public class SysProfileServiceImpl implements SysProfileService {
         }
 
         SysProfileVO vo = BeanUtil.toBean(user, SysProfileVO.class);
-        // 头像存 objectKey 组装 VO 时现签短期访问链接
-        if (StrUtil.isNotBlank(user.getAvatarKey())) {
-            vo.setAvatarKey(ossUploadService.sign(AVATAR, user.getAvatarKey()));
+        // 头像存 objectKey 组装 VO 时现签短期访问链接 失败降级为默认展示
+        try {
+            if (StrUtil.isNotBlank(user.getAvatarKey())) {
+                vo.setAvatarKey(ossUploadService.sign(AVATAR, user.getAvatarKey()));
+            }
+        } catch (Exception e) {
+            log.warn("头像签名失败 已降级返回 userId={} objectKey={}", user.getId(), user.getAvatarKey(), e);
+            vo.setAvatarKey(null);
         }
 
         return vo;
@@ -155,20 +162,28 @@ public class SysProfileServiceImpl implements SysProfileService {
     }
 
     @Override
-    @Transactional(rollbackFor = Exception.class)
-    public void updateAvatar(String objectKey) {
+    public OssUploadResult changeAvatar(MultipartFile file) {
+        // 上传新头像 配置禁用时按管理端语境转译
+        OssUploadResult result;
+        try {
+            result = ossUploadService.upload(file, AVATAR);
+        } catch (BusinessException e) {
+            if (OSS_CONFIG_DISABLED.getCode().equals(e.getCode())) {
+                throw new BusinessException(OSS_CONFIG_DISABLED, "更换头像失败，请联系管理员");
+            }
+            throw e;
+        }
+
+        // 落库新对象键 携带旧 version 触发乐观锁与审计字段
         Long userId = SecurityUser.requireUserId();
         SysUserEntity user = userService.getById(userId);
         if (user == null) {
             throw new BusinessException(USER_NOT_FOUND);
         }
-
-        // 只更新头像，并携带旧 version，触发乐观锁和审计字段填充
         SysUserEntity updateEntity = new SysUserEntity();
         updateEntity.setId(user.getId());
-        updateEntity.setAvatarKey(objectKey);
+        updateEntity.setAvatarKey(result.getObjectKey());
         updateEntity.setVersion(user.getVersion());
-
         boolean updated = userService.updateById(updateEntity);
         if (!updated) {
             throw new BusinessException(USER_NOT_FOUND, "头像更换失败，请刷新后重试");
@@ -176,12 +191,14 @@ public class SysProfileServiceImpl implements SysProfileService {
 
         // 旧头像对象尽力清理 失败仅记录 不影响本次更换
         String oldObjectKey = user.getAvatarKey();
-        if (StrUtil.isNotBlank(oldObjectKey) && !StrUtil.equals(oldObjectKey, objectKey)) {
+        if (StrUtil.isNotBlank(oldObjectKey) && !StrUtil.equals(oldObjectKey, result.getObjectKey())) {
             try {
                 ossUploadService.delete(AVATAR, oldObjectKey);
             } catch (Exception e) {
                 log.warn("旧头像清理失败 userId={} objectKey={}", userId, oldObjectKey, e);
             }
         }
+
+        return result;
     }
 }

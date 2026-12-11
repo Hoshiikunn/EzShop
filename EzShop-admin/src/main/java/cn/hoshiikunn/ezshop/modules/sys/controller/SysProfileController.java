@@ -6,7 +6,6 @@ import cn.hoshiikunn.ezshop.modules.sys.dto.SysProfileUsernameDTO;
 import cn.hoshiikunn.ezshop.modules.sys.service.SysProfileService;
 import cn.hoshiikunn.ezshop.modules.sys.vo.SysProfileVO;
 import cn.hoshiikunn.ezshop.oss.OssUploadResult;
-import cn.hoshiikunn.ezshop.oss.OssUploadService;
 import cn.hoshiikunn.ezshop.result.Result;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.tags.Tag;
@@ -16,8 +15,6 @@ import org.springframework.web.multipart.MultipartFile;
 
 import javax.validation.Valid;
 import java.util.List;
-
-import static cn.hoshiikunn.ezshop.oss.OssSceneEnum.AVATAR;
 
 /**
  * 个人资料控制层
@@ -29,7 +26,6 @@ import static cn.hoshiikunn.ezshop.oss.OssSceneEnum.AVATAR;
 public class SysProfileController {
 
     private final SysProfileService profileService;
-    private final OssUploadService ossUploadService;
 
     @GetMapping
     @Operation(summary = "个人资料")
@@ -77,8 +73,7 @@ public class SysProfileController {
     @Operation(summary = "更换头像")
     @OperLog(module = "个人中心", operation = "更换头像")
     public Result<OssUploadResult> updateAvatar(@RequestParam("file") MultipartFile file) {
-        OssUploadResult result = ossUploadService.upload(file, AVATAR);
-        profileService.updateAvatar(result.getObjectKey());
+        OssUploadResult result = profileService.changeAvatar(file);
 
         return Result.ok(result, "头像更改成功");
     }
