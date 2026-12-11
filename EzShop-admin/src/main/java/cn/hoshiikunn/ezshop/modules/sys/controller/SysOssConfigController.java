@@ -96,4 +96,13 @@ public class SysOssConfigController {
 
         return Result.ok(null, "变更成功");
     }
+
+    @GetMapping("/check/{id}")
+    @Operation(summary = "连通性测试")
+    @RequiresPermissions("sys:oss:config:info")
+    public Result<Void> check(@PathVariable Long id) {
+        ossConfigService.checkConnectivity(id);
+
+        return Result.ok(null, "连通性测试通过");
+    }
 }

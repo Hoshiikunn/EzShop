@@ -11,9 +11,12 @@ import cn.hoshiikunn.ezshop.modules.sys.entity.SysOssConfigEntity;
 import cn.hoshiikunn.ezshop.modules.sys.service.SysOssConfigService;
 import cn.hoshiikunn.ezshop.modules.sys.vo.SysOssConfigInfoVO;
 import cn.hoshiikunn.ezshop.modules.sys.vo.SysOssConfigListVO;
+import cn.hoshiikunn.ezshop.oss.OssCheckResult;
 import cn.hoshiikunn.ezshop.oss.OssClientConfig;
 import cn.hoshiikunn.ezshop.oss.OssConfigProvider;
 import cn.hoshiikunn.ezshop.oss.OssProviderEnum;
+import cn.hoshiikunn.ezshop.oss.client.OssStorageClient;
+import cn.hoshiikunn.ezshop.oss.client.OssStorageClientRegistry;
 import cn.hutool.core.bean.BeanUtil;
 import cn.hutool.core.util.StrUtil;
 import com.baomidou.mybatisplus.core.toolkit.Wrappers;
@@ -36,6 +39,7 @@ public class SysOssConfigServiceImpl extends BaseServiceImpl<SysOssConfigDao, Sy
         implements SysOssConfigService, OssConfigProvider {
 
     private final StringEncryptor stringEncryptor;
+    private final OssStorageClientRegistry ossStorageClientRegistry;
 
     /**
      * 凭证掩码可见前缀长度
@@ -212,6 +216,28 @@ public class SysOssConfigServiceImpl extends BaseServiceImpl<SysOssConfigDao, Sy
                 .eq(SysOssConfigEntity::getId, config.getId())
                 .set(SysOssConfigEntity::getStatus, dto.getStatus())
                 .update();
+    }
+
+    @Override
+    public void checkConnectivity(Long id) {
+        // 检查配置存在性
+        SysOssConfigEntity config = this.getById(id);
+        if (config == null) {
+            throw new BusinessException(OSS_CONFIG_NOT_EXIST, "被测试的OSS配置不存在");
+        }
+
+        // 未接入的运营商在注册表处拒绝
+        OssProviderEnum provider = OssProviderEnum.fromValue(config.getProvider());
+        if (provider == null) {
+            throw new BusinessException(OSS_PROVIDER_NOT_SUPPORTED);
+        }
+        OssStorageClient client = ossStorageClientRegistry.get(provider);
+
+        // 连通性探测 失败转业务异常
+        OssCheckResult result = client.check(toClientConfig(config));
+        if (!result.isSuccess()) {
+            throw new BusinessException(OSS_CONFIG_CHECK_FAILED, "连通性测试失败：" + result.getReason());
+        }
     }
 
     /**

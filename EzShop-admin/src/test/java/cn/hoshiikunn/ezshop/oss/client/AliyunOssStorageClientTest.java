@@ -1,6 +1,7 @@
 package cn.hoshiikunn.ezshop.oss.client;
 
 import cn.hoshiikunn.ezshop.exception.BusinessException;
+import cn.hoshiikunn.ezshop.oss.OssCheckResult;
 import cn.hoshiikunn.ezshop.oss.OssClientConfig;
 import com.aliyun.oss.*;
 import com.aliyun.oss.model.GeneratePresignedUrlRequest;
@@ -160,6 +161,64 @@ public class AliyunOssStorageClientTest {
             assertEquals(INTERNAL_SERVER_ERROR.getCode(), e.getCode());
             assertEquals("文件删除失败，请稍后重试", e.getMsg());
             verify(oss).shutdown();
+        }
+    }
+
+    @Test
+    @DisplayName("连通性探测 上传并清理探针对象")
+    void shouldProbeWithPutAndDelete() {
+        OSS oss = mock(OSS.class);
+
+        try (MockedConstruction<OSSClientBuilder> mocked = mockConstruction(OSSClientBuilder.class,
+                (mock, context) -> when(mock.build(anyString(), anyString(), anyString())).thenReturn(oss))) {
+            OssCheckResult result = client.check(config());
+
+            assertTrue(result.isSuccess());
+            assertNull(result.getReason());
+            ArgumentCaptor<String> probeKey = ArgumentCaptor.forClass(String.class);
+            ArgumentCaptor<ObjectMetadata> metadata = ArgumentCaptor.forClass(ObjectMetadata.class);
+            verify(oss).putObject(eq(BUCKET), probeKey.capture(), any(InputStream.class), metadata.capture());
+            assertTrue(probeKey.getValue().startsWith("probe/"));
+            assertEquals(0L, metadata.getValue().getContentLength());
+            verify(oss).deleteObject(BUCKET, probeKey.getValue());
+            verify(oss).shutdown();
+        }
+    }
+
+    @Test
+    @DisplayName("连通性探测 凭证无效 失败原因可定位")
+    void shouldTranslateInvalidCredentialsOnProbe() {
+        OSS oss = mock(OSS.class);
+        OSSException invalid = mock(OSSException.class);
+        when(invalid.getErrorCode()).thenReturn("SignatureDoesNotMatch");
+
+        try (MockedConstruction<OSSClientBuilder> mocked = mockConstruction(OSSClientBuilder.class,
+                (mock, context) -> when(mock.build(anyString(), anyString(), anyString())).thenReturn(oss))) {
+            doThrow(invalid).when(oss)
+                    .putObject(anyString(), anyString(), any(InputStream.class), any(ObjectMetadata.class));
+
+            OssCheckResult result = client.check(config());
+
+            assertFalse(result.isSuccess());
+            assertEquals("凭证无效或错误", result.getReason());
+            verify(oss).shutdown();
+        }
+    }
+
+    @Test
+    @DisplayName("连通性探测 网络异常 失败原因可定位")
+    void shouldTranslateNetworkErrorOnProbe() {
+        OSS oss = mock(OSS.class);
+
+        try (MockedConstruction<OSSClientBuilder> mocked = mockConstruction(OSSClientBuilder.class,
+                (mock, context) -> when(mock.build(anyString(), anyString(), anyString())).thenReturn(oss))) {
+            doThrow(new ClientException("connect timeout")).when(oss)
+                    .putObject(anyString(), anyString(), any(InputStream.class), any(ObjectMetadata.class));
+
+            OssCheckResult result = client.check(config());
+
+            assertFalse(result.isSuccess());
+            assertEquals("网络异常，无法连接 OSS", result.getReason());
         }
     }
 
