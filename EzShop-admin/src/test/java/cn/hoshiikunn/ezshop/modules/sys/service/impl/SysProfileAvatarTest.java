@@ -194,6 +194,7 @@ public class SysProfileAvatarTest {
 
         assertEquals(OSS_CONFIG_DISABLED.getCode(), e.getCode());
         assertEquals("更换头像失败，请联系管理员", e.getMsg());
+        assertEquals("OSS配置已禁用", e.getCause().getMessage());
         verifyNoInteractions(userService);
     }
 
