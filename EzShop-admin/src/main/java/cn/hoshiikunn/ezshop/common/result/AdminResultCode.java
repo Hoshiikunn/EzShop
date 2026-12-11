@@ -73,6 +73,7 @@ public enum AdminResultCode implements IResultCode {
     OSS_CONFIG_KEY_EXISTS(105004, "OSS配置键已存在"),
     OSS_CREDENTIAL_REQUIRED(105005, "请至少填写一项要更换的凭证"),
     OSS_PROVIDER_NOT_SUPPORTED(105006, "OSS服务商暂不支持"),
+    OSS_CONFIG_DISABLED(105007, "OSS配置已禁用"),
 
     ;
 
