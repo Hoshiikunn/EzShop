@@ -236,7 +236,8 @@ public class SysOssConfigServiceImpl extends BaseServiceImpl<SysOssConfigDao, Sy
         // 连通性探测 失败转业务异常
         OssCheckResult result = client.check(toClientConfig(config));
         if (!result.isSuccess()) {
-            throw new BusinessException(OSS_CONFIG_CHECK_FAILED, "连通性测试失败：" + result.getReason());
+            throw new BusinessException(OSS_CONFIG_CHECK_FAILED,
+                    "连通性测试未通过，请检查 OSS 配置 (" + result.getReason() + ")");
         }
     }
 

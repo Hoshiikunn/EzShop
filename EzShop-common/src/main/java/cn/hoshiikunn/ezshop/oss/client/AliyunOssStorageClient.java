@@ -77,7 +77,12 @@ public class AliyunOssStorageClient implements OssStorageClient {
     @Override
     public OssCheckResult check(OssClientConfig config) {
         // 客户端用完即关
-        OSS ossClient = new OSSClientBuilder().build(config.getEndpoint(), config.getAccessKey(), config.getSecretKey());
+        ClientBuilderConfiguration clientConfig = new ClientBuilderConfiguration();
+        clientConfig.setConnectionTimeout(5000);
+        clientConfig.setSocketTimeout(5000);
+        clientConfig.setMaxErrorRetry(0);
+        OSS ossClient = new OSSClientBuilder().build(
+                config.getEndpoint(), config.getAccessKey(), config.getSecretKey(), clientConfig);
         try {
             // 探针对象 固定目录 + 随机名 零字节 用完即删
             String probeKey = "probe/" + IdUtil.fastSimpleUUID();
@@ -98,7 +103,7 @@ public class AliyunOssStorageClient implements OssStorageClient {
             return new OssCheckResult(false, resolveProbeFailure(e));
         } catch (ClientException e) {
             log.warn("OSS 连通性探测网络异常 bucket={}", config.getBucketName(), e);
-            return new OssCheckResult(false, "网络异常，无法连接 OSS");
+            return new OssCheckResult(false, "网络连接异常");
         } finally {
             ossClient.shutdown();
         }
@@ -121,8 +126,8 @@ public class AliyunOssStorageClient implements OssStorageClient {
             return "存储桶不存在";
         }
         if ("AccessDenied".equals(errorCode)) {
-            return "无访问权限，请检查凭证的 RAM 授权";
+            return "无访问权限";
         }
-        return "探测请求失败，请稍后重试";
+        return "探测请求失败";
     }
 }

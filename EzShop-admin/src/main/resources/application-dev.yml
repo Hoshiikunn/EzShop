@@ -78,6 +78,8 @@ token:
 
 # OSS 配置
 oss:
+  # 签名 URL 有效期
+  url-expire: 1h
   # 上传约束
   upload-constraint:
     image:
@@ -94,10 +96,15 @@ oss:
       max-size: 500MB
       max-duration: 30m
       allowed-types: mp4,mov,avi
-  # 签名 URL 有效期
-  url-expire: 1h
+
 
 # 凭证加解密口令
 jasypt:
   encryptor:
     password: dev-zt7Qm2Vx
+    algorithm: PBEWITHHMACSHA512ANDAES_256
+    key-obtention-iterations: 1000
+    pool-size: 1
+    salt-generator-classname: org.jasypt.salt.RandomSaltGenerator
+    iv-generator-classname: org.jasypt.iv.RandomIvGenerator
+    string-output-type: base64
