@@ -193,7 +193,7 @@ public class SysProfileAvatarTest {
         BusinessException e = assertThrows(BusinessException.class, () -> service.changeAvatar(avatarFile()));
 
         assertEquals(OSS_CONFIG_DISABLED.getCode(), e.getCode());
-        assertEquals("文件上传功能已停用，请联系管理员", e.getMsg());
+        assertEquals("更换头像失败，请联系管理员", e.getMsg());
         verifyNoInteractions(userService);
     }
 
