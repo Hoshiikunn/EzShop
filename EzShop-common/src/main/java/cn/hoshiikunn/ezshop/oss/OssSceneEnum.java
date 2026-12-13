@@ -16,7 +16,7 @@ public enum OssSceneEnum {
     /**
      * 头像
      */
-    AVATAR(OssMediaTypeEnum.IMAGE, "admin", "admin/avatar",
+    AVATAR(OssMediaTypeEnum.IMAGE, "internal", "admin/avatar",
             DataSize.ofMegabytes(2), "头像", "jpg", "jpeg", "png");
 
     /**

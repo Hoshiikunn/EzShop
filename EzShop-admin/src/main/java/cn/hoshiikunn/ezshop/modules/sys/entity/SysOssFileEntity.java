@@ -1,0 +1,50 @@
+package cn.hoshiikunn.ezshop.modules.sys.entity;
+
+import cn.hoshiikunn.ezshop.base.BaseEntity;
+import com.baomidou.mybatisplus.annotation.TableName;
+import lombok.Data;
+import lombok.EqualsAndHashCode;
+
+/**
+ * OSS文件记录 实体类
+ */
+@Data
+@EqualsAndHashCode(callSuper = true)
+@TableName("sys_oss_file")
+public class SysOssFileEntity extends BaseEntity {
+
+    /**
+     * 配置键
+     */
+    private String configKey;
+
+    /**
+     * 上传场景
+     */
+    private String scene;
+
+    /**
+     * 对象键
+     */
+    private String objectKey;
+
+    /**
+     * 介质类型
+     */
+    private String mediaType;
+
+    /**
+     * 扩展名
+     */
+    private String extension;
+
+    /**
+     * 文件大小
+     */
+    private Long size;
+
+    /**
+     * 状态 0-待确认 1-已使用 2-待清理
+     */
+    private Integer status;
+}

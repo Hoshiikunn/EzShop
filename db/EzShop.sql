@@ -1,6 +1,6 @@
 /*==============================================================*/
 /* DBMS name:      MySQL 5.0                                    */
-/* Created on:     2026/12/11 14:05:02                          */
+/* Created on:     2026/12/13 15:45:12                          */
 /*==============================================================*/
 
 
@@ -21,6 +21,14 @@ drop table if exists sys_oper_log;
 drop index uk_config_key on sys_oss_config;
 
 drop table if exists sys_oss_config;
+
+drop index idx_config_key on sys_oss_file;
+
+drop index idx_status_create_time on sys_oss_file;
+
+drop index uk_object_key on sys_oss_file;
+
+drop table if exists sys_oss_file;
 
 drop index uk_role_key on sys_role;
 
@@ -184,6 +192,53 @@ alter table sys_oss_config comment 'OSS 存储配置表';
 /* Index: uk_config_key                                         */
 /*==============================================================*/
 create unique index uk_config_key on sys_oss_config
+(
+   config_key
+);
+
+/*==============================================================*/
+/* Table: sys_oss_file                                          */
+/*==============================================================*/
+create table sys_oss_file
+(
+   id                   bigint not null comment '文件ID',
+   config_key           varchar(64) not null comment '配置键',
+   scene                varchar(32) not null comment '上传场景',
+   object_key           varchar(255) not null comment '对象键',
+   media_type           varchar(32) not null comment '介质类型',
+   extension            varchar(32) comment '扩展名',
+   size                 bigint not null comment '文件大小',
+   status               tinyint not null default 0 comment '状态 0-待确认 1-已使用 2-待清理',
+   creator              bigint comment '创建者',
+   create_time          datetime comment '创建时间',
+   updater              bigint comment '更新者',
+   update_time          datetime comment '更新时间',
+   primary key (id)
+);
+
+alter table sys_oss_file comment 'OSS 文件记录表';
+
+/*==============================================================*/
+/* Index: uk_object_key                                         */
+/*==============================================================*/
+create unique index uk_object_key on sys_oss_file
+(
+   object_key
+);
+
+/*==============================================================*/
+/* Index: idx_status_create_time                                */
+/*==============================================================*/
+create index idx_status_create_time on sys_oss_file
+(
+   status,
+   create_time
+);
+
+/*==============================================================*/
+/* Index: idx_config_key                                        */
+/*==============================================================*/
+create index idx_config_key on sys_oss_file
 (
    config_key
 );
