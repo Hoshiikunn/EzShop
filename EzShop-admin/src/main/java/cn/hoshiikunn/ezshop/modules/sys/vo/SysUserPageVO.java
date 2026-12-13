@@ -38,4 +38,19 @@ public class SysUserPageVO implements Serializable {
     @Schema(description = "创建时间")
     private Date createTime;
 
+    @Schema(description = "邮箱")
+    private String email;
+
+    @Schema(description = "是否超级管理员 0-否 1-是")
+    private Integer isSuperAdmin;
+
+    @Schema(description = "最后登录IP地址")
+    private String lastLoginIp;
+
+    @Schema(description = "最后登录时间")
+    private Date lastLoginTime;
+
+    @Schema(description = "更新时间")
+    private Date updateTime;
+
 }

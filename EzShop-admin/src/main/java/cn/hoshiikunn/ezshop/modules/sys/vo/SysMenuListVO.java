@@ -4,6 +4,7 @@ import io.swagger.v3.oas.annotations.media.Schema;
 import lombok.Data;
 
 import java.io.Serializable;
+import java.util.Date;
 
 /**
  * 菜单列表信息
@@ -42,5 +43,14 @@ public class SysMenuListVO implements Serializable {
 
     @Schema(description = "可见性 0-隐藏 1-显示")
     private Integer visible;
+
+    @Schema(description = "打开方式 0-内部 1-外部")
+    private Integer openStyle;
+
+    @Schema(description = "创建时间")
+    private Date createTime;
+
+    @Schema(description = "更新时间")
+    private Date updateTime;
 
 }
