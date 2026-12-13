@@ -6,6 +6,7 @@ import lombok.Data;
 
 import java.io.Serializable;
 import java.util.ArrayList;
+import java.util.Date;
 import java.util.List;
 
 /**
@@ -45,6 +46,15 @@ public class SysMenuTreeVO implements TreeNode<SysMenuTreeVO>, Serializable {
 
     @Schema(description = "可见性 0-隐藏 1-显示")
     private Integer visible;
+
+    @Schema(description = "打开方式 0-内部 1-外部")
+    private Integer openStyle;
+
+    @Schema(description = "创建时间")
+    private Date createTime;
+
+    @Schema(description = "更新时间")
+    private Date updateTime;
 
     @Schema(description = "子菜单集合")
     private List<SysMenuTreeVO> children = new ArrayList<>();
