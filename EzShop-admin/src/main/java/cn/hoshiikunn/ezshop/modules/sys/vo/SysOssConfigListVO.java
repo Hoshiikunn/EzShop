@@ -37,4 +37,19 @@ public class SysOssConfigListVO implements Serializable {
 
     @Schema(description = "更新时间")
     private Date updateTime;
+
+    @Schema(description = "地域")
+    private String region;
+
+    @Schema(description = "对象键前缀")
+    private String prefix;
+
+    @Schema(description = "访问域名")
+    private String domain;
+
+    @Schema(description = "备注")
+    private String remark;
+
+    @Schema(description = "创建时间")
+    private Date createTime;
 }
