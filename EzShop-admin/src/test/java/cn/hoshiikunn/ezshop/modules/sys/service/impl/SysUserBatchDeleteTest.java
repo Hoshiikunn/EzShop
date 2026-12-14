@@ -6,6 +6,7 @@ import cn.hoshiikunn.ezshop.modules.security.user.SecurityUser;
 import cn.hoshiikunn.ezshop.modules.sys.dao.SysUserDao;
 import cn.hoshiikunn.ezshop.modules.sys.entity.SysUserEntity;
 import cn.hoshiikunn.ezshop.modules.sys.service.SysUserRoleService;
+import cn.hoshiikunn.ezshop.oss.OssUploadService;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
@@ -50,6 +51,8 @@ public class SysUserBatchDeleteTest {
     @Mock
     private SysUserRoleService userRoleService;
     @Mock
+    private OssUploadService ossUploadService;
+    @Mock
     private SysUserDao userDao;
 
     private MockedStatic<SecurityUser> securityUserMock;
@@ -58,7 +61,7 @@ public class SysUserBatchDeleteTest {
     @BeforeEach
     void setUp() {
         // 构造真实实例后转 spy
-        service = spy(new SysUserServiceImpl(tokenService, userRoleService));
+        service = spy(new SysUserServiceImpl(tokenService, userRoleService, ossUploadService));
         // baseMapper 由 MP 运行时注入，单测中手动塞 mock
         ReflectionTestUtils.setField(service, "baseMapper", userDao);
         // 静态方法 requireUserId 固定返回操作人ID
