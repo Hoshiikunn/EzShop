@@ -13,12 +13,14 @@ import cn.hoshiikunn.ezshop.modules.sys.entity.SysUserEntity;
 import cn.hoshiikunn.ezshop.modules.sys.service.SysUserRoleService;
 import cn.hoshiikunn.ezshop.modules.sys.service.SysUserService;
 import cn.hoshiikunn.ezshop.modules.sys.vo.*;
+import cn.hoshiikunn.ezshop.oss.OssUploadService;
 import cn.hutool.core.bean.BeanUtil;
 import cn.hutool.core.util.RandomUtil;
 import cn.hutool.core.util.StrUtil;
 import cn.hutool.crypto.digest.BCrypt;
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import lombok.RequiredArgsConstructor;
+import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -31,16 +33,19 @@ import static cn.hoshiikunn.ezshop.modules.sys.enums.IsSuperAdminEnum.IS_SUPER_A
 import static cn.hoshiikunn.ezshop.modules.sys.enums.IsSuperAdminEnum.NOT_SUPER_ADMIN;
 import static cn.hoshiikunn.ezshop.modules.sys.enums.SysUserStatusEnum.DISABLE;
 import static cn.hoshiikunn.ezshop.modules.sys.enums.SysUserStatusEnum.ENABLE;
+import static cn.hoshiikunn.ezshop.oss.OssSceneEnum.AVATAR;
 
 /**
  * 系统用户业务实现类
  */
+@Slf4j
 @Service
 @RequiredArgsConstructor
 public class SysUserServiceImpl extends BaseServiceImpl<SysUserDao, SysUserEntity> implements SysUserService {
 
     private final TokenService tokenService;
     private final SysUserRoleService userRoleService;
+    private final OssUploadService ossUploadService;
 
     /**
      * 重置密码长度
@@ -76,7 +81,6 @@ public class SysUserServiceImpl extends BaseServiceImpl<SysUserDao, SysUserEntit
 
         // 构建分页实体
         Page<SysUserEntity> page = new Page<>(dto.getCurrent(), dto.getSize());
-
         Page<SysUserEntity> result = this.page(page, this.lambdaQuery()
                 .eq(dto.getId() != null, SysUserEntity::getId, dto.getId())
                 .like(StrUtil.isNotBlank(dto.getUsername()), SysUserEntity::getUsername, dto.getUsername())
@@ -89,7 +93,12 @@ public class SysUserServiceImpl extends BaseServiceImpl<SysUserDao, SysUserEntit
                 .le(dto.getCreateTimeEnd() != null, SysUserEntity::getCreateTime, dto.getCreateTimeEnd())
                 .orderByDesc(SysUserEntity::getCreateTime)
                 .getWrapper());
-        return (Page<SysUserPageVO>) result.convert(user -> BeanUtil.toBean(user, SysUserPageVO.class));
+
+        return (Page<SysUserPageVO>) result.convert(user -> {
+            SysUserPageVO vo = BeanUtil.toBean(user, SysUserPageVO.class);
+            vo.setAvatarKey(signAvatar(user.getAvatarKey()));
+            return vo;
+        });
     }
 
     @Override
@@ -108,6 +117,8 @@ public class SysUserServiceImpl extends BaseServiceImpl<SysUserDao, SysUserEntit
         }
 
         SysUserInfoVO info = BeanUtil.toBean(userEntity, SysUserInfoVO.class);
+        // 头像现签短期访问链接
+        info.setAvatarKey(signAvatar(userEntity.getAvatarKey()));
         // 填充已绑定角色
         List<SysRoleEntity> roles = userRoleService.getRolesByUserId(id);
         info.setRoles(roles.stream()
@@ -377,5 +388,23 @@ public class SysUserServiceImpl extends BaseServiceImpl<SysUserDao, SysUserEntit
             return null;
         }
         return value + "-del-" + id;
+    }
+
+    /**
+     * 头像对象键现签短期访问链接，空键或失败降级为 null
+     *
+     * @param avatarKey 头像对象键
+     * @return 签名 URL；无头像或签名失败返回 null
+     */
+    private String signAvatar(String avatarKey) {
+        if (StrUtil.isBlank(avatarKey)) {
+            return null;
+        }
+        try {
+            return ossUploadService.sign(AVATAR, avatarKey);
+        } catch (Exception e) {
+            log.warn("头像签名失败 已降级 objectKey={}", avatarKey, e);
+            return null;
+        }
     }
 }
