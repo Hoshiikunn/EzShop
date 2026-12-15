@@ -1,6 +1,6 @@
 /*==============================================================*/
 /* DBMS name:      MySQL 5.0                                    */
-/* Created on:     2026/12/13 15:45:12                          */
+/* Created on:     2026/12/15 22:16:41                          */
 /*==============================================================*/
 
 
@@ -208,7 +208,7 @@ create table sys_oss_file
    media_type           varchar(32) not null comment '介质类型',
    extension            varchar(32) comment '扩展名',
    size                 bigint not null comment '文件大小',
-   status               tinyint not null default 0 comment '状态 0-待确认 1-已使用 2-待清理',
+   status               tinyint not null default 1 comment '状态 1-已使用 2-待清理',
    creator              bigint comment '创建者',
    create_time          datetime comment '创建时间',
    updater              bigint comment '更新者',
