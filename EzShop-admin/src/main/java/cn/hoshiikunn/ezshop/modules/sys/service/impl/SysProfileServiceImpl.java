@@ -6,6 +6,7 @@ import cn.hoshiikunn.ezshop.modules.security.user.SecurityUser;
 import cn.hoshiikunn.ezshop.modules.sys.dto.SysProfilePasswordDTO;
 import cn.hoshiikunn.ezshop.modules.sys.dto.SysProfileUsernameDTO;
 import cn.hoshiikunn.ezshop.modules.sys.entity.SysUserEntity;
+import cn.hoshiikunn.ezshop.modules.sys.oss.SysOssFileRecorder;
 import cn.hoshiikunn.ezshop.modules.sys.service.SysProfileService;
 import cn.hoshiikunn.ezshop.modules.sys.service.SysUserRoleService;
 import cn.hoshiikunn.ezshop.modules.sys.service.SysUserService;
@@ -41,6 +42,7 @@ public class SysProfileServiceImpl implements SysProfileService {
     private final SysUserRoleService userRoleService;
     private final TokenService tokenService;
     private final OssUploadService ossUploadService;
+    private final SysOssFileRecorder ossFileRecorder;
 
     @Override
     public SysProfileVO getProfile() {
@@ -178,6 +180,8 @@ public class SysProfileServiceImpl implements SysProfileService {
         Long userId = SecurityUser.requireUserId();
         SysUserEntity user = userService.getById(userId);
         if (user == null) {
+            // 刚上传的文件没有被使用 回收
+            deleteQuietly(result.getObjectKey());
             throw new BusinessException(USER_NOT_FOUND);
         }
         SysUserEntity updateEntity = new SysUserEntity();
@@ -186,19 +190,33 @@ public class SysProfileServiceImpl implements SysProfileService {
         updateEntity.setVersion(user.getVersion());
         boolean updated = userService.updateById(updateEntity);
         if (!updated) {
+            // 刚上传的文件没有被使用 回收后返回
+            deleteQuietly(result.getObjectKey());
             throw new BusinessException(USER_NOT_FOUND, "头像更换失败，请刷新后重试");
         }
 
-        // 旧头像对象尽力清理 失败仅记录 不影响本次更换
+        // 登记新头像
+        ossFileRecorder.registerUsed(AVATAR, result.getObjectKey(), file.getSize());
+
+        // 旧头像标记为待清理 由定时任务删除 没有登记记录的历史头像仍直接删除
         String oldObjectKey = user.getAvatarKey();
         if (StrUtil.isNotBlank(oldObjectKey) && !StrUtil.equals(oldObjectKey, result.getObjectKey())) {
-            try {
-                ossUploadService.delete(AVATAR, oldObjectKey);
-            } catch (Exception e) {
-                log.warn("旧头像清理失败 userId={} objectKey={}", userId, oldObjectKey, e);
+            if (!ossFileRecorder.markPendingClean(oldObjectKey)) {
+                deleteQuietly(oldObjectKey);
             }
         }
 
         return result;
+    }
+
+    /**
+     * 尽力删除对象 失败仅记录
+     */
+    private void deleteQuietly(String objectKey) {
+        try {
+            ossUploadService.delete(AVATAR, objectKey);
+        } catch (Exception e) {
+            log.warn("OSS 对象删除失败 objectKey={}", objectKey, e);
+        }
     }
 }
