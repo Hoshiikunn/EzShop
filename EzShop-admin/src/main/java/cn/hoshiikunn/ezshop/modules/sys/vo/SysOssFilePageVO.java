@@ -35,7 +35,7 @@ public class SysOssFilePageVO implements Serializable {
     @Schema(description = "文件大小")
     private Long size;
 
-    @Schema(description = "状态 0-待确认 1-已使用 2-待清理")
+    @Schema(description = "状态 1-已使用 2-待清理")
     private Integer status;
 
     @Schema(description = "上传人")
