@@ -7,25 +7,42 @@ import cn.hoshiikunn.ezshop.modules.sys.entity.SysOssFileEntity;
 import cn.hoshiikunn.ezshop.modules.sys.service.SysOssFileService;
 import cn.hoshiikunn.ezshop.modules.sys.service.SysUserService;
 import cn.hoshiikunn.ezshop.modules.sys.vo.SysOssFilePageVO;
+import cn.hoshiikunn.ezshop.oss.OssClientConfig;
+import cn.hoshiikunn.ezshop.oss.OssConfigProvider;
+import cn.hoshiikunn.ezshop.oss.OssProviderEnum;
+import cn.hoshiikunn.ezshop.oss.client.OssStorageClient;
+import cn.hoshiikunn.ezshop.oss.client.OssStorageClientRegistry;
 import cn.hutool.core.bean.BeanUtil;
 import cn.hutool.core.util.StrUtil;
 import com.baomidou.mybatisplus.core.metadata.IPage;
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import lombok.RequiredArgsConstructor;
+import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Service;
 
+import java.util.List;
 import java.util.Map;
 import java.util.Objects;
 import java.util.stream.Collectors;
 
+import static cn.hoshiikunn.ezshop.modules.sys.enums.SysOssFileStatusEnum.PENDING_CLEAN;
+
 /**
  * OSS文件记录业务实现类
  */
+@Slf4j
 @Service
 @RequiredArgsConstructor
 public class SysOssFileServiceImpl extends BaseServiceImpl<SysOssFileDao, SysOssFileEntity> implements SysOssFileService {
 
     private final SysUserService userService;
+    private final OssConfigProvider ossConfigProvider;
+    private final OssStorageClientRegistry storageClientRegistry;
+
+    /**
+     * 每批清理条数
+     */
+    private static final int CLEAN_BATCH_SIZE = 500;
 
     @Override
     public Page<SysOssFilePageVO> pageOssFile(SysOssFilePageDTO dto) {
@@ -54,6 +71,52 @@ public class SysOssFileServiceImpl extends BaseServiceImpl<SysOssFileDao, SysOss
         // 转换 VO 并回填上传人
         IPage<SysOssFilePageVO> convert = result.convert(file -> toPageVO(file, usernameMap));
         return (Page<SysOssFilePageVO>) convert;
+    }
+
+    @Override
+    public int cleanPendingFiles() {
+        int cleanedTotal = 0;
+        // 清理成功的记录会被删除 因此每轮都取第一批
+        while (true) {
+            List<SysOssFileEntity> files = this.page(new Page<>(1, CLEAN_BATCH_SIZE, false), this.lambdaQuery()
+                    .eq(SysOssFileEntity::getStatus, PENDING_CLEAN.getValue())
+                    .orderByAsc(SysOssFileEntity::getId)
+                    .getWrapper()).getRecords();
+            if (files.isEmpty()) {
+                return cleanedTotal;
+            }
+
+            int cleaned = 0;
+            for (SysOssFileEntity file : files) {
+                if (clean(file)) {
+                    cleaned++;
+                }
+            }
+            // 整批都清理失败时结束本轮
+            if (cleaned == 0) {
+                return cleanedTotal;
+            }
+            cleanedTotal += cleaned;
+        }
+    }
+
+    /**
+     * 清理单个待清理文件
+     * <p>
+     * 先删对象再删记录 删对象失败时保留记录
+     */
+    private boolean clean(SysOssFileEntity file) {
+        try {
+            // 按记录的配置键取当前配置
+            OssClientConfig config = ossConfigProvider.getConfig(file.getConfigKey());
+            OssStorageClient client = storageClientRegistry.get(OssProviderEnum.fromValue(config.getProvider()));
+            client.delete(config, file.getObjectKey());
+            this.removeById(file.getId());
+            return true;
+        } catch (Exception e) {
+            log.warn("OSS 文件清理失败 等待下次重试 fileId={} objectKey={}", file.getId(), file.getObjectKey(), e);
+            return false;
+        }
     }
 
     /**

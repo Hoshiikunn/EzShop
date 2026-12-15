@@ -18,4 +18,13 @@ public interface SysOssFileService extends BaseService<SysOssFileEntity> {
      * @return 文件记录分页数据
      */
     Page<SysOssFilePageVO> pageOssFile(SysOssFilePageDTO dto);
+
+    /**
+     * 清理待清理文件
+     * <p>
+     * 删除对象成功后删除文件记录
+     *
+     * @return 本次清理成功的文件数
+     */
+    int cleanPendingFiles();
 }
