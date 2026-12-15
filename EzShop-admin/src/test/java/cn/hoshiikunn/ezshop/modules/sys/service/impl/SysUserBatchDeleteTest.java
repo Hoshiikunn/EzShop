@@ -5,6 +5,7 @@ import cn.hoshiikunn.ezshop.modules.security.token.TokenService;
 import cn.hoshiikunn.ezshop.modules.security.user.SecurityUser;
 import cn.hoshiikunn.ezshop.modules.sys.dao.SysUserDao;
 import cn.hoshiikunn.ezshop.modules.sys.entity.SysUserEntity;
+import cn.hoshiikunn.ezshop.modules.sys.oss.SysOssFileRecorder;
 import cn.hoshiikunn.ezshop.modules.sys.service.SysUserRoleService;
 import cn.hoshiikunn.ezshop.oss.OssUploadService;
 import org.junit.jupiter.api.AfterEach;
@@ -12,6 +13,8 @@ import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
+import org.mockito.ArgumentCaptor;
+import org.mockito.Captor;
 import org.mockito.Mock;
 import org.mockito.MockedStatic;
 import org.mockito.junit.jupiter.MockitoExtension;
@@ -20,6 +23,7 @@ import org.mockito.quality.Strictness;
 import org.springframework.test.util.ReflectionTestUtils;
 
 import java.util.Arrays;
+import java.util.Collection;
 import java.util.Collections;
 import java.util.HashSet;
 import java.util.Set;
@@ -54,6 +58,14 @@ public class SysUserBatchDeleteTest {
     private OssUploadService ossUploadService;
     @Mock
     private SysUserDao userDao;
+    @Mock
+    private SysOssFileRecorder ossFileRecorder;
+
+    /**
+     * 被标记为待清理的头像对象键
+     */
+    @Captor
+    private ArgumentCaptor<Collection<String>> avatarKeysCaptor;
 
     private MockedStatic<SecurityUser> securityUserMock;
     private SysUserServiceImpl service;
@@ -61,7 +73,7 @@ public class SysUserBatchDeleteTest {
     @BeforeEach
     void setUp() {
         // 构造真实实例后转 spy
-        service = spy(new SysUserServiceImpl(tokenService, userRoleService, ossUploadService));
+        service = spy(new SysUserServiceImpl(tokenService, userRoleService, ossUploadService, ossFileRecorder));
         // baseMapper 由 MP 运行时注入，单测中手动塞 mock
         ReflectionTestUtils.setField(service, "baseMapper", userDao);
         // 静态方法 requireUserId 固定返回操作人ID
@@ -145,6 +157,30 @@ public class SysUserBatchDeleteTest {
         verify(userRoleService).deleteByUserIds(new HashSet<>(Arrays.asList(1L, 2L)));
         verify(tokenService).removeToken(1L);
         verify(tokenService).removeToken(2L);
+    }
+
+    @Test
+    @DisplayName("正常批次：有头像的用户 其头像标记为待清理")
+    void batchDeleteUsersMarksAvatarPendingClean() {
+        doReturn(Arrays.asList(user(1L, "admin/avatar/a.jpg"), user(2L, "admin/avatar/b.jpg"), user(3L, null)))
+                .when(service).listByIds(anyCollection());
+        doReturn(3).when(userDao).updateBatchTombstones(anyList(), eq(OPERATOR_ID));
+
+        service.batchDeleteUsers(new HashSet<>(Arrays.asList(1L, 2L, 3L)));
+
+        // 没有头像的用户不会被传入
+        verify(ossFileRecorder).markPendingClean(avatarKeysCaptor.capture());
+        assertEquals(new HashSet<>(Arrays.asList("admin/avatar/a.jpg", "admin/avatar/b.jpg")),
+                avatarKeysCaptor.getValue());
+    }
+
+    /**
+     * 构造带头像的普通用户
+     */
+    private SysUserEntity user(Long id, String avatarKey) {
+        SysUserEntity user = user(id);
+        user.setAvatarKey(avatarKey);
+        return user;
     }
 
     /**
