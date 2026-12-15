@@ -44,7 +44,7 @@ public class SysOssFileEntity extends BaseEntity {
     private Long size;
 
     /**
-     * 状态 0-待确认 1-已使用 2-待清理
+     * 状态 1-已使用 2-待清理
      */
     private Integer status;
 }

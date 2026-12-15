@@ -71,7 +71,7 @@ public class BusinessException extends RuntimeException {
      *
      * @param resultCode 响应码枚举
      * @param msg        自定义消息内容
-     * @param cause      原始异常
+     * @param cause      原始异常 (审计操作日志)
      */
     public BusinessException(IResultCode resultCode, String msg, Throwable cause) {
         super(msg, cause);

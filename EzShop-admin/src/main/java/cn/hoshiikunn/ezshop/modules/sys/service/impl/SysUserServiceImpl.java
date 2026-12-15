@@ -10,6 +10,7 @@ import cn.hoshiikunn.ezshop.modules.sys.dto.SysUserPageDTO;
 import cn.hoshiikunn.ezshop.modules.sys.dto.SysUserStatusDTO;
 import cn.hoshiikunn.ezshop.modules.sys.entity.SysRoleEntity;
 import cn.hoshiikunn.ezshop.modules.sys.entity.SysUserEntity;
+import cn.hoshiikunn.ezshop.modules.sys.oss.SysOssFileRecorder;
 import cn.hoshiikunn.ezshop.modules.sys.service.SysUserRoleService;
 import cn.hoshiikunn.ezshop.modules.sys.service.SysUserService;
 import cn.hoshiikunn.ezshop.modules.sys.vo.*;
@@ -46,6 +47,7 @@ public class SysUserServiceImpl extends BaseServiceImpl<SysUserDao, SysUserEntit
     private final TokenService tokenService;
     private final SysUserRoleService userRoleService;
     private final OssUploadService ossUploadService;
+    private final SysOssFileRecorder ossFileRecorder;
 
     /**
      * 重置密码长度
@@ -183,6 +185,12 @@ public class SysUserServiceImpl extends BaseServiceImpl<SysUserDao, SysUserEntit
         }
         // 保存角色
         userRoleService.saveOrUpdate(userEntity.getId(), dto.getRoleIds());
+
+        // 头像被更换 旧头像标记为待清理
+        String oldAvatarKey = userEntity.getAvatarKey();
+        if (StrUtil.isNotBlank(oldAvatarKey) && !StrUtil.equals(oldAvatarKey, updateEntity.getAvatarKey())) {
+            ossFileRecorder.markPendingClean(oldAvatarKey);
+        }
     }
 
     @Override
@@ -232,6 +240,12 @@ public class SysUserServiceImpl extends BaseServiceImpl<SysUserDao, SysUserEntit
         if (updated != tombstones.size()) {
             throw new BusinessException(USER_NOT_FOUND, "部分用户不存在或已被删除，请刷新后重试");
         }
+
+        // 被删除用户的头像标记为待清理 由定时任务删除
+        ossFileRecorder.markPendingClean(userEntityList.stream()
+                .map(SysUserEntity::getAvatarKey)
+                .filter(StrUtil::isNotBlank)
+                .collect(Collectors.toSet()));
 
         // 解除用户角色绑定关系
         userRoleService.deleteByUserIds(ids);
