@@ -12,6 +12,7 @@ import cn.hoshiikunn.ezshop.modules.sys.vo.SysOssFilePageVO;
 import cn.hoshiikunn.ezshop.oss.OssClientConfig;
 import cn.hoshiikunn.ezshop.oss.OssConfigProvider;
 import cn.hoshiikunn.ezshop.oss.OssProviderEnum;
+import cn.hoshiikunn.ezshop.oss.OssUploadService;
 import cn.hoshiikunn.ezshop.oss.client.OssStorageClient;
 import cn.hoshiikunn.ezshop.oss.client.OssStorageClientRegistry;
 import cn.hutool.core.bean.BeanUtil;
@@ -43,6 +44,7 @@ public class SysOssFileServiceImpl extends BaseServiceImpl<SysOssFileDao, SysOss
     private final SysUserService userService;
     private final OssConfigProvider ossConfigProvider;
     private final OssStorageClientRegistry storageClientRegistry;
+    private final OssUploadService ossUploadService;
 
     /**
      * 每批清理条数
@@ -134,6 +136,15 @@ public class SysOssFileServiceImpl extends BaseServiceImpl<SysOssFileDao, SysOss
         vo.setCleanedCount(cleaned);
         vo.setFailedCount((int) remaining);
         return vo;
+    }
+
+    @Override
+    public String signPreviewUrl(Long id) {
+        SysOssFileEntity file = this.getById(id);
+        if (file == null) {
+            throw new BusinessException(OSS_FILE_NOT_FOUND);
+        }
+        return ossUploadService.sign(file.getConfigKey(), file.getObjectKey());
     }
 
     /**

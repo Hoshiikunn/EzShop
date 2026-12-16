@@ -44,4 +44,12 @@ public interface SysOssFileService extends BaseService<SysOssFileEntity> {
      * @return 手动对账清理结果
      */
     SysOssFileCleanVO cleanManually();
+
+    /**
+     * 签名预览 URL
+     *
+     * @param id 文件ID
+     * @return 预览 URL
+     */
+    String signPreviewUrl(Long id);
 }

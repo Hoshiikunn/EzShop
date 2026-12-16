@@ -5,6 +5,7 @@ import cn.hoshiikunn.ezshop.modules.sys.dao.SysOssFileDao;
 import cn.hoshiikunn.ezshop.modules.sys.entity.SysOssFileEntity;
 import cn.hoshiikunn.ezshop.modules.sys.service.SysUserService;
 import cn.hoshiikunn.ezshop.oss.OssConfigProvider;
+import cn.hoshiikunn.ezshop.oss.OssUploadService;
 import cn.hoshiikunn.ezshop.oss.client.OssStorageClientRegistry;
 import com.baomidou.mybatisplus.core.MybatisConfiguration;
 import com.baomidou.mybatisplus.core.conditions.Wrapper;
@@ -55,6 +56,9 @@ public class SysOssFileBatchDeleteTest {
     private OssStorageClientRegistry storageClientRegistry;
 
     @Mock
+    private OssUploadService ossUploadService;
+
+    @Mock
     private SysOssFileDao dao;
 
     @Captor
@@ -65,7 +69,7 @@ public class SysOssFileBatchDeleteTest {
     @BeforeEach
     void setUp() {
         // 构造真实实例后转 spy 便于对 listByIds 打桩
-        service = spy(new SysOssFileServiceImpl(userService, ossConfigProvider, storageClientRegistry));
+        service = spy(new SysOssFileServiceImpl(userService, ossConfigProvider, storageClientRegistry, ossUploadService));
         // baseMapper 由 MP 运行时注入，单测中手动塞 mock
         ReflectionTestUtils.setField(service, "baseMapper", dao);
         // lambdaQuery 会解析实体类，运行时依赖真实的 Mapper 代理，单测中直接指定
