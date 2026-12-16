@@ -67,15 +67,13 @@ public enum AdminResultCode implements IResultCode {
     MENU_ICON_NOT_ALLOWED(104016, "菜单不可设置图标"),
 
     // ==================== OSS模块 - 105 ====================
-    FILE_CANNOT_BE_EMPTY(105001, "文件不能为空"),
-    FILE_TYPE_NOT_SUPPORTED(105002, "文件类型不支持"),
     OSS_CONFIG_NOT_EXIST(105003, "OSS配置不存在"),
     OSS_CONFIG_KEY_EXISTS(105004, "OSS配置键已存在"),
     OSS_CREDENTIAL_REQUIRED(105005, "请至少填写一项要更换的凭证"),
     OSS_PROVIDER_NOT_SUPPORTED(105006, "OSS服务商暂不支持"),
     OSS_CONFIG_DISABLED(105007, "OSS配置已禁用"),
     OSS_CONFIG_CHECK_FAILED(105008, "OSS配置连通性测试失败"),
-    OSS_FILE_NOT_FOUND(105009, "文件记录不存在"),
+    OSS_FILE_NOT_FOUND(105009, "文件不存在"),
 
     ;
 

@@ -8,6 +8,7 @@ import cn.hoshiikunn.ezshop.modules.sys.vo.SysOssFileCleanVO;
 import cn.hoshiikunn.ezshop.oss.OssClientConfig;
 import cn.hoshiikunn.ezshop.oss.OssConfigProvider;
 import cn.hoshiikunn.ezshop.oss.OssProviderEnum;
+import cn.hoshiikunn.ezshop.oss.OssUploadService;
 import cn.hoshiikunn.ezshop.oss.client.OssStorageClient;
 import cn.hoshiikunn.ezshop.oss.client.OssStorageClientRegistry;
 import com.baomidou.mybatisplus.core.MybatisConfiguration;
@@ -56,6 +57,9 @@ public class SysOssFileCleanManualTest {
     private OssStorageClientRegistry storageClientRegistry;
 
     @Mock
+    private OssUploadService ossUploadService;
+
+    @Mock
     private OssStorageClient storageClient;
 
     @Mock
@@ -65,7 +69,7 @@ public class SysOssFileCleanManualTest {
 
     @BeforeEach
     void setUp() {
-        service = new SysOssFileServiceImpl(userService, ossConfigProvider, storageClientRegistry);
+        service = new SysOssFileServiceImpl(userService, ossConfigProvider, storageClientRegistry, ossUploadService);
         // baseMapper 由 MP 运行时注入，单测中手动塞 mock
         ReflectionTestUtils.setField(service, "baseMapper", dao);
         // lambdaQuery 会解析实体类，运行时依赖真实的 Mapper 代理，单测中直接指定

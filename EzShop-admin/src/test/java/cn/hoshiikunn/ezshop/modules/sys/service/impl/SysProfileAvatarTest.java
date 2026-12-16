@@ -9,6 +9,7 @@ import cn.hoshiikunn.ezshop.modules.sys.service.SysUserRoleService;
 import cn.hoshiikunn.ezshop.modules.sys.service.SysUserService;
 import cn.hoshiikunn.ezshop.modules.sys.vo.SysProfileVO;
 import cn.hoshiikunn.ezshop.oss.OssUploadResult;
+import cn.hoshiikunn.ezshop.oss.OssSceneEnum;
 import cn.hoshiikunn.ezshop.oss.OssUploadService;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
@@ -96,7 +97,7 @@ public class SysProfileAvatarTest {
         }
 
         assertNull(vo.getAvatarKey());
-        verify(ossUploadService, never()).sign(any(), anyString());
+        verify(ossUploadService, never()).sign(any(OssSceneEnum.class), anyString());
     }
 
     @Test

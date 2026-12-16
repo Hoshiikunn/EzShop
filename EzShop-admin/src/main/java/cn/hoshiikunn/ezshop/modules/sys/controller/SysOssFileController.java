@@ -52,6 +52,17 @@ public class SysOssFileController {
     @OperLog(module = "OSS文件记录", operation = "手动对账清理")
     @RequiresPermissions("sys:oss:file:clean")
     public Result<SysOssFileCleanVO> clean() {
-        return Result.ok(ossFileService.cleanManually(), "清理完成");
+        SysOssFileCleanVO vo = ossFileService.cleanManually();
+
+        return Result.ok(vo, "清理完成");
+    }
+
+    @GetMapping("/{id}/preview-url")
+    @Operation(summary = "文件记录预览签名")
+    @RequiresPermissions("sys:oss:file:preview")
+    public Result<String> previewUrl(@PathVariable Long id) {
+        String url = ossFileService.signPreviewUrl(id);
+
+        return Result.ok(url);
     }
 }
