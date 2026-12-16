@@ -1,5 +1,6 @@
 package cn.hoshiikunn.ezshop.modules.sys.controller;
 
+import cn.hoshiikunn.ezshop.common.annotation.OperLog;
 import cn.hoshiikunn.ezshop.modules.sys.dto.SysOssFilePageDTO;
 import cn.hoshiikunn.ezshop.modules.sys.service.SysOssFileService;
 import cn.hoshiikunn.ezshop.modules.sys.vo.SysOssFilePageVO;
@@ -11,9 +12,9 @@ import lombok.RequiredArgsConstructor;
 import org.apache.shiro.authz.annotation.RequiresPermissions;
 import org.springdoc.api.annotations.ParameterObject;
 import org.springframework.validation.annotation.Validated;
-import org.springframework.web.bind.annotation.GetMapping;
-import org.springframework.web.bind.annotation.RequestMapping;
-import org.springframework.web.bind.annotation.RestController;
+import org.springframework.web.bind.annotation.*;
+
+import java.util.Set;
 
 /**
  * OSS文件记录控制层
@@ -33,5 +34,15 @@ public class SysOssFileController {
         Page<SysOssFilePageVO> vo = ossFileService.pageOssFile(dto);
 
         return Result.ok(vo);
+    }
+
+    @PostMapping("/batch/delete")
+    @Operation(summary = "批量删除文件记录")
+    @OperLog(module = "OSS文件记录", operation = "删除文件记录")
+    @RequiresPermissions("sys:oss:file:delete")
+    public Result<Void> batchDelete(@RequestBody Set<Long> fileIds) {
+        ossFileService.batchDeleteFiles(fileIds);
+
+        return Result.ok(null, "删除成功");
     }
 }
