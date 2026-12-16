@@ -26,6 +26,15 @@ public interface OssUploadService {
     String sign(OssSceneEnum scene, String objectKey);
 
     /**
+     * 按配置键生成签名访问 URL
+     *
+     * @param configKey 配置键
+     * @param objectKey 对象键
+     * @return 签名访问 URL
+     */
+    String sign(String configKey, String objectKey);
+
+    /**
      * 按场景删除对象
      *
      * @param scene     上传场景
