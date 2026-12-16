@@ -15,6 +15,7 @@ import org.mockito.quality.Strictness;
 import java.time.Duration;
 
 import static cn.hoshiikunn.ezshop.result.ResultCode.BAD_REQUEST;
+import static cn.hoshiikunn.ezshop.common.result.AdminResultCode.OSS_CONFIG_NOT_EXIST;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.mockito.Mockito.*;
@@ -59,6 +60,33 @@ public class OssSignTest {
         assertEquals(SIGNED_URL, url);
         verify(provider).getConfig(OssSceneEnum.AVATAR.getConfigKey());
         verify(client).sign(config, OBJECT_KEY, Duration.ofHours(1));
+    }
+
+    @Test
+    @DisplayName("按配置键生成签名 URL")
+    void shouldSignByConfigKey() {
+        OssClientConfig config = config();
+        when(provider.getConfig("internal")).thenReturn(config);
+        when(registry.get(OssProviderEnum.ALIYUN)).thenReturn(client);
+        when(client.sign(config, OBJECT_KEY, Duration.ofHours(1))).thenReturn(SIGNED_URL);
+
+        String url = service.sign("internal", OBJECT_KEY);
+
+        assertEquals(SIGNED_URL, url);
+        verify(provider).getConfig("internal");
+        verify(client).sign(config, OBJECT_KEY, Duration.ofHours(1));
+    }
+
+    @Test
+    @DisplayName("按配置键签名 配置不存在透传异常")
+    void shouldThrowWhenConfigKeyMissing() {
+        when(provider.getConfig("missing"))
+                .thenThrow(new BusinessException(OSS_CONFIG_NOT_EXIST, "OSS配置「missing」不存在"));
+
+        BusinessException e = assertThrows(BusinessException.class, () -> service.sign("missing", OBJECT_KEY));
+
+        assertEquals(OSS_CONFIG_NOT_EXIST.getCode(), e.getCode());
+        verifyNoInteractions(registry, client);
     }
 
     @Test
