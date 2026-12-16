@@ -3,6 +3,7 @@ package cn.hoshiikunn.ezshop.modules.sys.controller;
 import cn.hoshiikunn.ezshop.common.annotation.OperLog;
 import cn.hoshiikunn.ezshop.modules.sys.dto.SysOssFilePageDTO;
 import cn.hoshiikunn.ezshop.modules.sys.service.SysOssFileService;
+import cn.hoshiikunn.ezshop.modules.sys.vo.SysOssFileCleanVO;
 import cn.hoshiikunn.ezshop.modules.sys.vo.SysOssFilePageVO;
 import cn.hoshiikunn.ezshop.result.Result;
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
@@ -44,5 +45,13 @@ public class SysOssFileController {
         ossFileService.batchDeleteFiles(fileIds);
 
         return Result.ok(null, "删除成功");
+    }
+
+    @PostMapping("/clean")
+    @Operation(summary = "手动对账清理")
+    @OperLog(module = "OSS文件记录", operation = "手动对账清理")
+    @RequiresPermissions("sys:oss:file:clean")
+    public Result<SysOssFileCleanVO> clean() {
+        return Result.ok(ossFileService.cleanManually(), "清理完成");
     }
 }

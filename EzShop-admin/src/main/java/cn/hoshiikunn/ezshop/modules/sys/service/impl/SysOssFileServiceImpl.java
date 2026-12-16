@@ -7,6 +7,7 @@ import cn.hoshiikunn.ezshop.modules.sys.dto.SysOssFilePageDTO;
 import cn.hoshiikunn.ezshop.modules.sys.entity.SysOssFileEntity;
 import cn.hoshiikunn.ezshop.modules.sys.service.SysOssFileService;
 import cn.hoshiikunn.ezshop.modules.sys.service.SysUserService;
+import cn.hoshiikunn.ezshop.modules.sys.vo.SysOssFileCleanVO;
 import cn.hoshiikunn.ezshop.modules.sys.vo.SysOssFilePageVO;
 import cn.hoshiikunn.ezshop.oss.OssClientConfig;
 import cn.hoshiikunn.ezshop.oss.OssConfigProvider;
@@ -120,6 +121,19 @@ public class SysOssFileServiceImpl extends BaseServiceImpl<SysOssFileDao, SysOss
                 .eq(SysOssFileEntity::getStatus, USED.getValue())
                 .set(SysOssFileEntity::getStatus, PENDING_CLEAN.getValue())
                 .update();
+    }
+
+    @Override
+    public SysOssFileCleanVO cleanManually() {
+        int cleaned = this.cleanPendingFiles();
+        // 清理后仍留下的待清理记录即本轮失败、等待重试的文件
+        long remaining = this.count(this.lambdaQuery()
+                .eq(SysOssFileEntity::getStatus, PENDING_CLEAN.getValue())
+                .getWrapper());
+        SysOssFileCleanVO vo = new SysOssFileCleanVO();
+        vo.setCleanedCount(cleaned);
+        vo.setFailedCount((int) remaining);
+        return vo;
     }
 
     /**
