@@ -6,6 +6,8 @@ import cn.hoshiikunn.ezshop.modules.sys.entity.SysOssFileEntity;
 import cn.hoshiikunn.ezshop.modules.sys.vo.SysOssFilePageVO;
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 
+import java.util.Set;
+
 /**
  * OSS文件记录业务接口
  */
@@ -27,4 +29,11 @@ public interface SysOssFileService extends BaseService<SysOssFileEntity> {
      * @return 本次清理成功的文件数
      */
     int cleanPendingFiles();
+
+    /**
+     * 批量删除文件记录
+     *
+     * @param fileIds 文件ID集合
+     */
+    void batchDeleteFiles(Set<Long> fileIds);
 }

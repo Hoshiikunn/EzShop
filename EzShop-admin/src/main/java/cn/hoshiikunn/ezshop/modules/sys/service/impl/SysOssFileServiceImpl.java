@@ -1,6 +1,7 @@
 package cn.hoshiikunn.ezshop.modules.sys.service.impl;
 
 import cn.hoshiikunn.ezshop.base.BaseServiceImpl;
+import cn.hoshiikunn.ezshop.exception.BusinessException;
 import cn.hoshiikunn.ezshop.modules.sys.dao.SysOssFileDao;
 import cn.hoshiikunn.ezshop.modules.sys.dto.SysOssFilePageDTO;
 import cn.hoshiikunn.ezshop.modules.sys.entity.SysOssFileEntity;
@@ -23,9 +24,12 @@ import org.springframework.stereotype.Service;
 import java.util.List;
 import java.util.Map;
 import java.util.Objects;
+import java.util.Set;
 import java.util.stream.Collectors;
 
+import static cn.hoshiikunn.ezshop.common.result.AdminResultCode.OSS_FILE_NOT_FOUND;
 import static cn.hoshiikunn.ezshop.modules.sys.enums.SysOssFileStatusEnum.PENDING_CLEAN;
+import static cn.hoshiikunn.ezshop.modules.sys.enums.SysOssFileStatusEnum.USED;
 
 /**
  * OSS文件记录业务实现类
@@ -98,6 +102,24 @@ public class SysOssFileServiceImpl extends BaseServiceImpl<SysOssFileDao, SysOss
             }
             cleanedTotal += cleaned;
         }
+    }
+
+    @Override
+    public void batchDeleteFiles(Set<Long> ids) {
+        if (ids == null || ids.isEmpty()) {
+            return;
+        }
+
+        List<SysOssFileEntity> files = this.listByIds(ids);
+        if (files.size() != ids.size()) {
+            throw new BusinessException(OSS_FILE_NOT_FOUND, "部分文件不存在或已被清理，请刷新后重试");
+        }
+
+        this.lambdaUpdate()
+                .in(SysOssFileEntity::getId, ids)
+                .eq(SysOssFileEntity::getStatus, USED.getValue())
+                .set(SysOssFileEntity::getStatus, PENDING_CLEAN.getValue())
+                .update();
     }
 
     /**
