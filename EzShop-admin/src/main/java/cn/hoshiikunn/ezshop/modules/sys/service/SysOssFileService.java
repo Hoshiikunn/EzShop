@@ -3,6 +3,7 @@ package cn.hoshiikunn.ezshop.modules.sys.service;
 import cn.hoshiikunn.ezshop.base.BaseService;
 import cn.hoshiikunn.ezshop.modules.sys.dto.SysOssFilePageDTO;
 import cn.hoshiikunn.ezshop.modules.sys.entity.SysOssFileEntity;
+import cn.hoshiikunn.ezshop.modules.sys.vo.SysOssFileCleanVO;
 import cn.hoshiikunn.ezshop.modules.sys.vo.SysOssFilePageVO;
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 
@@ -36,4 +37,11 @@ public interface SysOssFileService extends BaseService<SysOssFileEntity> {
      * @param fileIds 文件ID集合
      */
     void batchDeleteFiles(Set<Long> fileIds);
+
+    /**
+     * 手动对账清理
+     *
+     * @return 手动对账清理结果
+     */
+    SysOssFileCleanVO cleanManually();
 }
