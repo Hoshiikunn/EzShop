@@ -7,9 +7,9 @@
 由 Hoshiikunn (星井ほしいくん) 开发的 “简易商店” **个人练手**项目。
 项目由 **后台管理系统** 和 **前台系统** 组成。
 
-> **当前状态**：v0.0.7 已发布（审计日志闭环）。
+> **当前状态**：v0.0.8 已发布（云 OSS 模块）。
 >
-> **开发中**：v0.0.8 云 OSS 模块
+> **开发中**：v0.0.9 接入 xxl-job
 
 ### 仓库
 
@@ -30,7 +30,7 @@
 | 数据库驱动 | mysql-connector-j                                                        | 随 parent |
 | 连接池     | druid-spring-boot-starter                                                | 1.2.28    |
 | 缓存       | spring-boot-starter-data-redis                                           | 随 parent |
-| 接口文档   | knife4j-openapi3-**spring**-boot-starter                                 | 4.5.0     |
+| 接口文档   | knife4j-openapi3-spring-boot-starter                                 | 4.5.0     |
 | 配置提示   | spring-boot-configuration-processor                                      | 随 parent |
 | 文件存储   | 云对象存储 OSS                                                           | aliyun-sdk-oss 3.17.4 |
 | 配置加密   | jasypt-spring-boot-starter                                               | 3.0.5     |
