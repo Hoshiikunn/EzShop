@@ -78,8 +78,6 @@ token:
 
 # OSS 配置
 oss:
-  # 待清理文件的清理间隔 (PT1H 表示 1 小时)
-  clean-interval: PT1H
   # 签名 URL 有效期
   url-expire: 1h
   # 上传约束
@@ -98,6 +96,20 @@ oss:
       max-size: 500MB
       max-duration: 30m
       allowed-types: mp4,mov,avi
+
+# xxl-job 执行器
+xxl:
+  job:
+    admin:
+      addresses: http://127.0.0.1:8080/xxl-job-admin
+    accessToken: default_token
+    executor:
+      appname: ezshop-admin
+      ip: 127.0.0.1
+      port: 9999
+      # 默认 /data/applogs/xxl-job/jobhandler 普通用户无权创建，必须显式指定
+      logPath: ${user.home}/data/applogs/xxl-job/jobhandler
+      logRetentionDays: 30
 
 
 # 凭证加解密口令

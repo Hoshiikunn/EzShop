@@ -25,12 +25,10 @@ import org.springframework.test.util.ReflectionTestUtils;
 
 import static cn.hoshiikunn.ezshop.common.enums.CommonStatusEnum.DISABLE;
 import static cn.hoshiikunn.ezshop.common.enums.CommonStatusEnum.ENABLE;
-import static cn.hoshiikunn.ezshop.common.result.AdminResultCode.OSS_CONFIG_CHECK_FAILED;
-import static cn.hoshiikunn.ezshop.common.result.AdminResultCode.OSS_CONFIG_NOT_EXIST;
-import static cn.hoshiikunn.ezshop.common.result.AdminResultCode.OSS_PROVIDER_NOT_SUPPORTED;
+import static cn.hoshiikunn.ezshop.common.result.AdminResultCode.*;
 import static cn.hoshiikunn.ezshop.result.ResultCode.NOT_IMPLEMENTED;
 import static org.junit.jupiter.api.Assertions.*;
-import static org.mockito.ArgumentMatchers.*;
+import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.Mockito.*;
 
 /**

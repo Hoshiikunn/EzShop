@@ -33,9 +33,7 @@ import static cn.hoshiikunn.ezshop.common.result.AdminResultCode.OSS_FILE_NOT_FO
 import static cn.hoshiikunn.ezshop.modules.sys.enums.SysOssFileStatusEnum.PENDING_CLEAN;
 import static cn.hoshiikunn.ezshop.modules.sys.enums.SysOssFileStatusEnum.USED;
 import static org.junit.jupiter.api.Assertions.*;
-import static org.mockito.ArgumentMatchers.any;
-import static org.mockito.ArgumentMatchers.anyCollection;
-import static org.mockito.ArgumentMatchers.isNull;
+import static org.mockito.ArgumentMatchers.*;
 import static org.mockito.Mockito.*;
 
 /**

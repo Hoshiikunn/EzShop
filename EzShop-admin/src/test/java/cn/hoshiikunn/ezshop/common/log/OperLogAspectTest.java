@@ -3,7 +3,6 @@ package cn.hoshiikunn.ezshop.common.log;
 import cn.hoshiikunn.ezshop.common.annotation.OperLog;
 import cn.hoshiikunn.ezshop.exception.BusinessException;
 import cn.hoshiikunn.ezshop.modules.sys.entity.SysOperLogEntity;
-import cn.hoshiikunn.ezshop.modules.sys.enums.OperStatusEnum;
 import cn.hoshiikunn.ezshop.modules.sys.service.SysOperLogService;
 import cn.hoshiikunn.ezshop.modules.sys.service.SysUserService;
 import org.aspectj.lang.ProceedingJoinPoint;
@@ -25,7 +24,6 @@ import static cn.hoshiikunn.ezshop.common.result.AdminResultCode.OSS_CONFIG_DISA
 import static cn.hoshiikunn.ezshop.modules.sys.enums.OperStatusEnum.FAIL;
 import static cn.hoshiikunn.ezshop.modules.sys.enums.OperStatusEnum.SUCCESS;
 import static org.junit.jupiter.api.Assertions.*;
-import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.Mockito.*;
 
 /**

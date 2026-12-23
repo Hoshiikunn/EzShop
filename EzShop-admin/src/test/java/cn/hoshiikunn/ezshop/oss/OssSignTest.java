@@ -14,8 +14,8 @@ import org.mockito.quality.Strictness;
 
 import java.time.Duration;
 
-import static cn.hoshiikunn.ezshop.result.ResultCode.BAD_REQUEST;
 import static cn.hoshiikunn.ezshop.common.result.AdminResultCode.OSS_CONFIG_NOT_EXIST;
+import static cn.hoshiikunn.ezshop.result.ResultCode.BAD_REQUEST;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.mockito.Mockito.*;
