@@ -57,9 +57,10 @@ public class SysOssConfigServiceImpl extends BaseServiceImpl<SysOssConfigDao, Sy
     @Override
     public List<SysOssConfigListVO> getOssConfigList() {
         // 查询全量配置 启用优先 最近更新优先
-        List<SysOssConfigEntity> configs = this.list(Wrappers.<SysOssConfigEntity>lambdaQuery()
+        List<SysOssConfigEntity> configs = this.lambdaQuery()
                 .orderByDesc(SysOssConfigEntity::getStatus)
-                .orderByDesc(SysOssConfigEntity::getUpdateTime));
+                .orderByDesc(SysOssConfigEntity::getUpdateTime)
+                .list();
 
         // 实体转换 VO
         return BeanUtil.copyToList(configs, SysOssConfigListVO.class);
@@ -90,8 +91,9 @@ public class SysOssConfigServiceImpl extends BaseServiceImpl<SysOssConfigDao, Sy
         }
 
         // 检查配置键唯一性
-        long keyCount = this.count(Wrappers.<SysOssConfigEntity>lambdaQuery()
-                .eq(SysOssConfigEntity::getConfigKey, dto.getConfigKey()));
+        long keyCount = this.lambdaQuery()
+                .eq(SysOssConfigEntity::getConfigKey, dto.getConfigKey())
+                .count();
         if (keyCount > 0) {
             throw new BusinessException(OSS_CONFIG_KEY_EXISTS);
         }
@@ -280,8 +282,9 @@ public class SysOssConfigServiceImpl extends BaseServiceImpl<SysOssConfigDao, Sy
      * @return 配置实体
      */
     private SysOssConfigEntity getEntityByKey(String configKey) {
-        SysOssConfigEntity config = this.getOne(Wrappers.<SysOssConfigEntity>lambdaQuery()
-                .eq(SysOssConfigEntity::getConfigKey, configKey));
+        SysOssConfigEntity config = this.lambdaQuery()
+                .eq(SysOssConfigEntity::getConfigKey, configKey)
+                .one();
         if (config == null) {
             throw new BusinessException(OSS_CONFIG_NOT_EXIST, "OSS配置「" + configKey + "」不存在");
         }

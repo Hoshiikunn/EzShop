@@ -62,6 +62,7 @@ public class SysOssConfigStatusTest {
     @BeforeEach
     void setUp() {
         service = new SysOssConfigServiceImpl(stringEncryptor, registry);
+        ReflectionTestUtils.setField(service, "entityClass", SysOssConfigEntity.class);
         // baseMapper 由 MP 运行时注入，单测中手动塞 mock
         ReflectionTestUtils.setField(service, "baseMapper", dao);
         // lambdaQuery 依赖 MP 实体元数据，纯单测没有启动流程时需手动注册
