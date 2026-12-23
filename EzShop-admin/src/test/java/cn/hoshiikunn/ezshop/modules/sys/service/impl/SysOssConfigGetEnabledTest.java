@@ -25,7 +25,6 @@ import static cn.hoshiikunn.ezshop.common.result.AdminResultCode.OSS_CONFIG_DISA
 import static cn.hoshiikunn.ezshop.common.result.AdminResultCode.OSS_CONFIG_NOT_EXIST;
 import static org.junit.jupiter.api.Assertions.*;
 import static org.mockito.ArgumentMatchers.any;
-import static org.mockito.ArgumentMatchers.anyBoolean;
 import static org.mockito.Mockito.when;
 
 /**
@@ -51,6 +50,7 @@ public class SysOssConfigGetEnabledTest {
     @BeforeEach
     void setUp() {
         service = new SysOssConfigServiceImpl(stringEncryptor, registry);
+        ReflectionTestUtils.setField(service, "entityClass", SysOssConfigEntity.class);
         // baseMapper 由 MP 运行时注入，单测中手动塞 mock
         ReflectionTestUtils.setField(service, "baseMapper", dao);
         // lambdaQuery 依赖 MP 实体元数据，纯单测没有启动流程时需手动注册
@@ -61,7 +61,7 @@ public class SysOssConfigGetEnabledTest {
     @Test
     @DisplayName("配置不存在 拒绝")
     void shouldThrowWhenConfigMissing() {
-        when(dao.selectOne(any(), anyBoolean())).thenReturn(null);
+        when(dao.selectOne(any())).thenReturn(null);
 
         BusinessException e = assertThrows(BusinessException.class, () -> service.getEnabledConfig("admin"));
 
@@ -76,7 +76,7 @@ public class SysOssConfigGetEnabledTest {
         entity.setConfigKey("admin");
         entity.setProvider("aliyun");
         entity.setStatus(DISABLE.getValue());
-        when(dao.selectOne(any(), anyBoolean())).thenReturn(entity);
+        when(dao.selectOne(any())).thenReturn(entity);
 
         BusinessException e = assertThrows(BusinessException.class, () -> service.getEnabledConfig("admin"));
 
@@ -97,7 +97,7 @@ public class SysOssConfigGetEnabledTest {
         entity.setSecretKey(stringEncryptor.encrypt(RAW_SECRET));
         entity.setPrefix("ezshop");
         entity.setStatus(ENABLE.getValue());
-        when(dao.selectOne(any(), anyBoolean())).thenReturn(entity);
+        when(dao.selectOne(any())).thenReturn(entity);
 
         OssClientConfig config = service.getEnabledConfig("admin");
 
