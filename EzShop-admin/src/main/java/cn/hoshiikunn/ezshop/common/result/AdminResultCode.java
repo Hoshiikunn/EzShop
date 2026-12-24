@@ -41,6 +41,7 @@ public enum AdminResultCode implements IResultCode {
     USER_SELF_RESET_PASSWORD_FORBIDDEN(102013, "不能重置当前登录账号"),
     USER_IDS_REQUIRED(102014, "请选择要删除的用户"),
     USER_IDS_SIZE_EXCEEDED(102015, "单次最多删除 100 个用户"),
+    USER_SUPER_ADMIN_UPDATE_FORBIDDEN(102016, "禁止修改超级管理员"),
 
     // ==================== 角色模块 - 103 ====================
     ROLE_NOT_FOUND(103001, "角色不存在"),
