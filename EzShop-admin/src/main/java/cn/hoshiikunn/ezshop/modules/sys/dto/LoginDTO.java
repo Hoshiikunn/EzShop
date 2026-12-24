@@ -10,8 +10,7 @@ import java.io.Serializable;
 /**
  * 账号密码登录参数
  *
- * @author Hoshiikunn
- * @date 2026-10-22
+ * @author Hoshiikunn 2026-10-22
  */
 @Data
 @Schema(description = "账号密码登录参数")

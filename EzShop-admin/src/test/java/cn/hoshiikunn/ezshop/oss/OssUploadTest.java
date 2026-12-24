@@ -29,8 +29,7 @@ import static org.mockito.Mockito.*;
 /**
  * OSS上传 测试
  *
- * @author Hoshiikunn
- * @date 2026-12-10
+ * @author Hoshiikunn 2026-12-10
  */
 @DisplayName("OSS上传")
 @ExtendWith(MockitoExtension.class)

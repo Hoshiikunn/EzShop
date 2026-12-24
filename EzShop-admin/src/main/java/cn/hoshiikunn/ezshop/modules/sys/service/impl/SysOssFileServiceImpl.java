@@ -36,8 +36,7 @@ import static cn.hoshiikunn.ezshop.modules.sys.enums.SysOssFileStatusEnum.USED;
 /**
  * OSS文件记录业务实现类
  *
- * @author Hoshiikunn
- * @date 2026-12-13
+ * @author Hoshiikunn 2026-12-13
  */
 @Slf4j
 @Service

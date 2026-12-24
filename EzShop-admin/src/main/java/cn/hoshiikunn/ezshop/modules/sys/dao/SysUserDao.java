@@ -11,8 +11,7 @@ import java.util.Set;
 /**
  * 用户数据访问层
  *
- * @author Hoshiikunn
- * @date 2026-10-19
+ * @author Hoshiikunn 2026-10-19
  */
 @Mapper
 public interface SysUserDao extends BaseMapper<SysUserEntity> {

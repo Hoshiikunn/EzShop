@@ -8,8 +8,7 @@ import java.util.Set;
 /**
  * 角色菜单关系 业务接口
  *
- * @author Hoshiikunn
- * @date 2026-11-10
+ * @author Hoshiikunn 2026-11-10
  */
 public interface SysRoleMenuService extends BaseService<SysRoleMenuEntity> {
 

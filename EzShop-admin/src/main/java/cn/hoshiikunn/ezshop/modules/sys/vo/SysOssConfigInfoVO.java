@@ -9,8 +9,7 @@ import java.util.Date;
 /**
  * OSS配置详情 VO
  *
- * @author Hoshiikunn
- * @date 2026-12-02
+ * @author Hoshiikunn 2026-12-02
  */
 @Data
 @Schema(description = "OSS配置信息")

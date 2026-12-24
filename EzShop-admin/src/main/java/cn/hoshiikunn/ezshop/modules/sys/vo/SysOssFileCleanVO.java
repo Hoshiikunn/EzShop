@@ -8,8 +8,7 @@ import java.io.Serializable;
 /**
  * OSS文件手动对账清理结果
  *
- * @author Hoshiikunn
- * @date 2026-12-16
+ * @author Hoshiikunn 2026-12-16
  */
 @Data
 @Schema(description = "OSS文件手动对账清理结果")

@@ -24,8 +24,7 @@ import static cn.hoshiikunn.ezshop.common.result.AdminResultCode.ROLE_NOT_FOUND;
 /**
  * 用户角色关系 业务实现类
  *
- * @author Hoshiikunn
- * @date 2026-11-12
+ * @author Hoshiikunn 2026-11-12
  */
 @Service
 @RequiredArgsConstructor

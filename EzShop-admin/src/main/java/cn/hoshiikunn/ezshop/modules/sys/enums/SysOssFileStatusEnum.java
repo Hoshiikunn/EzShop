@@ -6,8 +6,7 @@ import lombok.Getter;
 /**
  * OSS文件状态 枚举类
  *
- * @author Hoshiikunn
- * @date 2026-11-03
+ * @author Hoshiikunn 2026-11-03
  */
 @Getter
 @AllArgsConstructor

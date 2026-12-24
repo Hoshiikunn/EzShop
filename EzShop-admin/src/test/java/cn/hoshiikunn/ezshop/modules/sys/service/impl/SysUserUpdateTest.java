@@ -31,8 +31,7 @@ import static org.mockito.Mockito.*;
 /**
  * 用户修改 头像回收 测试
  *
- * @author Hoshiikunn
- * @date 2026-12-15
+ * @author Hoshiikunn 2026-12-15
  */
 @DisplayName("用户修改")
 @ExtendWith(MockitoExtension.class)

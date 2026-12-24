@@ -16,8 +16,7 @@ import java.util.Date;
 /**
  * 令牌业务实现类
  *
- * @author Hoshiikunn
- * @date 2026-10-22
+ * @author Hoshiikunn 2026-10-22
  */
 @Slf4j
 @Service

@@ -21,8 +21,7 @@ import static cn.hoshiikunn.ezshop.result.ResultCode.UNAUTHORIZED;
  * <p>
  * 从请求头提取令牌 → 封装 {@code JwtToken} → 交给 Shiro (JwtRealm 调 TokenService 校验) → 失败统一写回 401
  *
- * @author Hoshiikunn
- * @date 2026-10-25
+ * @author Hoshiikunn 2026-10-25
  */
 @Slf4j
 public class JwtFilter extends AuthenticatingFilter {

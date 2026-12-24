@@ -11,8 +11,7 @@ import java.io.Serializable;
 /**
  * 修改密码参数
  *
- * @author Hoshiikunn
- * @date 2026-11-23
+ * @author Hoshiikunn 2026-11-23
  */
 @Data
 @Schema(description = "修改密码参数")

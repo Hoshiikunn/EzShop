@@ -11,8 +11,7 @@ import java.util.Set;
 /**
  * 登录日志业务接口
  *
- * @author Hoshiikunn
- * @date 2026-11-27
+ * @author Hoshiikunn 2026-11-27
  */
 public interface SysOperLogService extends BaseService<SysOperLogEntity> {
 

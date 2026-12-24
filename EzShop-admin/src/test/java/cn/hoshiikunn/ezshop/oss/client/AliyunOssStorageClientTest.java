@@ -24,8 +24,7 @@ import static org.mockito.Mockito.*;
 /**
  * 阿里云OSS存储客户端 测试
  *
- * @author Hoshiikunn
- * @date 2026-12-10
+ * @author Hoshiikunn 2026-12-10
  */
 @DisplayName("阿里云OSS存储客户端")
 public class AliyunOssStorageClientTest {

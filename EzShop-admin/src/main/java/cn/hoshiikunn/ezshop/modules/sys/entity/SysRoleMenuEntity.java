@@ -12,8 +12,7 @@ import java.util.Date;
 /**
  * 角色菜单关联实体类
  *
- * @author Hoshiikunn
- * @date 2026-10-17
+ * @author Hoshiikunn 2026-10-17
  */
 @Data
 @TableName("sys_role_menu")

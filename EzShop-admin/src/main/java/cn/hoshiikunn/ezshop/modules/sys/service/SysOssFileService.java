@@ -12,8 +12,7 @@ import java.util.Set;
 /**
  * OSS文件记录业务接口
  *
- * @author Hoshiikunn
- * @date 2026-12-13
+ * @author Hoshiikunn 2026-12-13
  */
 public interface SysOssFileService extends BaseService<SysOssFileEntity> {
 

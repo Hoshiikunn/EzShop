@@ -12,8 +12,7 @@ import java.util.List;
 /**
  * 菜单业务接口
  *
- * @author Hoshiikunn
- * @date 2026-11-10
+ * @author Hoshiikunn 2026-11-10
  */
 public interface SysMenuService extends BaseService<SysMenuEntity> {
 

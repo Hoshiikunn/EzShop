@@ -16,8 +16,7 @@ import java.io.Serializable;
 /**
  * 菜单参数
  *
- * @author Hoshiikunn
- * @date 2026-11-16
+ * @author Hoshiikunn 2026-11-16
  */
 @Data
 @Schema(description = "菜单参数")

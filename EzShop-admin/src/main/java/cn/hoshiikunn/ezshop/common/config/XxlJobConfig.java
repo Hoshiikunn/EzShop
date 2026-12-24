@@ -10,8 +10,7 @@ import org.springframework.context.annotation.Configuration;
  * <p>
  * 本服务作为执行器注册到调度中心，任务调度在 xxl-job 控制台配置
  *
- * @author Hoshiikunn
- * @date 2026-12-23
+ * @author Hoshiikunn 2026-12-23
  */
 @Configuration
 public class XxlJobConfig {

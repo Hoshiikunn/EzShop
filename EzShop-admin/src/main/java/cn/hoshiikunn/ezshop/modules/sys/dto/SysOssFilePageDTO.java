@@ -13,8 +13,7 @@ import java.util.Date;
 /**
  * OSS文件记录分页条件查询参数
  *
- * @author Hoshiikunn
- * @date 2026-12-13
+ * @author Hoshiikunn 2026-12-13
  */
 @Data
 @EqualsAndHashCode(callSuper = true)

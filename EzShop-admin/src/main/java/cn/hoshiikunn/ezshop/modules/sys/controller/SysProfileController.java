@@ -19,8 +19,7 @@ import java.util.List;
 /**
  * 个人中心控制层
  *
- * @author Hoshiikunn
- * @date 2026-11-23
+ * @author Hoshiikunn 2026-11-23
  */
 @Tag(name = "个人中心")
 @RestController

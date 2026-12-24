@@ -7,8 +7,7 @@ import org.apache.ibatis.annotations.Mapper;
 /**
  * OSS配置 DAO
  *
- * @author Hoshiikunn
- * @date 2026-11-08
+ * @author Hoshiikunn 2026-11-08
  */
 @Mapper
 public interface SysOssConfigDao extends BaseMapper<SysOssConfigEntity> {

@@ -18,8 +18,7 @@ import java.util.Set;
 /**
  * 系统用户业务接口
  *
- * @author Hoshiikunn
- * @date 2026-10-19
+ * @author Hoshiikunn 2026-10-19
  */
 public interface SysUserService extends BaseService<SysUserEntity> {
 

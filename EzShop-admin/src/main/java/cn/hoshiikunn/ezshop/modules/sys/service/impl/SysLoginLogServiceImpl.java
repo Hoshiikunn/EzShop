@@ -23,8 +23,7 @@ import java.util.Set;
 /**
  * 登录日志业务实现类
  *
- * @author Hoshiikunn
- * @date 2026-11-26
+ * @author Hoshiikunn 2026-11-26
  */
 @Service
 @RequiredArgsConstructor

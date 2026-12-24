@@ -13,8 +13,7 @@ import java.util.Set;
 /**
  * 登录日志业务接口
  *
- * @author Hoshiikunn
- * @date 2026-11-26
+ * @author Hoshiikunn 2026-11-26
  */
 public interface SysLoginLogService extends BaseService<SysLoginLogEntity> {
 

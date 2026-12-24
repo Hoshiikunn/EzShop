@@ -13,8 +13,7 @@ import static cn.hoshiikunn.ezshop.modules.sys.enums.MenuTypeEnum.MENU;
 /**
  * 菜单类型校验器
  *
- * @author Hoshiikunn
- * @date 2026-11-16
+ * @author Hoshiikunn 2026-11-16
  */
 @Component
 public class MenuTypeValidator implements MenuValidator {

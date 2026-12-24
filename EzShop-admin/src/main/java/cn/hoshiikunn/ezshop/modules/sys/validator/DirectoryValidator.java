@@ -12,8 +12,7 @@ import static cn.hoshiikunn.ezshop.modules.sys.enums.MenuTypeEnum.DIRECTORY;
 /**
  * 目录类型校验器
  *
- * @author Hoshiikunn
- * @date 2026-11-16
+ * @author Hoshiikunn 2026-11-16
  */
 @Component
 public class DirectoryValidator implements MenuValidator {

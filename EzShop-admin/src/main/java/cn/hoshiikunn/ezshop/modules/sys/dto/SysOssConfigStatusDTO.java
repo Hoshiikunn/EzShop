@@ -10,8 +10,7 @@ import java.io.Serializable;
 /**
  * OSS配置状态参数
  *
- * @author Hoshiikunn
- * @date 2026-11-06
+ * @author Hoshiikunn 2026-11-06
  */
 @Data
 @Schema(description = "OSS配置状态参数")

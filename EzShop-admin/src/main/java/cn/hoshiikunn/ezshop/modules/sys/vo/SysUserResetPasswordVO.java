@@ -8,8 +8,7 @@ import java.io.Serializable;
 /**
  * 重置密码结果
  *
- * @author Hoshiikunn
- * @date 2026-11-03
+ * @author Hoshiikunn 2026-11-03
  */
 @Data
 @Schema(description = "重置密码结果")

@@ -12,8 +12,7 @@ import org.springframework.stereotype.Component;
  * <p>
  * 由 xxl-job 调度
  *
- * @author Hoshiikunn
- * @date 2026-12-15
+ * @author Hoshiikunn 2026-12-15
  */
 @Slf4j
 @Component

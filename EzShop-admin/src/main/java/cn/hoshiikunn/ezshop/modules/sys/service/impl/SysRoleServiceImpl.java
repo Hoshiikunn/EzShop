@@ -30,8 +30,7 @@ import static cn.hoshiikunn.ezshop.common.result.AdminResultCode.*;
 /**
  * 角色业务实现类
  *
- * @author Hoshiikunn
- * @date 2026-11-08
+ * @author Hoshiikunn 2026-11-08
  */
 @Service
 @RequiredArgsConstructor

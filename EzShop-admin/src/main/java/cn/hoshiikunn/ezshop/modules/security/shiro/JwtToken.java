@@ -7,8 +7,7 @@ import org.apache.shiro.authc.AuthenticationToken;
  * <p>
  * Shiro 自定义令牌载体
  *
- * @author Hoshiikunn
- * @date 2026-10-25
+ * @author Hoshiikunn 2026-10-25
  */
 public class JwtToken implements AuthenticationToken {
 

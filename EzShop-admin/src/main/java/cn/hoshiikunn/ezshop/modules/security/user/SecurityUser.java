@@ -9,8 +9,7 @@ import static cn.hoshiikunn.ezshop.result.ResultCode.UNAUTHORIZED;
 /**
  * 当前登录用户工具
  *
- * @author Hoshiikunn
- * @date 2026-10-25
+ * @author Hoshiikunn 2026-10-25
  */
 public class SecurityUser {
 

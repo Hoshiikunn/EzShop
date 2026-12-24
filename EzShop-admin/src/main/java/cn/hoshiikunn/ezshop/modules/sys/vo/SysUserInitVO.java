@@ -8,8 +8,7 @@ import java.io.Serializable;
 /**
  * 系统用户初始化值
  *
- * @author Hoshiikunn
- * @date 2026-11-03
+ * @author Hoshiikunn 2026-11-03
  */
 @Data
 @Schema(description = "系统用户初始化值")

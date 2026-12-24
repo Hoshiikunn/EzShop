@@ -20,8 +20,7 @@ import static cn.hoshiikunn.ezshop.common.result.AdminResultCode.MENU_NOT_FOUND;
 /**
  * 角色菜单关系 业务实现类
  *
- * @author Hoshiikunn
- * @date 2026-11-10
+ * @author Hoshiikunn 2026-11-10
  */
 @Service
 @RequiredArgsConstructor

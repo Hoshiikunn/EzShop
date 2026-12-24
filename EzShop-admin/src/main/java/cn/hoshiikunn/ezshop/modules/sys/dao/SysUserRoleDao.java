@@ -10,8 +10,7 @@ import java.util.List;
 /**
  * 用户角色数据访问层
  *
- * @author Hoshiikunn
- * @date 2026-11-08
+ * @author Hoshiikunn 2026-11-08
  */
 @Mapper
 public interface SysUserRoleDao extends BaseMapper<SysUserRoleEntity> {

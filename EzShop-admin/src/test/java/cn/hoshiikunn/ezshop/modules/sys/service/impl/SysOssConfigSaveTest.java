@@ -31,8 +31,7 @@ import static org.mockito.Mockito.*;
 /**
  * OSS配置新增 测试
  *
- * @author Hoshiikunn
- * @date 2026-12-04
+ * @author Hoshiikunn 2026-12-04
  */
 @DisplayName("OSS配置新增")
 @ExtendWith(MockitoExtension.class)

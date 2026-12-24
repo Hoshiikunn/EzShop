@@ -19,8 +19,7 @@ import static org.mockito.Mockito.when;
 /**
  * OSS存储客户端注册表 测试
  *
- * @author Hoshiikunn
- * @date 2026-12-10
+ * @author Hoshiikunn 2026-12-10
  */
 @DisplayName("OSS存储客户端注册表")
 @ExtendWith(MockitoExtension.class)

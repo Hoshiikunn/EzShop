@@ -7,8 +7,7 @@ import org.springframework.boot.context.properties.ConfigurationPropertiesScan;
 /**
  * 后台管理系统 启动类
  *
- * @author Hoshiikunn
- * @date 2026-10-13
+ * @author Hoshiikunn 2026-10-13
  */
 @SpringBootApplication
 @ConfigurationPropertiesScan

@@ -7,8 +7,7 @@ import org.apache.ibatis.annotations.Mapper;
 /**
  * OSS文件记录 DAO
  *
- * @author Hoshiikunn
- * @date 2026-11-08
+ * @author Hoshiikunn 2026-11-08
  */
 @Mapper
 public interface SysOssFileDao extends BaseMapper<SysOssFileEntity> {

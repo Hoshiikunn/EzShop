@@ -21,8 +21,7 @@ import java.util.Set;
 /**
  * 日志控制层
  *
- * @author Hoshiikunn
- * @date 2026-11-26
+ * @author Hoshiikunn 2026-11-26
  */
 @Tag(name = "日志管理")
 @RestController

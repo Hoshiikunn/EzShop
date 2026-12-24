@@ -33,8 +33,7 @@ import static org.mockito.Mockito.when;
 /**
  * OSS配置列表 测试
  *
- * @author Hoshiikunn
- * @date 2026-12-02
+ * @author Hoshiikunn 2026-12-02
  */
 @DisplayName("OSS配置列表")
 @ExtendWith(MockitoExtension.class)

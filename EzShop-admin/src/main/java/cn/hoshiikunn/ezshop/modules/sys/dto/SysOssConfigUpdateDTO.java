@@ -12,8 +12,7 @@ import java.io.Serializable;
 /**
  * OSS配置修改参数
  *
- * @author Hoshiikunn
- * @date 2026-12-07
+ * @author Hoshiikunn 2026-12-07
  */
 @Data
 @Schema(description = "OSS配置修改参数")

@@ -6,8 +6,7 @@ import lombok.Getter;
 /**
  * 删除标记枚举类
  *
- * @author Hoshiikunn
- * @date 2026-11-03
+ * @author Hoshiikunn 2026-11-03
  */
 @Getter
 @AllArgsConstructor

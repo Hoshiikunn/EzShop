@@ -23,8 +23,7 @@ import static org.mockito.Mockito.*;
 /**
  * OSS签名 测试
  *
- * @author Hoshiikunn
- * @date 2026-12-10
+ * @author Hoshiikunn 2026-12-10
  */
 @DisplayName("OSS签名")
 @ExtendWith(MockitoExtension.class)

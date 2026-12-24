@@ -34,8 +34,7 @@ import static org.mockito.Mockito.*;
 /**
  * OSS文件登记 测试
  *
- * @author Hoshiikunn
- * @date 2026-12-15
+ * @author Hoshiikunn 2026-12-15
  */
 @DisplayName("OSS文件登记")
 @ExtendWith(MockitoExtension.class)

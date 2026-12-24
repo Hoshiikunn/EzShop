@@ -10,8 +10,7 @@ import java.util.List;
 /**
  * 认证业务接口
  *
- * @author Hoshiikunn
- * @date 2026-10-22
+ * @author Hoshiikunn 2026-10-22
  */
 public interface SysAuthService {
 

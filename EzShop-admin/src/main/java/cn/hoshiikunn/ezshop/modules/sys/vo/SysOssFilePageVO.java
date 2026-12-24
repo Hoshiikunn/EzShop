@@ -9,8 +9,7 @@ import java.util.Date;
 /**
  * OSS文件分页信息
  *
- * @author Hoshiikunn
- * @date 2026-12-13
+ * @author Hoshiikunn 2026-12-13
  */
 @Data
 @Schema(description = "OSS文件分页信息")

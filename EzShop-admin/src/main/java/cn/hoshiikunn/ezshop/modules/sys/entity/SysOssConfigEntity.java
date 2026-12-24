@@ -8,8 +8,7 @@ import lombok.EqualsAndHashCode;
 /**
  * OSS存储配置 实体类
  *
- * @author Hoshiikunn
- * @date 2026-12-02
+ * @author Hoshiikunn 2026-12-02
  */
 @Data
 @EqualsAndHashCode(callSuper = true)
