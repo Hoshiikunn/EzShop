@@ -6,6 +6,8 @@ import org.apache.ibatis.annotations.Mapper;
 
 /**
  * 登录日志数据访问层
+ *
+ * @author Hoshiikunn 2026-11-08
  */
 @Mapper
 public interface SysLoginLogDao extends BaseMapper<SysLoginLogEntity> {

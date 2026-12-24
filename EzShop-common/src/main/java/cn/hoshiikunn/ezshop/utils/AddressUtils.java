@@ -11,6 +11,8 @@ import java.io.InputStream;
  * IP 归属地工具类
  * <p>
  * 基于 ip2region 离线数据库解析归属地，查询失败一律返回 未知
+ *
+ * @author Hoshiikunn 2026-11-26
  */
 public final class AddressUtils {
 

@@ -21,6 +21,8 @@ import static cn.hoshiikunn.ezshop.result.ResultCode.INTERNAL_SERVER_ERROR;
 
 /**
  * 阿里云 OSS 存储客户端
+ *
+ * @author Hoshiikunn 2026-12-10
  */
 @Slf4j
 @Component

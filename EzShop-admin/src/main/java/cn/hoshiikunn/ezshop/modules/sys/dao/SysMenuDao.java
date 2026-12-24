@@ -8,6 +8,8 @@ import java.util.Set;
 
 /**
  * 菜单数据访问层
+ *
+ * @author Hoshiikunn 2026-11-08
  */
 @Mapper
 public interface SysMenuDao extends BaseMapper<SysMenuEntity> {

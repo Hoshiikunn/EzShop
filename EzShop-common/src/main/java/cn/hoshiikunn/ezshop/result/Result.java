@@ -10,6 +10,11 @@ import java.io.Serializable;
 import static cn.hoshiikunn.ezshop.result.ResultCode.INTERNAL_SERVER_ERROR;
 import static cn.hoshiikunn.ezshop.result.ResultCode.SUCCESS;
 
+/**
+ * 统一响应结果
+ *
+ * @author Hoshiikunn 2026-10-18
+ */
 @Getter
 @RequiredArgsConstructor(access = AccessLevel.PRIVATE)
 @Schema(description = "统一响应")

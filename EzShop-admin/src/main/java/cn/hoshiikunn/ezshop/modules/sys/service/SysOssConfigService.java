@@ -13,6 +13,8 @@ import java.util.List;
 
 /**
  * OSS配置 业务接口层
+ *
+ * @author Hoshiikunn 2026-12-02
  */
 public interface SysOssConfigService extends BaseService<SysOssConfigEntity> {
 

@@ -11,6 +11,8 @@ import org.springframework.stereotype.Component;
  * OSS 待清理文件清理任务
  * <p>
  * 由 xxl-job 调度
+ *
+ * @author Hoshiikunn 2026-12-15
  */
 @Slf4j
 @Component

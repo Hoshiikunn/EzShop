@@ -6,6 +6,8 @@ import org.jasypt.encryption.pbe.config.SimpleStringPBEConfig;
 
 /**
  * 单元测试用 StringEncryptor 构造工具
+ *
+ * @author Hoshiikunn 2026-12-08
  */
 final class TestStringEncryptors {
 

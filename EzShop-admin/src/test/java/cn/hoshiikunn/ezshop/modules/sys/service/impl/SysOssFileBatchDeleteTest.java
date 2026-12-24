@@ -38,6 +38,8 @@ import static org.mockito.Mockito.*;
 
 /**
  * OSS文件记录批量删除 测试
+ *
+ * @author Hoshiikunn 2026-12-16
  */
 @DisplayName("OSS文件记录批量删除")
 @ExtendWith(MockitoExtension.class)

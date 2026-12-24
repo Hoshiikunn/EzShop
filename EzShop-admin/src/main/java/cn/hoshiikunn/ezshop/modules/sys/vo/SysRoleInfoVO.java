@@ -9,6 +9,8 @@ import java.util.Set;
 
 /**
  * 角色信息
+ *
+ * @author Hoshiikunn 2026-11-08
  */
 @Data
 @Schema(description = "角色信息")

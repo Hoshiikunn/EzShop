@@ -5,6 +5,8 @@ import org.springframework.stereotype.Component;
 
 /**
  * OSS 配置提供者
+ *
+ * @author Hoshiikunn 2026-12-10
  */
 @Component
 public interface OssConfigProvider {

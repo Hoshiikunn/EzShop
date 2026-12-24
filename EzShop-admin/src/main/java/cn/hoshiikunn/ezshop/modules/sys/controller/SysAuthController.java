@@ -16,6 +16,8 @@ import java.util.List;
 
 /**
  * 系统认证控制层
+ *
+ * @author Hoshiikunn 2026-10-22
  */
 @Tag(name = "系统认证")
 @RestController

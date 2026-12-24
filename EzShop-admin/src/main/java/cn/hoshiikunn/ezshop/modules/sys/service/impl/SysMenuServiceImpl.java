@@ -28,6 +28,8 @@ import static cn.hoshiikunn.ezshop.modules.sys.enums.MenuTypeEnum.*;
 
 /**
  * 菜单业务实现类
+ *
+ * @author Hoshiikunn 2026-11-10
  */
 @Service
 @RequiredArgsConstructor

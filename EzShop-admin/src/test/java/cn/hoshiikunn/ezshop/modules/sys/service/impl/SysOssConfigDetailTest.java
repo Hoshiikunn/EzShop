@@ -29,6 +29,8 @@ import static org.mockito.Mockito.when;
 
 /**
  * OSS配置详情 测试
+ *
+ * @author Hoshiikunn 2026-12-02
  */
 @DisplayName("OSS配置详情")
 @ExtendWith(MockitoExtension.class)

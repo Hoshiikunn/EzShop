@@ -6,6 +6,8 @@ import lombok.EqualsAndHashCode;
 
 /**
  * 业务异常类
+ *
+ * @author Hoshiikunn 2026-10-18
  */
 @Data
 @EqualsAndHashCode(callSuper = true)

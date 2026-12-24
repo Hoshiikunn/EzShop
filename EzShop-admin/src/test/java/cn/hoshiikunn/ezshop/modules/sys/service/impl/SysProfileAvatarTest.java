@@ -35,6 +35,8 @@ import static org.mockito.Mockito.*;
 
 /**
  * 个人中心头像 测试
+ *
+ * @author Hoshiikunn 2026-12-10
  */
 @DisplayName("个人中心头像")
 @ExtendWith(MockitoExtension.class)

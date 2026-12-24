@@ -29,6 +29,8 @@ import static org.mockito.Mockito.*;
 
 /**
  * OSS配置更换凭证 测试
+ *
+ * @author Hoshiikunn 2026-12-07
  */
 @DisplayName("OSS配置更换凭证")
 @ExtendWith(MockitoExtension.class)

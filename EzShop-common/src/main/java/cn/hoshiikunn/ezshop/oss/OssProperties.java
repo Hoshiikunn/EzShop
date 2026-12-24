@@ -12,6 +12,8 @@ import java.util.Map;
 
 /**
  * OSS 配置属性类
+ *
+ * @author Hoshiikunn 2026-12-10
  */
 @Data
 @Component

@@ -5,6 +5,8 @@ import lombok.Getter;
 
 /**
  * 是否超级管理员 枚举类
+ *
+ * @author Hoshiikunn 2026-11-03
  */
 @Getter
 @AllArgsConstructor

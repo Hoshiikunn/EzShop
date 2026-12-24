@@ -8,6 +8,8 @@ import java.util.Date;
 
 /**
  * 个人资料
+ *
+ * @author Hoshiikunn 2026-10-26
  */
 @Data
 @Schema(description = "个人资料")

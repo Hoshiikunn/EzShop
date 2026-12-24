@@ -13,6 +13,8 @@ import java.util.Set;
 
 /**
  * 用户参数
+ *
+ * @author Hoshiikunn 2026-11-03
  */
 @Data
 @Schema(description = "用户参数")

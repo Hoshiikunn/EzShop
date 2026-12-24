@@ -11,6 +11,8 @@ import java.util.List;
 
 /**
  * 菜单树
+ *
+ * @author Hoshiikunn 2026-11-10
  */
 @Data
 @Schema(description = "菜单树")
@@ -57,5 +59,5 @@ public class SysMenuTreeVO implements TreeNode<SysMenuTreeVO>, Serializable {
     private Date updateTime;
 
     @Schema(description = "子菜单集合")
-    private List<SysMenuTreeVO> children = new ArrayList<>();
+    private List<SysMenuTreeVO> children;
 }

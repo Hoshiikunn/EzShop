@@ -25,6 +25,8 @@ import java.util.List;
 
 /**
  * 角色控制层
+ *
+ * @author Hoshiikunn 2026-11-08
  */
 @Tag(name = "角色管理")
 @RestController

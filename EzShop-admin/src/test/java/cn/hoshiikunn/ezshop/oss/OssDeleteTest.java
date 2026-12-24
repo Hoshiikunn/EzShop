@@ -19,6 +19,8 @@ import static org.mockito.Mockito.*;
 
 /**
  * OSS删除 测试
+ *
+ * @author Hoshiikunn 2026-12-10
  */
 @DisplayName("OSS删除")
 @ExtendWith(MockitoExtension.class)

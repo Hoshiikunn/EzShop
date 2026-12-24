@@ -22,6 +22,8 @@ import static cn.hoshiikunn.ezshop.modules.sys.enums.SysUserStatusEnum.ENABLE;
 
 /**
  * 校验核心
+ *
+ * @author Hoshiikunn 2026-10-25
  */
 @Component
 @RequiredArgsConstructor

@@ -5,6 +5,8 @@ import lombok.Getter;
 
 /**
  * 菜单可见性枚举类
+ *
+ * @author Hoshiikunn 2026-11-03
  */
 @Getter
 @AllArgsConstructor

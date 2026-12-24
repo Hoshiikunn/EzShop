@@ -6,6 +6,8 @@ import org.apache.ibatis.annotations.Mapper;
 
 /**
  * 角色数据访问层
+ *
+ * @author Hoshiikunn 2026-11-08
  */
 @Mapper
 public interface SysRoleDao extends BaseMapper<SysRoleEntity> {

@@ -9,6 +9,8 @@ import java.io.Serializable;
 
 /**
  * OSS配置更换凭证参数
+ *
+ * @author Hoshiikunn 2026-12-07
  */
 @Data
 @Schema(description = "OSS配置更换凭证参数")

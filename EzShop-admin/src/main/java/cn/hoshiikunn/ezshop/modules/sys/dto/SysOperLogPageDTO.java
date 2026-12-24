@@ -12,6 +12,8 @@ import java.util.Date;
 
 /**
  * 操作日志分页条件查询参数
+ *
+ * @author Hoshiikunn 2026-10-26
  */
 @Data
 @EqualsAndHashCode(callSuper = true)

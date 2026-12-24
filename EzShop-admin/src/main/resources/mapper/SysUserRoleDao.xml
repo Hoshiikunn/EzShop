@@ -15,7 +15,7 @@
         FROM sys_user_role ur
                  JOIN sys_role r ON r.id = ur.role_id
         WHERE ur.user_id = #{userId}
-          AND r.status = 1
+          AND r.status = 1 /* 启用 */
         ORDER BY r.sort, r.id
     </select>
 </mapper>

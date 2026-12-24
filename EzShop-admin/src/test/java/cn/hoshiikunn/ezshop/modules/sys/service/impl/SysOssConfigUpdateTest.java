@@ -33,6 +33,8 @@ import static org.mockito.Mockito.*;
 
 /**
  * OSS配置修改 测试
+ *
+ * @author Hoshiikunn 2026-12-07
  */
 @DisplayName("OSS配置修改")
 @ExtendWith(MockitoExtension.class)

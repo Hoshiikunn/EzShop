@@ -32,6 +32,8 @@ import static cn.hoshiikunn.ezshop.common.result.AdminResultCode.*;
 
 /**
  * OSS配置 业务实现类
+ *
+ * @author Hoshiikunn 2026-12-02
  */
 @Service
 @RequiredArgsConstructor

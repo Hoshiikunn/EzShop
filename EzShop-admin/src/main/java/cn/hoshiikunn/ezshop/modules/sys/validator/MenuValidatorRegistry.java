@@ -13,6 +13,8 @@ import static cn.hoshiikunn.ezshop.common.result.AdminResultCode.MENU_TYPE_MISMA
 
 /**
  * 菜单校验器注册器
+ *
+ * @author Hoshiikunn 2026-11-16
  */
 @Component
 @RequiredArgsConstructor

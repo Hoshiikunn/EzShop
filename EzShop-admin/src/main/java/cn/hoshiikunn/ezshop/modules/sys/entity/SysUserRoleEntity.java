@@ -11,6 +11,8 @@ import java.util.Date;
 
 /**
  * 用户角色关联实体类
+ *
+ * @author Hoshiikunn 2026-10-17
  */
 @Data
 @TableName("sys_user_role")

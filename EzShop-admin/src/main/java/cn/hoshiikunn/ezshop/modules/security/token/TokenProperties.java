@@ -7,6 +7,8 @@ import java.time.Duration;
 
 /**
  * 令牌配置
+ *
+ * @author Hoshiikunn 2026-10-22
  */
 @Data
 @ConfigurationProperties(prefix = "token")

@@ -12,6 +12,8 @@ import java.util.Date;
  * 基础实体类
  * <p>
  * 所有实体必须继承此类
+ *
+ * @author Hoshiikunn 2026-10-17
  */
 @Data
 public class BaseEntity implements Serializable {

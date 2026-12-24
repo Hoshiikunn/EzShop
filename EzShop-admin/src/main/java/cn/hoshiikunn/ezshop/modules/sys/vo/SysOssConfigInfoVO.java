@@ -6,6 +6,11 @@ import lombok.Data;
 import java.io.Serializable;
 import java.util.Date;
 
+/**
+ * OSS配置详情 VO
+ *
+ * @author Hoshiikunn 2026-12-02
+ */
 @Data
 @Schema(description = "OSS配置信息")
 public class SysOssConfigInfoVO implements Serializable {

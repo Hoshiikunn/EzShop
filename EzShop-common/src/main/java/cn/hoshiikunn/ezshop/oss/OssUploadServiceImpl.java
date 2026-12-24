@@ -6,6 +6,7 @@ import cn.hoshiikunn.ezshop.oss.client.OssStorageClient;
 import cn.hoshiikunn.ezshop.oss.client.OssStorageClientRegistry;
 import cn.hutool.core.date.DateUtil;
 import cn.hutool.core.io.FileUtil;
+import cn.hutool.core.text.StrPool;
 import cn.hutool.core.util.IdUtil;
 import cn.hutool.core.util.StrUtil;
 import lombok.RequiredArgsConstructor;
@@ -22,6 +23,8 @@ import static cn.hoshiikunn.ezshop.result.ResultCode.*;
 
 /**
  * OSS 上传业务实现类
+ *
+ * @author Hoshiikunn 2026-12-10
  */
 @Service
 @RequiredArgsConstructor
@@ -30,6 +33,8 @@ public class OssUploadServiceImpl implements OssUploadService {
     private final OssConfigProvider ossConfigProvider;
     private final OssStorageClientRegistry storageClientRegistry;
     private final OssProperties ossProperties;
+
+    private static final String DATE_PATH_PATTERN = "yyyy/MM/dd";
 
     @Override
     public OssUploadResult upload(MultipartFile file, OssSceneEnum scene) {
@@ -177,11 +182,11 @@ public class OssUploadServiceImpl implements OssUploadService {
      * @return 对象键
      */
     private String buildObjectKey(String prefix, OssSceneEnum scene, String extension) {
-        String key = scene.getPath() + "/" + DateUtil.format(new Date(), "yyyy/MM/dd")
-                + "/" + IdUtil.fastSimpleUUID() + "." + extension;
+        String key = scene.getPath() + StrPool.SLASH + DateUtil.format(new Date(), DATE_PATH_PATTERN)
+                + StrPool.SLASH + IdUtil.fastSimpleUUID() + StrPool.DOT + extension;
         if (StrUtil.isBlank(prefix)) {
             return key;
         }
-        return StrUtil.removeSuffix(prefix, "/") + "/" + key;
+        return StrUtil.removeSuffix(prefix, StrPool.SLASH) + StrPool.SLASH + key;
     }
 }

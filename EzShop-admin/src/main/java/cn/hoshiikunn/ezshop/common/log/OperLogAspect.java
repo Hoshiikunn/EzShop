@@ -36,6 +36,8 @@ import static cn.hoshiikunn.ezshop.modules.sys.enums.OperStatusEnum.SUCCESS;
 
 /**
  * 操作日志切面类
+ *
+ * @author Hoshiikunn 2026-11-27
  */
 @Aspect
 @Component

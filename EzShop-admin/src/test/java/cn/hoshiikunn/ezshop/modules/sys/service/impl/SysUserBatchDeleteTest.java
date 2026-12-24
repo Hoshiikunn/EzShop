@@ -35,6 +35,8 @@ import static org.mockito.Mockito.*;
 
 /**
  * 用户批量删除 守卫测试类
+ *
+ * @author Hoshiikunn 2026-11-30
  */
 @DisplayName("用户批量删除")
 @ExtendWith(MockitoExtension.class)

@@ -10,6 +10,8 @@ import java.io.Serializable;
 
 /**
  * OSS配置新增参数
+ *
+ * @author Hoshiikunn 2026-12-04
  */
 @Data
 @Schema(description = "OSS配置新增参数")

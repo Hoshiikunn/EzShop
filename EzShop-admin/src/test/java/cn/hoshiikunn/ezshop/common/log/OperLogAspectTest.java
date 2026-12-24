@@ -28,6 +28,8 @@ import static org.mockito.Mockito.*;
 
 /**
  * 操作日志切面 测试
+ *
+ * @author Hoshiikunn 2026-12-11
  */
 @DisplayName("操作日志切面")
 @ExtendWith(MockitoExtension.class)

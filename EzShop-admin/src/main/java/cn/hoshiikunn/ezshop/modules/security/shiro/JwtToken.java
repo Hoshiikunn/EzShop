@@ -6,6 +6,8 @@ import org.apache.shiro.authc.AuthenticationToken;
  * JWT 认证令牌
  * <p>
  * Shiro 自定义令牌载体
+ *
+ * @author Hoshiikunn 2026-10-25
  */
 public class JwtToken implements AuthenticationToken {
 
