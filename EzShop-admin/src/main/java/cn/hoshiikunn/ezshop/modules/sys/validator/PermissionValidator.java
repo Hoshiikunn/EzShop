@@ -12,6 +12,9 @@ import static cn.hoshiikunn.ezshop.modules.sys.enums.MenuTypeEnum.PERMISSION;
 
 /**
  * 权限节点校验器
+ *
+ * @author Hoshiikunn
+ * @date 2026-11-16
  */
 @Component
 public class PermissionValidator implements MenuValidator {

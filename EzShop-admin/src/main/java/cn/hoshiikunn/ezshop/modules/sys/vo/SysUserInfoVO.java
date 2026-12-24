@@ -9,6 +9,9 @@ import java.util.List;
 
 /**
  * 系统用户信息
+ *
+ * @author Hoshiikunn
+ * @date 2026-10-26
  */
 @Data
 @Schema(description = "系统用户信息")

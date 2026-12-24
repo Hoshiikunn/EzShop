@@ -17,7 +17,10 @@ import javax.validation.Valid;
 import java.util.List;
 
 /**
- * 个人资料控制层
+ * 个人中心控制层
+ *
+ * @author Hoshiikunn
+ * @date 2026-11-23
  */
 @Tag(name = "个人中心")
 @RestController

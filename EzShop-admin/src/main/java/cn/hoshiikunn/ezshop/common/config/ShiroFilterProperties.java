@@ -10,6 +10,9 @@ import java.util.List;
  * Shiro 过滤器链配置
  * <p>
  * 白名单路径走 anon，其余路径由 ShiroConfig 代码兜底走 jwt
+ *
+ * @author Hoshiikunn
+ * @date 2026-10-25
  */
 @Data
 @ConfigurationProperties(prefix = "shiro")

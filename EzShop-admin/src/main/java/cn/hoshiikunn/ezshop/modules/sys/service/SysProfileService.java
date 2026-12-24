@@ -10,6 +10,9 @@ import java.util.List;
 
 /**
  * 个人资料业务接口
+ *
+ * @author Hoshiikunn
+ * @date 2026-11-23
  */
 public interface SysProfileService {
 

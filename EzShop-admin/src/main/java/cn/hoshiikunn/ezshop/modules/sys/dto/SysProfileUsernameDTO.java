@@ -9,6 +9,9 @@ import java.io.Serializable;
 
 /**
  * 修改用户名参数
+ *
+ * @author Hoshiikunn
+ * @date 2026-11-23
  */
 @Data
 @Schema(description = "修改用户名参数")

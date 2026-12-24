@@ -10,6 +10,9 @@ import java.util.Set;
 
 /**
  * 用户角色关系 业务接口
+ *
+ * @author Hoshiikunn
+ * @date 2026-11-12
  */
 public interface SysUserRoleService extends BaseService<SysUserRoleEntity> {
 

@@ -15,6 +15,9 @@ import lombok.Getter;
  *     <li>104 - 菜单模块 </li>
  *     <li>105 - OSS模块 </li>
  * </ul>
+ *
+ * @author Hoshiikunn
+ * @date 2026-11-03
  */
 @Getter
 @AllArgsConstructor

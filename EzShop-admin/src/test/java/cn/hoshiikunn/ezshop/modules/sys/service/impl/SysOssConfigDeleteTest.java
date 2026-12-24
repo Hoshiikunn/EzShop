@@ -25,6 +25,9 @@ import static org.mockito.Mockito.*;
 
 /**
  * OSS配置删除 测试
+ *
+ * @author Hoshiikunn
+ * @date 2026-12-07
  */
 @DisplayName("OSS配置删除")
 @ExtendWith(MockitoExtension.class)

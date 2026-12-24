@@ -7,6 +7,9 @@ import lombok.EqualsAndHashCode;
 
 /**
  * 操作日志实体类
+ *
+ * @author Hoshiikunn
+ * @date 2026-11-27
  */
 @Data
 @EqualsAndHashCode(callSuper = true)

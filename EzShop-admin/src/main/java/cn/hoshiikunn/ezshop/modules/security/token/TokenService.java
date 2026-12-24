@@ -4,6 +4,9 @@ import cn.hoshiikunn.ezshop.modules.sys.vo.LoginTokenVO;
 
 /**
  * 令牌业务层
+ *
+ * @author Hoshiikunn
+ * @date 2026-10-22
  */
 public interface TokenService {
 

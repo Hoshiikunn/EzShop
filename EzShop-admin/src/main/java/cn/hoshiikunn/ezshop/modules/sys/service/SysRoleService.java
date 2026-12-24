@@ -14,6 +14,9 @@ import java.util.List;
 
 /**
  * 角色业务接口
+ *
+ * @author Hoshiikunn
+ * @date 2026-11-08
  */
 public interface SysRoleService extends BaseService<SysRoleEntity> {
 

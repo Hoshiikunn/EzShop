@@ -33,6 +33,9 @@ import static org.mockito.Mockito.*;
 
 /**
  * OSS配置 连通性测试 测试
+ *
+ * @author Hoshiikunn
+ * @date 2026-12-12
  */
 @DisplayName("OSS配置 连通性测试")
 @ExtendWith(MockitoExtension.class)

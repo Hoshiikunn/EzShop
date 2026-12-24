@@ -7,6 +7,9 @@ import java.io.Serializable;
 
 /**
  * 角色简要信息
+ *
+ * @author Hoshiikunn
+ * @date 2026-11-14
  */
 @Data
 @Schema(description = "角色简要信息")

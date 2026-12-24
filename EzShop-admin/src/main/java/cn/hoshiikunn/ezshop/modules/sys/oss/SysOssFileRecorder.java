@@ -15,6 +15,9 @@ import static cn.hoshiikunn.ezshop.modules.sys.enums.SysOssFileStatusEnum.USED;
 
 /**
  * OSS文件记录器
+ *
+ * @author Hoshiikunn
+ * @date 2026-12-15
  */
 @Component
 @RequiredArgsConstructor

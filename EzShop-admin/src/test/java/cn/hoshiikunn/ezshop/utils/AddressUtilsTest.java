@@ -8,6 +8,9 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 
 /**
  * IP 归属地工具测试类
+ *
+ * @author Hoshiikunn
+ * @date 2026-11-30
  */
 @DisplayName("IP 归属地工具")
 public class AddressUtilsTest {

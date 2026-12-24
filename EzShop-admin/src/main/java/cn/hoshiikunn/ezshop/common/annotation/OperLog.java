@@ -4,6 +4,9 @@ import java.lang.annotation.*;
 
 /**
  * 操作日志注解类
+ *
+ * @author Hoshiikunn
+ * @date 2026-11-27
  */
 @Target(ElementType.METHOD)
 @Retention(RetentionPolicy.RUNTIME)

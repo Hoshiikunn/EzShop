@@ -29,6 +29,9 @@ import static cn.hoshiikunn.ezshop.result.ResultCode.UNAUTHORIZED;
 
 /**
  * 认证业务实现类
+ *
+ * @author Hoshiikunn
+ * @date 2026-10-22
  */
 @Service
 @RequiredArgsConstructor

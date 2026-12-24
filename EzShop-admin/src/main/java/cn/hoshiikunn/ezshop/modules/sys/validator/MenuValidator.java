@@ -5,6 +5,9 @@ import cn.hoshiikunn.ezshop.modules.sys.entity.SysMenuEntity;
 
 /**
  * 菜单校验器策略接口
+ *
+ * @author Hoshiikunn
+ * @date 2026-11-16
  */
 public interface MenuValidator {
 

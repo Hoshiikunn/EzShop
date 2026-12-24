@@ -21,6 +21,9 @@ import java.util.Map;
  * Shiro配置类
  * <p>
  * 无状态架构：JWT + Redis 白名单，关闭 Shiro 全部 Session 能力
+ *
+ * @author Hoshiikunn
+ * @date 2026-10-17
  */
 @Configuration
 public class ShiroConfig {

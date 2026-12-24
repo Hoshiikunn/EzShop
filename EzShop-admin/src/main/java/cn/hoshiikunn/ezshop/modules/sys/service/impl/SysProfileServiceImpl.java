@@ -32,6 +32,9 @@ import static cn.hoshiikunn.ezshop.oss.OssSceneEnum.AVATAR;
 
 /**
  * 个人资料业务实现类
+ *
+ * @author Hoshiikunn
+ * @date 2026-11-23
  */
 @Slf4j
 @Service

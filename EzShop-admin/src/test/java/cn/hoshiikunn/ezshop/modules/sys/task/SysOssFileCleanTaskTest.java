@@ -19,6 +19,9 @@ import static org.mockito.Mockito.when;
 
 /**
  * OSS待清理文件清理任务 测试
+ *
+ * @author Hoshiikunn
+ * @date 2026-12-15
  */
 @DisplayName("OSS待清理文件清理任务")
 @ExtendWith(MockitoExtension.class)

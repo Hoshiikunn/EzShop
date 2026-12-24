@@ -8,6 +8,9 @@ import java.util.Date;
 
 /**
  * 菜单列表信息
+ *
+ * @author Hoshiikunn
+ * @date 2026-11-10
  */
 @Data
 @Schema(description = "菜单列表")

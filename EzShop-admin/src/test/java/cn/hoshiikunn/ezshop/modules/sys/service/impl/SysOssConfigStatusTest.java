@@ -31,6 +31,9 @@ import static org.mockito.Mockito.*;
 
 /**
  * OSS配置状态 测试
+ *
+ * @author Hoshiikunn
+ * @date 2026-12-07
  */
 @DisplayName("OSS配置状态")
 @ExtendWith(MockitoExtension.class)

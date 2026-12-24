@@ -9,6 +9,9 @@ import java.io.Serializable;
 
 /**
  * 角色状态参数
+ *
+ * @author Hoshiikunn
+ * @date 2026-11-06
  */
 @Data
 @Schema(description = "角色状态参数")

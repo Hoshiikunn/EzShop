@@ -11,6 +11,9 @@ import java.util.Date;
 
 /**
  * 系统用户实体类
+ *
+ * @author Hoshiikunn
+ * @date 2026-10-19
  */
 @Data
 @EqualsAndHashCode(callSuper = true)

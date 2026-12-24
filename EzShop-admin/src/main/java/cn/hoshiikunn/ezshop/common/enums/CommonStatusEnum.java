@@ -5,6 +5,9 @@ import lombok.Getter;
 
 /**
  * 通用状态枚举类
+ *
+ * @author Hoshiikunn
+ * @date 2026-11-03
  */
 @Getter
 @AllArgsConstructor
