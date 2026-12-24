@@ -6,8 +6,7 @@ import java.util.stream.Collectors;
 /**
  * 树形结构工具类
  *
- * @author Hoshiikunn
- * @date 2026-11-18
+ * @author Hoshiikunn 2026-11-18
  */
 public final class TreeUtils {
 

@@ -11,8 +11,7 @@ import java.time.Duration;
  * OSS 存储客户端策略
 
  *
- * @author Hoshiikunn
- * @date 2026-12-10
+ * @author Hoshiikunn 2026-12-10
  */
 public interface OssStorageClient {
 

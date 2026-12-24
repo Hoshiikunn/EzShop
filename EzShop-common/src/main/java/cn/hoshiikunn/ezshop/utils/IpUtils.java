@@ -7,8 +7,7 @@ import javax.servlet.http.HttpServletRequest;
 /**
  * IP 工具类
  *
- * @author Hoshiikunn
- * @date 2026-10-25
+ * @author Hoshiikunn 2026-10-25
  */
 public final class IpUtils {
 

@@ -13,8 +13,7 @@ import java.util.Date;
  * <p>
  * 所有实体必须继承此类
  *
- * @author Hoshiikunn
- * @date 2026-10-17
+ * @author Hoshiikunn 2026-10-17
  */
 @Data
 public class BaseEntity implements Serializable {

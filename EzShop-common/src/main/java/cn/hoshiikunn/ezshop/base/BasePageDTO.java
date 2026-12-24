@@ -10,8 +10,7 @@ import java.io.Serializable;
 /**
  * 基础分页参数
  *
- * @author Hoshiikunn
- * @date 2026-10-26
+ * @author Hoshiikunn 2026-10-26
  */
 @Data
 @Schema(description = "分页参数")

@@ -7,8 +7,7 @@ import lombok.Data;
  * <p>
  * 由各服务的 {@link OssConfigProvider} 实现取出并解密后组装
  *
- * @author Hoshiikunn
- * @date 2026-12-10
+ * @author Hoshiikunn 2026-12-10
  */
 @Data
 public class OssClientConfig {

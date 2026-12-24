@@ -10,8 +10,7 @@ import org.springframework.data.redis.serializer.StringRedisSerializer;
 /**
  * Redis配置类
  *
- * @author Hoshiikunn
- * @date 2026-10-22
+ * @author Hoshiikunn 2026-10-22
  */
 @Configuration
 public class RedisConfig {

@@ -6,8 +6,7 @@ import java.util.List;
 /**
  * 树节点接口
  *
- * @author Hoshiikunn
- * @date 2026-11-18
+ * @author Hoshiikunn 2026-11-18
  */
 public interface TreeNode<T extends TreeNode<T>> {
 

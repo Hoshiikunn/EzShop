@@ -13,8 +13,7 @@ import static cn.hoshiikunn.ezshop.result.ResultCode.SUCCESS;
 /**
  * 统一响应结果
  *
- * @author Hoshiikunn
- * @date 2026-10-18
+ * @author Hoshiikunn 2026-10-18
  */
 @Getter
 @RequiredArgsConstructor(access = AccessLevel.PRIVATE)

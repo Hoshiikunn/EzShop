@@ -5,8 +5,7 @@ import org.springframework.web.multipart.MultipartFile;
 /**
  * OSS 上传业务接口
  *
- * @author Hoshiikunn
- * @date 2026-12-10
+ * @author Hoshiikunn 2026-12-10
  */
 public interface OssUploadService {
 

@@ -24,8 +24,7 @@ import static cn.hoshiikunn.ezshop.result.ResultCode.*;
 /**
  * OSS 上传业务实现类
  *
- * @author Hoshiikunn
- * @date 2026-12-10
+ * @author Hoshiikunn 2026-12-10
  */
 @Service
 @RequiredArgsConstructor
