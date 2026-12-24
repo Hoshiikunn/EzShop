@@ -60,5 +60,5 @@ public class SysMenuTreeVO implements TreeNode<SysMenuTreeVO>, Serializable {
     private Date updateTime;
 
     @Schema(description = "子菜单集合")
-    private List<SysMenuTreeVO> children = new ArrayList<>();
+    private List<SysMenuTreeVO> children;
 }
