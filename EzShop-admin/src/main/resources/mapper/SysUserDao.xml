@@ -7,7 +7,7 @@
         FROM sys_user_role ur
                  JOIN sys_role r ON r.id = ur.role_id
         WHERE ur.user_id = #{userId}
-          AND r.status = 1
+          AND r.status = 1 /* 启用 */
     </select>
 
     <select id="selectPermsByUserId" resultType="java.lang.String">
@@ -17,7 +17,7 @@
                  JOIN sys_role_menu rm ON rm.role_id = ur.role_id
                  JOIN sys_menu m ON m.id = rm.menu_id
         WHERE ur.user_id = #{userId}
-          AND r.status = 1
+          AND r.status = 1 /* 启用 */
           AND m.perms IS NOT NULL
     </select>
 
@@ -52,7 +52,7 @@
                     WHEN id = #{item.id} THEN #{item.deleteTime}
                 </foreach>
             END
-        WHERE is_deleted = 0
+        WHERE is_deleted = 0 /* 未删除 */
           AND id IN
             <foreach collection="tombstones" item="item" open="(" separator="," close=")">
                 #{item.id}
