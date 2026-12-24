@@ -168,8 +168,18 @@ public class SysUserServiceImpl extends BaseServiceImpl<SysUserDao, SysUserEntit
         if (userEntity == null) {
             throw new BusinessException(USER_NOT_FOUND, "被修改的用户不存在");
         }
+
+        // 非超管不可修改超管账号
+        SysUserEntity operator = this.getById(SecurityUser.requireUserId());
+        boolean operatorIsSuper = operator != null
+                && IS_SUPER_ADMIN.getValue().equals(operator.getIsSuperAdmin());
+        if (!operatorIsSuper && IS_SUPER_ADMIN.getValue().equals(userEntity.getIsSuperAdmin())) {
+            throw new BusinessException(USER_SUPER_ADMIN_UPDATE_FORBIDDEN);
+        }
+
         // 检查唯一性
         checkUnique(dto);
+
         // 组装修改内容
         SysUserEntity updateEntity = new SysUserEntity();
         updateEntity.setId(userEntity.getId());
