@@ -8,6 +8,9 @@ import lombok.Getter;
  * <p>
  * 只保留跨服务协议级状态码，两个服务的客户端按同一语义解析；
  * 业务响应码由各服务的枚举实现 {@link IResultCode} 定义
+ *
+ * @author Hoshiikunn
+ * @date 2026-10-18
  */
 @Getter
 @AllArgsConstructor

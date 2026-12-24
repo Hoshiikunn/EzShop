@@ -10,6 +10,12 @@ import java.util.ArrayList;
 import java.util.Collection;
 import java.util.List;
 
+/**
+ * Redis 工具类
+ *
+ * @author Hoshiikunn
+ * @date 2026-10-22
+ */
 @Component
 @RequiredArgsConstructor
 public class RedisUtils {

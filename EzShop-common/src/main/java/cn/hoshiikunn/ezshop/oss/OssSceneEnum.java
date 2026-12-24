@@ -9,6 +9,9 @@ import java.util.List;
 
 /**
  * OSS 上传场景枚举类
+ *
+ * @author Hoshiikunn
+ * @date 2026-12-10
  */
 @Getter
 public enum OssSceneEnum {

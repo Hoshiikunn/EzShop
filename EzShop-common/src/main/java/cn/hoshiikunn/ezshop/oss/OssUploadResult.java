@@ -5,6 +5,9 @@ import lombok.Data;
 
 /**
  * OSS 上传结果
+ *
+ * @author Hoshiikunn
+ * @date 2026-12-10
  */
 @Data
 @AllArgsConstructor

@@ -12,6 +12,9 @@ import static cn.hoshiikunn.ezshop.result.ResultCode.NOT_IMPLEMENTED;
 
 /**
  * OSS 存储客户端注册表
+ *
+ * @author Hoshiikunn
+ * @date 2026-12-10
  */
 @Component
 public class OssStorageClientRegistry {

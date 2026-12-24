@@ -18,6 +18,9 @@ import static cn.hoshiikunn.ezshop.result.ResultCode.*;
 
 /**
  * 全局异常处理器
+ *
+ * @author Hoshiikunn
+ * @date 2026-10-18
  */
 @Slf4j
 @RestControllerAdvice

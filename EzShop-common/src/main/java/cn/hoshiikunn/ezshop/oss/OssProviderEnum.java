@@ -5,6 +5,9 @@ import lombok.Getter;
 
 /**
  * OSS 服务商枚举类
+ *
+ * @author Hoshiikunn
+ * @date 2026-12-10
  */
 @Getter
 @AllArgsConstructor
