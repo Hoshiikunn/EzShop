@@ -3,6 +3,7 @@ package cn.hoshiikunn.ezshop.modules.sys.oss;
 import cn.hoshiikunn.ezshop.modules.sys.dao.SysOssFileDao;
 import cn.hoshiikunn.ezshop.modules.sys.entity.SysOssFileEntity;
 import cn.hoshiikunn.ezshop.oss.OssSceneEnum;
+import cn.hutool.core.text.StrPool;
 import cn.hutool.core.util.StrUtil;
 import com.baomidou.mybatisplus.core.toolkit.Wrappers;
 import lombok.RequiredArgsConstructor;
@@ -39,7 +40,7 @@ public class SysOssFileRecorder {
         entity.setObjectKey(objectKey);
         entity.setMediaType(scene.getMediaType().name());
         // 扩展名取自对象键 与上传时的扩展名一致
-        entity.setExtension(StrUtil.subAfter(objectKey, ".", true));
+        entity.setExtension(StrUtil.subAfter(objectKey, StrPool.DOT, true));
         entity.setSize(size);
         entity.setStatus(USED.getValue());
         ossFileDao.insert(entity);
