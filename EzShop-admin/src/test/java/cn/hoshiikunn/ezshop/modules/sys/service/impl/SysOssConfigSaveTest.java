@@ -23,6 +23,7 @@ import org.springframework.dao.DuplicateKeyException;
 import org.springframework.test.util.ReflectionTestUtils;
 
 import static cn.hoshiikunn.ezshop.common.result.AdminResultCode.OSS_CONFIG_KEY_EXISTS;
+import static cn.hoshiikunn.ezshop.common.result.AdminResultCode.OSS_CREDENTIAL_MASKED;
 import static cn.hoshiikunn.ezshop.common.result.AdminResultCode.OSS_PROVIDER_NOT_SUPPORTED;
 import static org.junit.jupiter.api.Assertions.*;
 import static org.mockito.ArgumentMatchers.any;
@@ -174,6 +175,20 @@ public class SysOssConfigSaveTest {
     /**
      * 构造一条新增配置参数
      */
+    @Test
+    @DisplayName("SecretKey 为掩码串 拒绝")
+    void shouldRejectWhenSecretKeyMasked() {
+        when(dao.selectCount(any())).thenReturn(0L);
+        SysOssConfigAddDTO dto = configDto();
+        dto.setSecretKey("abcdef****wxyz");
+
+        BusinessException e = assertThrows(BusinessException.class, () -> service.addOssConfig(dto));
+
+        assertEquals(OSS_CREDENTIAL_MASKED.getCode(), e.getCode());
+        assertEquals(OSS_CREDENTIAL_MASKED.getMsg(), e.getMsg());
+        verify(dao, never()).insert(any(SysOssConfigEntity.class));
+    }
+
     private SysOssConfigAddDTO configDto() {
         SysOssConfigAddDTO dto = new SysOssConfigAddDTO();
         dto.setConfigName("阿里云-生产");

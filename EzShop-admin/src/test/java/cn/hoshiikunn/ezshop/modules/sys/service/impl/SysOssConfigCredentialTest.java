@@ -23,6 +23,7 @@ import org.springframework.test.util.ReflectionTestUtils;
 
 import static cn.hoshiikunn.ezshop.common.result.AdminResultCode.OSS_CONFIG_NOT_EXIST;
 import static cn.hoshiikunn.ezshop.common.result.AdminResultCode.OSS_CREDENTIAL_REQUIRED;
+import static cn.hoshiikunn.ezshop.common.result.AdminResultCode.OSS_CREDENTIAL_MASKED;
 import static org.junit.jupiter.api.Assertions.*;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.Mockito.*;
@@ -171,6 +172,51 @@ public class SysOssConfigCredentialTest {
     /**
      * 构造一条配置实体
      */
+    @Test
+    @DisplayName("SecretKey 为掩码串 拒绝")
+    void shouldRejectWhenSecretKeyMasked() {
+        when(dao.selectById(1L)).thenReturn(config(1L));
+        SysOssConfigCredentialDTO dto = credentialDto();
+        dto.setSecretKey("abcdef****wxyz");
+
+        BusinessException e = assertThrows(BusinessException.class,
+                () -> service.changeOssConfigCredential(dto));
+
+        assertEquals(OSS_CREDENTIAL_MASKED.getCode(), e.getCode());
+        assertEquals(OSS_CREDENTIAL_MASKED.getMsg(), e.getMsg());
+        verify(dao, never()).updateById(any(SysOssConfigEntity.class));
+    }
+
+    @Test
+    @DisplayName("AccessKey 为掩码串 拒绝")
+    void shouldRejectWhenAccessKeyMasked() {
+        when(dao.selectById(1L)).thenReturn(config(1L));
+        SysOssConfigCredentialDTO dto = credentialDto();
+        dto.setAccessKey("LTAI5t****Ab12");
+
+        BusinessException e = assertThrows(BusinessException.class,
+                () -> service.changeOssConfigCredential(dto));
+
+        assertEquals(OSS_CREDENTIAL_MASKED.getCode(), e.getCode());
+        assertEquals(OSS_CREDENTIAL_MASKED.getMsg(), e.getMsg());
+        verify(dao, never()).updateById(any(SysOssConfigEntity.class));
+    }
+
+    @Test
+    @DisplayName("短凭证掩码形态 纯星号 拒绝")
+    void shouldRejectWhenPureMask() {
+        when(dao.selectById(1L)).thenReturn(config(1L));
+        SysOssConfigCredentialDTO dto = credentialDto();
+        dto.setSecretKey("****");
+
+        BusinessException e = assertThrows(BusinessException.class,
+                () -> service.changeOssConfigCredential(dto));
+
+        assertEquals(OSS_CREDENTIAL_MASKED.getCode(), e.getCode());
+        assertEquals(OSS_CREDENTIAL_MASKED.getMsg(), e.getMsg());
+        verify(dao, never()).updateById(any(SysOssConfigEntity.class));
+    }
+
     private SysOssConfigEntity config(Long id) {
         SysOssConfigEntity config = new SysOssConfigEntity();
         config.setId(id);
