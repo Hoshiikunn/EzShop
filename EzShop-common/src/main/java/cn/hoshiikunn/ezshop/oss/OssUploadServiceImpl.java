@@ -16,8 +16,7 @@ import org.springframework.web.multipart.MultipartFile;
 
 import java.io.IOException;
 import java.io.InputStream;
-import java.util.Date;
-import java.util.List;
+import java.util.*;
 
 import static cn.hoshiikunn.ezshop.result.ResultCode.*;
 
@@ -35,6 +34,15 @@ public class OssUploadServiceImpl implements OssUploadService {
     private final OssProperties ossProperties;
 
     private static final String DATE_PATH_PATTERN = "yyyy/MM/dd";
+    private static final Map<String, String> EXTENSION_CONTENT_TYPES;
+
+    static {
+        Map<String, String> m = new HashMap<>();
+        m.put("jpg", "image/jpeg");
+        m.put("jpeg", "image/jpeg");
+        m.put("png", "image/png");
+        EXTENSION_CONTENT_TYPES = Collections.unmodifiableMap(m);
+    }
 
     @Override
     public OssUploadResult upload(MultipartFile file, OssSceneEnum scene) {
@@ -47,7 +55,8 @@ public class OssUploadServiceImpl implements OssUploadService {
         String objectKey = buildObjectKey(config.getPrefix(), scene, extension);
 
         try (InputStream in = file.getInputStream()) {
-            client.upload(config, objectKey, in, file.getSize(), file.getContentType());
+            client.upload(config, objectKey, in, file.getSize(),
+                    EXTENSION_CONTENT_TYPES.getOrDefault(extension, "application/octet-stream"));
         } catch (IOException e) {
             throw new BusinessException(INTERNAL_SERVER_ERROR, "文件读取失败");
         }
