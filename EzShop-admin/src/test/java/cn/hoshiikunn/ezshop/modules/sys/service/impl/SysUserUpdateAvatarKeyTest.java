@@ -22,16 +22,9 @@ import org.springframework.test.util.ReflectionTestUtils;
 
 import static cn.hoshiikunn.ezshop.common.result.AdminResultCode.USER_NOT_FOUND;
 import static cn.hoshiikunn.ezshop.oss.OssSceneEnum.AVATAR;
-import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.junit.jupiter.api.Assertions.assertNull;
-import static org.junit.jupiter.api.Assertions.assertThrows;
-import static org.mockito.ArgumentMatchers.any;
-import static org.mockito.ArgumentMatchers.anyLong;
-import static org.mockito.ArgumentMatchers.anyString;
-import static org.mockito.Mockito.never;
-import static org.mockito.Mockito.verify;
-import static org.mockito.Mockito.verifyNoInteractions;
-import static org.mockito.Mockito.when;
+import static org.junit.jupiter.api.Assertions.*;
+import static org.mockito.ArgumentMatchers.*;
+import static org.mockito.Mockito.*;
 
 /**
  * 用户头像对象键更换 测试

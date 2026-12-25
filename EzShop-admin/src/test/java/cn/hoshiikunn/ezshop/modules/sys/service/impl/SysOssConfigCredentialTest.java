@@ -21,9 +21,7 @@ import org.mockito.junit.jupiter.MockitoSettings;
 import org.mockito.quality.Strictness;
 import org.springframework.test.util.ReflectionTestUtils;
 
-import static cn.hoshiikunn.ezshop.common.result.AdminResultCode.OSS_CONFIG_NOT_EXIST;
-import static cn.hoshiikunn.ezshop.common.result.AdminResultCode.OSS_CREDENTIAL_REQUIRED;
-import static cn.hoshiikunn.ezshop.common.result.AdminResultCode.OSS_CREDENTIAL_MASKED;
+import static cn.hoshiikunn.ezshop.common.result.AdminResultCode.*;
 import static org.junit.jupiter.api.Assertions.*;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.Mockito.*;
