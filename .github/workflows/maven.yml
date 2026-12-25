@@ -23,7 +23,7 @@ jobs:
       - name: Verify with Maven (test + package)
         run: mvn -B verify --file pom.xml
       - name: Upload coverage report
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: jacoco-report
           path: EzShop-admin/target/site/jacoco/
