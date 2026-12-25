@@ -15,7 +15,7 @@ import org.mockito.quality.Strictness;
 import java.time.Duration;
 
 import static cn.hoshiikunn.ezshop.common.result.AdminResultCode.OSS_CONFIG_NOT_EXIST;
-import static cn.hoshiikunn.ezshop.result.ResultCode.BAD_REQUEST;
+import static cn.hoshiikunn.ezshop.result.ResultCode.INTERNAL_SERVER_ERROR;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.mockito.Mockito.*;
@@ -100,7 +100,7 @@ public class OssSignTest {
 
         BusinessException e = assertThrows(BusinessException.class, () -> service.sign(OssSceneEnum.AVATAR, OBJECT_KEY));
 
-        assertEquals(BAD_REQUEST.getCode(), e.getCode());
+        assertEquals(INTERNAL_SERVER_ERROR.getCode(), e.getCode());
         assertEquals("OSS配置服务商取值非法", e.getMsg());
         verifyNoInteractions(registry, client);
     }

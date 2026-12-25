@@ -28,6 +28,8 @@ import java.util.stream.Collectors;
 import static cn.hoshiikunn.ezshop.common.result.AdminResultCode.*;
 import static cn.hoshiikunn.ezshop.modules.sys.enums.IsSuperAdminEnum.IS_SUPER_ADMIN;
 import static cn.hoshiikunn.ezshop.oss.OssSceneEnum.AVATAR;
+import static cn.hoshiikunn.ezshop.result.ResultCode.BAD_REQUEST;
+import static cn.hoshiikunn.ezshop.result.ResultCode.PAYLOAD_TOO_LARGE;
 
 /**
  * 个人资料业务实现类
@@ -170,10 +172,11 @@ public class SysProfileServiceImpl implements SysProfileService {
         try {
             result = ossUploadService.upload(file, AVATAR);
         } catch (BusinessException e) {
-            if (OSS_CONFIG_DISABLED.getCode().equals(e.getCode())) {
-                throw new BusinessException(OSS_CONFIG_DISABLED, "更换头像失败，请联系管理员", e);
+            if (BAD_REQUEST.getCode().equals(e.getCode())
+                    || PAYLOAD_TOO_LARGE.getCode().equals(e.getCode())) {
+                throw e;
             }
-            throw e;
+            throw new BusinessException(e.getCode(), "更换头像失败，请联系管理员", e);
         }
 
         // 落库/登记/标记同事务 失败回收新对象

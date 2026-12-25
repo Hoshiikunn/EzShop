@@ -23,10 +23,13 @@ import org.springframework.mock.web.MockMultipartFile;
 import org.springframework.web.multipart.MultipartFile;
 
 import static cn.hoshiikunn.ezshop.common.result.AdminResultCode.OSS_CONFIG_DISABLED;
+import static cn.hoshiikunn.ezshop.common.result.AdminResultCode.OSS_CONFIG_NOT_EXIST;
 import static cn.hoshiikunn.ezshop.common.result.AdminResultCode.USER_NOT_FOUND;
 import static cn.hoshiikunn.ezshop.oss.OssSceneEnum.AVATAR;
 import static cn.hoshiikunn.ezshop.result.ResultCode.BAD_REQUEST;
 import static cn.hoshiikunn.ezshop.result.ResultCode.INTERNAL_SERVER_ERROR;
+import static cn.hoshiikunn.ezshop.result.ResultCode.NOT_IMPLEMENTED;
+import static cn.hoshiikunn.ezshop.result.ResultCode.PAYLOAD_TOO_LARGE;
 import static org.junit.jupiter.api.Assertions.*;
 import static org.mockito.ArgumentMatchers.*;
 import static org.mockito.Mockito.*;
@@ -251,6 +254,57 @@ public class SysProfileAvatarTest {
         assertEquals("更换头像失败，请联系管理员", e.getMsg());
         assertEquals("OSS配置已禁用", e.getCause().getMessage());
         verifyNoInteractions(userService);
+    }
+
+    @Test
+    @DisplayName("更换头像 大小超限 原样透传")
+    void shouldPassthroughSizeExceeded() {
+        when(ossUploadService.upload(any(MultipartFile.class), eq(AVATAR)))
+                .thenThrow(new BusinessException(PAYLOAD_TOO_LARGE, "头像大小不能超过 2MB"));
+
+        BusinessException e = assertThrows(BusinessException.class, () -> service.changeAvatar(avatarFile()));
+
+        assertEquals(PAYLOAD_TOO_LARGE.getCode(), e.getCode());
+        assertEquals("头像大小不能超过 2MB", e.getMsg());
+    }
+
+    @Test
+    @DisplayName("更换头像 运营商未接入 转译管理端文案")
+    void shouldTranslateProviderNotSupported() {
+        when(ossUploadService.upload(any(MultipartFile.class), eq(AVATAR)))
+                .thenThrow(new BusinessException(NOT_IMPLEMENTED, "OSS服务商「腾讯云」上传暂未接入"));
+
+        BusinessException e = assertThrows(BusinessException.class, () -> service.changeAvatar(avatarFile()));
+
+        assertEquals(NOT_IMPLEMENTED.getCode(), e.getCode());
+        assertEquals("更换头像失败，请联系管理员", e.getMsg());
+        assertEquals("OSS服务商「腾讯云」上传暂未接入", e.getCause().getMessage());
+    }
+
+    @Test
+    @DisplayName("更换头像 上传失败 转译管理端文案")
+    void shouldTranslateUploadFailure() {
+        when(ossUploadService.upload(any(MultipartFile.class), eq(AVATAR)))
+                .thenThrow(new BusinessException(INTERNAL_SERVER_ERROR, "文件上传失败，请稍后重试"));
+
+        BusinessException e = assertThrows(BusinessException.class, () -> service.changeAvatar(avatarFile()));
+
+        assertEquals(INTERNAL_SERVER_ERROR.getCode(), e.getCode());
+        assertEquals("更换头像失败，请联系管理员", e.getMsg());
+        assertEquals("文件上传失败，请稍后重试", e.getCause().getMessage());
+    }
+
+    @Test
+    @DisplayName("更换头像 配置不存在 转译管理端文案")
+    void shouldTranslateConfigMissing() {
+        when(ossUploadService.upload(any(MultipartFile.class), eq(AVATAR)))
+                .thenThrow(new BusinessException(OSS_CONFIG_NOT_EXIST, "OSS配置「internal」不存在"));
+
+        BusinessException e = assertThrows(BusinessException.class, () -> service.changeAvatar(avatarFile()));
+
+        assertEquals(OSS_CONFIG_NOT_EXIST.getCode(), e.getCode());
+        assertEquals("更换头像失败，请联系管理员", e.getMsg());
+        assertEquals("OSS配置「internal」不存在", e.getCause().getMessage());
     }
 
     @Test

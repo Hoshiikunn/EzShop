@@ -119,7 +119,7 @@ public class OssUploadTest {
         BusinessException e = assertThrows(BusinessException.class,
                 () -> service.upload(jpegFile(), OssSceneEnum.AVATAR));
 
-        assertEquals(BAD_REQUEST.getCode(), e.getCode());
+        assertEquals(INTERNAL_SERVER_ERROR.getCode(), e.getCode());
         assertEquals("OSS配置服务商取值非法", e.getMsg());
         verifyNoInteractions(registry, client);
     }

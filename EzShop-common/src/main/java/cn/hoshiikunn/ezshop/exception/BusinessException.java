@@ -69,6 +69,19 @@ public class BusinessException extends RuntimeException {
     }
 
     /**
+     * 指定响应码、消息内容和原始异常构造业务异常
+     *
+     * @param code  响应码
+     * @param msg   消息内容
+     * @param cause 原始异常 (审计操作日志)
+     */
+    public BusinessException(Integer code, String msg, Throwable cause) {
+        super(msg, cause);
+        this.code = code;
+        this.msg = msg;
+    }
+
+    /**
      * 指定响应码枚举、自定义消息和原始异常构造业务异常
      *
      * @param resultCode 响应码枚举
