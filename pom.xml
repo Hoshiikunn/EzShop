@@ -41,7 +41,7 @@
         <ip2region.version>3.3.7</ip2region.version>
         <jasypt.version>3.0.5</jasypt.version>
         <aliyun-sdk-oss.version>3.17.4</aliyun-sdk-oss.version>
-        <jacoco.version>0.8.12</jacoco.version>
+        <jacoco.version>0.8.16</jacoco.version>
         <xxl-job.version>2.5.0</xxl-job.version>
     </properties>
 
