@@ -160,6 +160,20 @@ public class OssUploadTest {
         verify(client).sign(config, keyCaptor.getValue(), Duration.ofHours(1));
     }
 
+    @Test
+    @DisplayName("客户端声明 Content-Type 伪造 忽略 后端按扩展名指定")
+    void shouldIgnoreClientContentType() {
+        OssClientConfig config = config();
+        when(provider.getEnabledConfig(OssSceneEnum.AVATAR.getConfigKey())).thenReturn(config);
+        when(registry.get(OssProviderEnum.ALIYUN)).thenReturn(client);
+        when(client.sign(eq(config), anyString(), eq(Duration.ofHours(1)))).thenReturn(SIGNED_URL);
+        MultipartFile spoofed = new MockMultipartFile("file", "avatar.jpg", "text/html", new byte[3]);
+
+        service.upload(spoofed, OssSceneEnum.AVATAR);
+
+        verify(client).upload(eq(config), anyString(), any(InputStream.class), eq(3L), eq("image/jpeg"));
+    }
+
     /**
      * 构造合法的头像上传文件
      */
