@@ -20,5 +20,10 @@ jobs:
           java-version: '8'
           distribution: 'temurin'
           cache: maven
-      - name: Test with Maven
-        run: mvn -B test --file pom.xml
+      - name: Verify with Maven (test + package)
+        run: mvn -B verify --file pom.xml
+      - name: Upload coverage report
+        uses: actions/upload-artifact@v4
+        with:
+          name: jacoco-report
+          path: EzShop-admin/target/site/jacoco/

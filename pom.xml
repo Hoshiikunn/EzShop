@@ -41,6 +41,7 @@
         <ip2region.version>3.3.7</ip2region.version>
         <jasypt.version>3.0.5</jasypt.version>
         <aliyun-sdk-oss.version>3.17.4</aliyun-sdk-oss.version>
+        <jacoco.version>0.8.12</jacoco.version>
         <xxl-job.version>2.5.0</xxl-job.version>
     </properties>
 
@@ -130,6 +131,31 @@
             </dependency>
         </dependencies>
     </dependencyManagement>
+
+    <build>
+        <plugins>
+            <!-- JaCoCo 覆盖率 -->
+            <plugin>
+                <groupId>org.jacoco</groupId>
+                <artifactId>jacoco-maven-plugin</artifactId>
+                <version>${jacoco.version}</version>
+                <executions>
+                    <execution>
+                        <goals>
+                            <goal>prepare-agent</goal>
+                        </goals>
+                    </execution>
+                    <execution>
+                        <id>report</id>
+                        <phase>test</phase>
+                        <goals>
+                            <goal>report</goal>
+                        </goals>
+                    </execution>
+                </executions>
+            </plugin>
+        </plugins>
+    </build>
 
     <!-- 阿里云maven仓库 -->
     <repositories>
