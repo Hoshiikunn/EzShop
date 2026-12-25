@@ -27,7 +27,7 @@ public final class IpUtils {
             String xff = request.getHeader("X-Forwarded-For");
             if (StrUtil.isNotBlank(xff)) {
                 // 取链首(最初客户端地址)，链首可信的前提是代理覆写了XFF
-                ip = xff.split(",")[0].trim();
+                ip = StrUtil.trim(xff.split(",")[0]);
             }
         }
         // X-Real-IP 和 X-Forwarded-For 都没有则 getRemoteAddr
