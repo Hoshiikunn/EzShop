@@ -105,6 +105,13 @@ public class SysOssConfigServiceImpl extends BaseServiceImpl<SysOssConfigDao, Sy
         // 去除左右空格
         entity.setAccessKey(StrUtil.trim(entity.getAccessKey()));
         entity.setSecretKey(StrUtil.trim(entity.getSecretKey()));
+
+        // 掩码值防御 详情掩码串不可作为新凭证回写
+        if (StrUtil.contains(entity.getAccessKey(), CREDENTIAL_MASK)
+                || StrUtil.contains(entity.getSecretKey(), CREDENTIAL_MASK)) {
+            throw new BusinessException(OSS_CREDENTIAL_MASKED);
+        }
+
         // SK 加密
         entity.setSecretKey(stringEncryptor.encrypt(entity.getSecretKey()));
         // 归一化 空串统一为null
@@ -168,6 +175,11 @@ public class SysOssConfigServiceImpl extends BaseServiceImpl<SysOssConfigDao, Sy
         String secretKey = StrUtil.trim(dto.getSecretKey());
         if (StrUtil.isBlank(accessKey) && StrUtil.isBlank(secretKey)) {
             throw new BusinessException(OSS_CREDENTIAL_REQUIRED);
+        }
+
+        // 掩码值防御 详情掩码串不可作为新凭证回写
+        if (StrUtil.contains(accessKey, CREDENTIAL_MASK) || StrUtil.contains(secretKey, CREDENTIAL_MASK)) {
+            throw new BusinessException(OSS_CREDENTIAL_MASKED);
         }
 
         // 组装要更换的凭证列

@@ -77,6 +77,7 @@ public enum AdminResultCode implements IResultCode {
     OSS_CONFIG_DISABLED(105007, "OSS配置已禁用"),
     OSS_CONFIG_CHECK_FAILED(105008, "OSS配置连通性测试失败"),
     OSS_FILE_NOT_FOUND(105009, "文件不存在"),
+    OSS_CREDENTIAL_MASKED(105010, "凭证不可提交掩码值，请填写完整凭证"),
 
     ;
 
