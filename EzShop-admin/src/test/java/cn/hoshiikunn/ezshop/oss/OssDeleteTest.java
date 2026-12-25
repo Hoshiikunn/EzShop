@@ -12,7 +12,7 @@ import org.mockito.junit.jupiter.MockitoExtension;
 import org.mockito.junit.jupiter.MockitoSettings;
 import org.mockito.quality.Strictness;
 
-import static cn.hoshiikunn.ezshop.result.ResultCode.BAD_REQUEST;
+import static cn.hoshiikunn.ezshop.result.ResultCode.INTERNAL_SERVER_ERROR;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.mockito.Mockito.*;
@@ -66,7 +66,7 @@ public class OssDeleteTest {
 
         BusinessException e = assertThrows(BusinessException.class, () -> service.delete(OssSceneEnum.AVATAR, OBJECT_KEY));
 
-        assertEquals(BAD_REQUEST.getCode(), e.getCode());
+        assertEquals(INTERNAL_SERVER_ERROR.getCode(), e.getCode());
         assertEquals("OSS配置服务商取值非法", e.getMsg());
         verifyNoInteractions(registry, client);
     }
