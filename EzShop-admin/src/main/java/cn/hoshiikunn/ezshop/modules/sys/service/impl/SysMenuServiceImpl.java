@@ -153,7 +153,10 @@ public class SysMenuServiceImpl extends BaseServiceImpl<SysMenuDao, SysMenuEntit
 
         // 归一化后 写库
         SysMenuEntity updateEntity = BeanUtil.toBean(dto, SysMenuEntity.class);
-        this.updateById(updateEntity);
+        boolean updated = this.updateById(updateEntity);
+        if (!updated) {
+            throw new BusinessException(MENU_NOT_FOUND, "被修改的菜单不存在");
+        }
 
         // 删除全量菜单缓存
         redisUtils.delete(MENU_CACHE_KEY);

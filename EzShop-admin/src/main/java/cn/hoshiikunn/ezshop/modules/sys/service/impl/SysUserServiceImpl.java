@@ -294,7 +294,10 @@ public class SysUserServiceImpl extends BaseServiceImpl<SysUserDao, SysUserEntit
         updateEntity.setStatus(dto.getStatus());
         updateEntity.setVersion(userEntity.getVersion());
 
-        this.updateById(updateEntity);
+        boolean updated = this.updateById(updateEntity);
+        if (!updated) {
+            throw new BusinessException(USER_NOT_FOUND, "被修改的用户不存在");
+        }
 
         // 只有禁用才踢令牌
         if (disabling) {
