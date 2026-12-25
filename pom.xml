@@ -34,14 +34,14 @@
         <mockito-inline.version>4.11.0</mockito-inline.version>
         <shiro.version>1.13.0</shiro.version>
         <druid.version>1.2.28</druid.version>
-        <mybatis-plus.version>3.5.17</mybatis-plus.version>
+        <mybatis-plus.version>3.5.19</mybatis-plus.version>
         <hutool.version>5.8.48</hutool.version>
         <swagger-annotations.version>2.2.56</swagger-annotations.version>
         <knife4j.version>4.5.0</knife4j.version>
         <ip2region.version>3.3.7</ip2region.version>
         <jasypt.version>3.0.5</jasypt.version>
         <aliyun-sdk-oss.version>3.18.5</aliyun-sdk-oss.version>
-        <jacoco.version>0.8.12</jacoco.version>
+        <jacoco.version>0.8.16</jacoco.version>
         <xxl-job.version>2.5.0</xxl-job.version>
     </properties>
 

@@ -26,7 +26,7 @@
 | 单元测试   | spring-boot-starter-test                                                 | 2.7.18    |
 | 编程增强   | lombok                                                                   | 随 parent |
 | 参数校验   | spring-boot-starter-validation                                           | 随 parent |
-| ORM        | mybatis-plus-boot-starter + mybatis-plus-jsqlparser-4.9 (JDK 8 兼容变体) | 3.5.17    |
+| ORM        | mybatis-plus-boot-starter + mybatis-plus-jsqlparser-4.9 (JDK 8 兼容变体) | 3.5.19    |
 | 数据库驱动 | mysql-connector-j                                                        | 随 parent |
 | 连接池     | druid-spring-boot-starter                                                | 1.2.28    |
 | 缓存       | spring-boot-starter-data-redis                                           | 随 parent |
