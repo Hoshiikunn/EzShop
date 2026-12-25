@@ -9,6 +9,8 @@ updates:
       # JDK 8 硬约束：不追要求 JDK 11/17 的大版本
       - dependency-name: "*"
         update-types: ["version-update:semver-major"]
+      # ip2region 3.3.8 起 JDK 17 编译，与 JDK 8 硬约束冲突
+      - dependency-name: "org.lionsoul:ip2region"
   - package-ecosystem: "github-actions"
     directory: "/"
     schedule:
