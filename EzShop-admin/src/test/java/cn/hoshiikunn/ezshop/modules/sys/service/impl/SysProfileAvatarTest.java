@@ -4,7 +4,6 @@ import cn.hoshiikunn.ezshop.exception.BusinessException;
 import cn.hoshiikunn.ezshop.modules.security.token.TokenService;
 import cn.hoshiikunn.ezshop.modules.security.user.SecurityUser;
 import cn.hoshiikunn.ezshop.modules.sys.entity.SysUserEntity;
-import cn.hoshiikunn.ezshop.modules.sys.oss.SysOssFileRecorder;
 import cn.hoshiikunn.ezshop.modules.sys.service.SysUserRoleService;
 import cn.hoshiikunn.ezshop.modules.sys.service.SysUserService;
 import cn.hoshiikunn.ezshop.modules.sys.vo.SysProfileVO;
@@ -59,14 +58,11 @@ public class SysProfileAvatarTest {
     @Mock
     private OssUploadService ossUploadService;
 
-    @Mock
-    private SysOssFileRecorder ossFileRecorder;
-
     private SysProfileServiceImpl service;
 
     @BeforeEach
     void setUp() {
-        service = new SysProfileServiceImpl(userService, userRoleService, tokenService, ossUploadService, ossFileRecorder);
+        service = new SysProfileServiceImpl(userService, userRoleService, tokenService, ossUploadService);
     }
 
     @Test

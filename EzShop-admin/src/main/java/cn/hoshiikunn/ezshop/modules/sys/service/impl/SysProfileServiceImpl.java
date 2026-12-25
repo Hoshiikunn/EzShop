@@ -6,7 +6,6 @@ import cn.hoshiikunn.ezshop.modules.security.user.SecurityUser;
 import cn.hoshiikunn.ezshop.modules.sys.dto.SysProfilePasswordDTO;
 import cn.hoshiikunn.ezshop.modules.sys.dto.SysProfileUsernameDTO;
 import cn.hoshiikunn.ezshop.modules.sys.entity.SysUserEntity;
-import cn.hoshiikunn.ezshop.modules.sys.oss.SysOssFileRecorder;
 import cn.hoshiikunn.ezshop.modules.sys.service.SysProfileService;
 import cn.hoshiikunn.ezshop.modules.sys.service.SysUserRoleService;
 import cn.hoshiikunn.ezshop.modules.sys.service.SysUserService;
@@ -44,7 +43,6 @@ public class SysProfileServiceImpl implements SysProfileService {
     private final SysUserRoleService userRoleService;
     private final TokenService tokenService;
     private final OssUploadService ossUploadService;
-    private final SysOssFileRecorder ossFileRecorder;
 
     @Override
     public SysProfileVO getProfile() {
