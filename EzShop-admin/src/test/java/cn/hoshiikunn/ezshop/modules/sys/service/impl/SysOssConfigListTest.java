@@ -2,7 +2,7 @@ package cn.hoshiikunn.ezshop.modules.sys.service.impl;
 
 import cn.hoshiikunn.ezshop.modules.sys.dao.SysOssConfigDao;
 import cn.hoshiikunn.ezshop.modules.sys.entity.SysOssConfigEntity;
-import cn.hoshiikunn.ezshop.modules.sys.vo.SysOssConfigListVO;
+import cn.hoshiikunn.ezshop.modules.sys.vo.oss.SysOssConfigListVO;
 import cn.hoshiikunn.ezshop.oss.client.OssStorageClientRegistry;
 import com.baomidou.mybatisplus.core.MybatisConfiguration;
 import com.baomidou.mybatisplus.core.conditions.Wrapper;

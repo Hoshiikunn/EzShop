@@ -2,11 +2,11 @@ package cn.hoshiikunn.ezshop.modules.sys.service.impl;
 
 import cn.hoshiikunn.ezshop.base.BaseServiceImpl;
 import cn.hoshiikunn.ezshop.modules.sys.dao.SysLoginLogDao;
-import cn.hoshiikunn.ezshop.modules.sys.dto.SysLoginLogPageDTO;
+import cn.hoshiikunn.ezshop.modules.sys.dto.log.SysLoginLogPageDTO;
 import cn.hoshiikunn.ezshop.modules.sys.entity.SysLoginLogEntity;
 import cn.hoshiikunn.ezshop.modules.sys.enums.LoginStatusEnum;
 import cn.hoshiikunn.ezshop.modules.sys.service.SysLoginLogService;
-import cn.hoshiikunn.ezshop.modules.sys.vo.SysLoginLogPageVO;
+import cn.hoshiikunn.ezshop.modules.sys.vo.log.SysLoginLogPageVO;
 import cn.hoshiikunn.ezshop.utils.AddressUtils;
 import cn.hoshiikunn.ezshop.utils.IpUtils;
 import cn.hutool.core.bean.BeanUtil;

@@ -2,7 +2,7 @@ package cn.hoshiikunn.ezshop.modules.sys.service.impl;
 
 import cn.hoshiikunn.ezshop.exception.BusinessException;
 import cn.hoshiikunn.ezshop.modules.sys.dao.SysOssConfigDao;
-import cn.hoshiikunn.ezshop.modules.sys.dto.SysOssConfigCredentialDTO;
+import cn.hoshiikunn.ezshop.modules.sys.dto.oss.SysOssConfigCredentialDTO;
 import cn.hoshiikunn.ezshop.modules.sys.entity.SysOssConfigEntity;
 import cn.hoshiikunn.ezshop.oss.client.OssStorageClientRegistry;
 import com.baomidou.mybatisplus.core.MybatisConfiguration;

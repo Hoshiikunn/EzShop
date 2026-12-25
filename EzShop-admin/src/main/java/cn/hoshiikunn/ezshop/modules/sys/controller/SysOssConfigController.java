@@ -1,13 +1,13 @@
 package cn.hoshiikunn.ezshop.modules.sys.controller;
 
 import cn.hoshiikunn.ezshop.common.annotation.OperLog;
-import cn.hoshiikunn.ezshop.modules.sys.dto.SysOssConfigAddDTO;
-import cn.hoshiikunn.ezshop.modules.sys.dto.SysOssConfigCredentialDTO;
-import cn.hoshiikunn.ezshop.modules.sys.dto.SysOssConfigStatusDTO;
-import cn.hoshiikunn.ezshop.modules.sys.dto.SysOssConfigUpdateDTO;
+import cn.hoshiikunn.ezshop.modules.sys.dto.oss.SysOssConfigAddDTO;
+import cn.hoshiikunn.ezshop.modules.sys.dto.oss.SysOssConfigCredentialDTO;
+import cn.hoshiikunn.ezshop.modules.sys.dto.oss.SysOssConfigStatusDTO;
+import cn.hoshiikunn.ezshop.modules.sys.dto.oss.SysOssConfigUpdateDTO;
 import cn.hoshiikunn.ezshop.modules.sys.service.SysOssConfigService;
-import cn.hoshiikunn.ezshop.modules.sys.vo.SysOssConfigInfoVO;
-import cn.hoshiikunn.ezshop.modules.sys.vo.SysOssConfigListVO;
+import cn.hoshiikunn.ezshop.modules.sys.vo.oss.SysOssConfigInfoVO;
+import cn.hoshiikunn.ezshop.modules.sys.vo.oss.SysOssConfigListVO;
 import cn.hoshiikunn.ezshop.result.Result;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.tags.Tag;

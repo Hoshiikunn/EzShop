@@ -1,10 +1,10 @@
 package cn.hoshiikunn.ezshop.modules.sys.service;
 
 import cn.hoshiikunn.ezshop.base.BaseService;
-import cn.hoshiikunn.ezshop.modules.sys.dto.SysOssFilePageDTO;
+import cn.hoshiikunn.ezshop.modules.sys.dto.oss.SysOssFilePageDTO;
 import cn.hoshiikunn.ezshop.modules.sys.entity.SysOssFileEntity;
-import cn.hoshiikunn.ezshop.modules.sys.vo.SysOssFileCleanVO;
-import cn.hoshiikunn.ezshop.modules.sys.vo.SysOssFilePageVO;
+import cn.hoshiikunn.ezshop.modules.sys.vo.oss.SysOssFileCleanVO;
+import cn.hoshiikunn.ezshop.modules.sys.vo.oss.SysOssFilePageVO;
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 
 import java.util.Set;

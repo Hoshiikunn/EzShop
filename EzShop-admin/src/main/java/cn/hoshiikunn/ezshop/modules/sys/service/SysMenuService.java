@@ -1,11 +1,11 @@
 package cn.hoshiikunn.ezshop.modules.sys.service;
 
 import cn.hoshiikunn.ezshop.base.BaseService;
-import cn.hoshiikunn.ezshop.modules.sys.dto.SysMenuDTO;
+import cn.hoshiikunn.ezshop.modules.sys.dto.menu.SysMenuDTO;
 import cn.hoshiikunn.ezshop.modules.sys.entity.SysMenuEntity;
-import cn.hoshiikunn.ezshop.modules.sys.vo.SysMenuInfoVO;
-import cn.hoshiikunn.ezshop.modules.sys.vo.SysMenuListVO;
-import cn.hoshiikunn.ezshop.modules.sys.vo.SysMenuTreeVO;
+import cn.hoshiikunn.ezshop.modules.sys.vo.menu.SysMenuInfoVO;
+import cn.hoshiikunn.ezshop.modules.sys.vo.menu.SysMenuListVO;
+import cn.hoshiikunn.ezshop.modules.sys.vo.menu.SysMenuTreeVO;
 
 import java.util.List;
 

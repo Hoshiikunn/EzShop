@@ -2,11 +2,11 @@ package cn.hoshiikunn.ezshop.modules.sys.service.impl;
 
 import cn.hoshiikunn.ezshop.base.BaseServiceImpl;
 import cn.hoshiikunn.ezshop.modules.sys.dao.SysOperLogDao;
-import cn.hoshiikunn.ezshop.modules.sys.dto.SysOperLogPageDTO;
+import cn.hoshiikunn.ezshop.modules.sys.dto.log.SysOperLogPageDTO;
 import cn.hoshiikunn.ezshop.modules.sys.entity.SysOperLogEntity;
 import cn.hoshiikunn.ezshop.modules.sys.service.SysOperLogService;
 import cn.hoshiikunn.ezshop.modules.sys.service.SysUserService;
-import cn.hoshiikunn.ezshop.modules.sys.vo.SysOperLogPageVO;
+import cn.hoshiikunn.ezshop.modules.sys.vo.log.SysOperLogPageVO;
 import cn.hutool.core.bean.BeanUtil;
 import cn.hutool.core.util.StrUtil;
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;

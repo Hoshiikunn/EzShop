@@ -1,0 +1,23 @@
+package cn.hoshiikunn.ezshop.modules.sys.vo.user;
+
+import io.swagger.v3.oas.annotations.media.Schema;
+import lombok.Data;
+
+import java.io.Serializable;
+
+/**
+ * 重置密码结果
+ *
+ * @author Hoshiikunn 2026-11-03
+ */
+@Data
+@Schema(description = "重置密码结果")
+public class SysUserResetPasswordVO implements Serializable {
+    private static final long serialVersionUID = 1L;
+
+    @Schema(description = "用户名")
+    private String username;
+
+    @Schema(description = "重置密码")
+    private String resetPassword;
+}

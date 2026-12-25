@@ -1,11 +1,11 @@
 package cn.hoshiikunn.ezshop.modules.sys.controller;
 
-import cn.hoshiikunn.ezshop.modules.sys.dto.SysLoginLogPageDTO;
-import cn.hoshiikunn.ezshop.modules.sys.dto.SysOperLogPageDTO;
+import cn.hoshiikunn.ezshop.modules.sys.dto.log.SysLoginLogPageDTO;
+import cn.hoshiikunn.ezshop.modules.sys.dto.log.SysOperLogPageDTO;
 import cn.hoshiikunn.ezshop.modules.sys.service.SysLoginLogService;
 import cn.hoshiikunn.ezshop.modules.sys.service.SysOperLogService;
-import cn.hoshiikunn.ezshop.modules.sys.vo.SysLoginLogPageVO;
-import cn.hoshiikunn.ezshop.modules.sys.vo.SysOperLogPageVO;
+import cn.hoshiikunn.ezshop.modules.sys.vo.log.SysLoginLogPageVO;
+import cn.hoshiikunn.ezshop.modules.sys.vo.log.SysOperLogPageVO;
 import cn.hoshiikunn.ezshop.result.Result;
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import io.swagger.v3.oas.annotations.Operation;

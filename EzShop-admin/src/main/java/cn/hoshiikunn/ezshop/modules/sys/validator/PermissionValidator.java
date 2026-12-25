@@ -1,7 +1,7 @@
 package cn.hoshiikunn.ezshop.modules.sys.validator;
 
 import cn.hoshiikunn.ezshop.exception.BusinessException;
-import cn.hoshiikunn.ezshop.modules.sys.dto.SysMenuDTO;
+import cn.hoshiikunn.ezshop.modules.sys.dto.menu.SysMenuDTO;
 import cn.hoshiikunn.ezshop.modules.sys.entity.SysMenuEntity;
 import cn.hutool.core.util.StrUtil;
 import org.springframework.stereotype.Component;

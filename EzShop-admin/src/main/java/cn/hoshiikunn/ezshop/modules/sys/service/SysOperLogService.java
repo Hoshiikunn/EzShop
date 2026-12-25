@@ -1,9 +1,9 @@
 package cn.hoshiikunn.ezshop.modules.sys.service;
 
 import cn.hoshiikunn.ezshop.base.BaseService;
-import cn.hoshiikunn.ezshop.modules.sys.dto.SysOperLogPageDTO;
+import cn.hoshiikunn.ezshop.modules.sys.dto.log.SysOperLogPageDTO;
 import cn.hoshiikunn.ezshop.modules.sys.entity.SysOperLogEntity;
-import cn.hoshiikunn.ezshop.modules.sys.vo.SysOperLogPageVO;
+import cn.hoshiikunn.ezshop.modules.sys.vo.log.SysOperLogPageVO;
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 
 import java.util.Set;

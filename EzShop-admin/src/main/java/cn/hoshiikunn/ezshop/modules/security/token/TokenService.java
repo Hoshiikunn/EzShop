@@ -1,6 +1,6 @@
 package cn.hoshiikunn.ezshop.modules.security.token;
 
-import cn.hoshiikunn.ezshop.modules.sys.vo.LoginTokenVO;
+import cn.hoshiikunn.ezshop.modules.sys.vo.profile.LoginTokenVO;
 
 /**
  * 令牌业务层

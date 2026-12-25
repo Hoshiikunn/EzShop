@@ -1,6 +1,6 @@
 package cn.hoshiikunn.ezshop.modules.sys.validator;
 
-import cn.hoshiikunn.ezshop.modules.sys.dto.SysMenuDTO;
+import cn.hoshiikunn.ezshop.modules.sys.dto.menu.SysMenuDTO;
 import cn.hoshiikunn.ezshop.modules.sys.entity.SysMenuEntity;
 
 /**

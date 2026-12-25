@@ -1,6 +1,6 @@
 package cn.hoshiikunn.ezshop.modules.security.token;
 
-import cn.hoshiikunn.ezshop.modules.sys.vo.LoginTokenVO;
+import cn.hoshiikunn.ezshop.modules.sys.vo.profile.LoginTokenVO;
 import cn.hoshiikunn.ezshop.redis.RedisUtils;
 import cn.hutool.core.util.IdUtil;
 import cn.hutool.core.util.StrUtil;
