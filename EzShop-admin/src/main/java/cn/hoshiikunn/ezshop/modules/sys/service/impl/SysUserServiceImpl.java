@@ -318,7 +318,7 @@ public class SysUserServiceImpl extends BaseServiceImpl<SysUserDao, SysUserEntit
         Long operatorId = SecurityUser.requireUserId();
 
         // 不允许管理员通过重置密码接口绕过原密码校验修改自己
-        if (Objects.equals(id, operatorId)) {
+        if (id.equals(operatorId)) {
             throw new BusinessException(USER_SELF_RESET_PASSWORD_FORBIDDEN);
         }
         // 目标用户必须存在且未被逻辑删除
@@ -374,7 +374,8 @@ public class SysUserServiceImpl extends BaseServiceImpl<SysUserDao, SysUserEntit
         updateEntity.setId(userId);
         updateEntity.setAvatarKey(objectKey);
         updateEntity.setVersion(user.getVersion());
-        if (!this.updateById(updateEntity)) {
+        boolean updated = this.updateById(updateEntity);
+        if (!updated) {
             throw new BusinessException(USER_NOT_FOUND, "头像更换失败，请刷新后重试");
         }
         // 登记新头像
@@ -400,31 +401,31 @@ public class SysUserServiceImpl extends BaseServiceImpl<SysUserDao, SysUserEntit
     private void checkUnique(SysUserDTO dto) {
         boolean isUpdate = dto.getId() != null;
 
-        long usernameCount = this.lambdaQuery()
+        boolean usernameExists = this.lambdaQuery()
                 .eq(SysUserEntity::getUsername, dto.getUsername())
                 .ne(isUpdate, SysUserEntity::getId, dto.getId())
-                .count();
-        if (usernameCount > 0) {
+                .exists();
+        if (usernameExists) {
             throw new BusinessException(USER_USERNAME_EXISTS);
         }
 
         // mobile、email 是可选字段，传了才查重
         if (StrUtil.isNotBlank(dto.getMobile())) {
-            long mobileCount = this.lambdaQuery()
+            boolean mobileExists = this.lambdaQuery()
                     .eq(SysUserEntity::getMobile, dto.getMobile())
                     .ne(isUpdate, SysUserEntity::getId, dto.getId())
-                    .count();
-            if (mobileCount > 0) {
+                    .exists();
+            if (mobileExists) {
                 throw new BusinessException(USER_MOBILE_EXISTS);
             }
         }
 
         if (StrUtil.isNotBlank(dto.getEmail())) {
-            long emailCount = this.lambdaQuery()
+            boolean emailExists = this.lambdaQuery()
                     .eq(SysUserEntity::getEmail, dto.getEmail())
                     .ne(isUpdate, SysUserEntity::getId, dto.getId())
-                    .count();
-            if (emailCount > 0) {
+                    .exists();
+            if (emailExists) {
                 throw new BusinessException(USER_EMAIL_EXISTS);
             }
         }

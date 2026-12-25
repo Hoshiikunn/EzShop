@@ -93,10 +93,10 @@ public class SysOssConfigServiceImpl extends BaseServiceImpl<SysOssConfigDao, Sy
         }
 
         // 检查配置键唯一性
-        long keyCount = this.lambdaQuery()
+        boolean keyExists = this.lambdaQuery()
                 .eq(SysOssConfigEntity::getConfigKey, dto.getConfigKey())
-                .count();
-        if (keyCount > 0) {
+                .exists();
+        if (keyExists) {
             throw new BusinessException(OSS_CONFIG_KEY_EXISTS);
         }
 

@@ -169,10 +169,10 @@ public class SysMenuServiceImpl extends BaseServiceImpl<SysMenuDao, SysMenuEntit
         }
 
         // 存在子菜单不允许删除
-        long childCount = this.lambdaQuery()
+        boolean childExists = this.lambdaQuery()
                 .eq(SysMenuEntity::getPid, id)
-                .count();
-        if (childCount > 0) {
+                .exists();
+        if (childExists) {
             throw new BusinessException(MENU_HAS_CHILDREN);
         }
 
@@ -264,13 +264,13 @@ public class SysMenuServiceImpl extends BaseServiceImpl<SysMenuDao, SysMenuEntit
      * @param dto 菜单参数
      */
     private void checkSameLevelMenuName(SysMenuDTO dto) {
-        long nameCount = this.lambdaQuery()
+        boolean nameExists = this.lambdaQuery()
                 .eq(SysMenuEntity::getPid, dto.getPid())
                 .eq(SysMenuEntity::getMenuName, dto.getMenuName())
                 // 修改场景
                 .ne(dto.getId() != null, SysMenuEntity::getId, dto.getId())
-                .count();
-        if (nameCount > 0) {
+                .exists();
+        if (nameExists) {
             throw new BusinessException(MENU_NAME_EXISTS);
         }
     }
