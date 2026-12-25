@@ -99,7 +99,7 @@ public class OssUploadServiceImpl implements OssUploadService {
         // 库中 provider 字段解析为枚举
         OssProviderEnum provider = OssProviderEnum.fromValue(config.getProvider());
         if (provider == null) {
-            throw new BusinessException(BAD_REQUEST, "OSS配置服务商取值非法");
+            throw new BusinessException(INTERNAL_SERVER_ERROR, "OSS配置服务商取值非法");
         }
 
         // 未接入的运营商在注册表处拒绝
