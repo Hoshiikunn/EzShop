@@ -4,7 +4,6 @@ import cn.hoshiikunn.ezshop.exception.BusinessException;
 import cn.hoshiikunn.ezshop.modules.security.token.TokenService;
 import cn.hoshiikunn.ezshop.modules.security.user.SecurityUser;
 import cn.hoshiikunn.ezshop.modules.sys.entity.SysUserEntity;
-import cn.hoshiikunn.ezshop.modules.sys.oss.SysOssFileRecorder;
 import cn.hoshiikunn.ezshop.modules.sys.service.SysUserRoleService;
 import cn.hoshiikunn.ezshop.modules.sys.service.SysUserService;
 import cn.hoshiikunn.ezshop.modules.sys.vo.SysProfileVO;
@@ -15,7 +14,6 @@ import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
-import org.mockito.ArgumentCaptor;
 import org.mockito.Mock;
 import org.mockito.MockedStatic;
 import org.mockito.junit.jupiter.MockitoExtension;
@@ -60,14 +58,11 @@ public class SysProfileAvatarTest {
     @Mock
     private OssUploadService ossUploadService;
 
-    @Mock
-    private SysOssFileRecorder ossFileRecorder;
-
     private SysProfileServiceImpl service;
 
     @BeforeEach
     void setUp() {
-        service = new SysProfileServiceImpl(userService, userRoleService, tokenService, ossUploadService, ossFileRecorder);
+        service = new SysProfileServiceImpl(userService, userRoleService, tokenService, ossUploadService);
     }
 
     @Test
@@ -120,12 +115,11 @@ public class SysProfileAvatarTest {
     }
 
     @Test
-    @DisplayName("更换头像 落库对象键 旧头像未登记时直接删除")
-    void shouldStoreObjectKeyAndCleanupOldAvatar() {
+    @DisplayName("更换头像 未登记旧头像 事务外直接删除")
+    void shouldDeleteUnmarkedOldKeyOutsideTransaction() {
         when(ossUploadService.upload(any(MultipartFile.class), eq(AVATAR)))
                 .thenReturn(new OssUploadResult(NEW_OBJECT_KEY, SIGNED_URL));
-        when(userService.getById(USER_ID)).thenReturn(user(OLD_OBJECT_KEY));
-        when(userService.updateById(any(SysUserEntity.class))).thenReturn(true);
+        when(userService.updateAvatarKey(USER_ID, NEW_OBJECT_KEY, 3L)).thenReturn(OLD_OBJECT_KEY);
 
         OssUploadResult result;
         try (MockedStatic<SecurityUser> security = mockStatic(SecurityUser.class)) {
@@ -134,37 +128,15 @@ public class SysProfileAvatarTest {
         }
 
         assertEquals(NEW_OBJECT_KEY, result.getObjectKey());
-        ArgumentCaptor<SysUserEntity> captor = ArgumentCaptor.forClass(SysUserEntity.class);
-        verify(userService).updateById(captor.capture());
-        assertEquals(USER_ID, captor.getValue().getId());
-        assertEquals(NEW_OBJECT_KEY, captor.getValue().getAvatarKey());
-        assertEquals(5, captor.getValue().getVersion());
         verify(ossUploadService).delete(AVATAR, OLD_OBJECT_KEY);
     }
 
     @Test
-    @DisplayName("更换头像 无旧头像 跳过清理")
-    void shouldSkipCleanupWhenOldAvatarAbsent() {
+    @DisplayName("更换头像 无未登记旧头像 跳过清理")
+    void shouldSkipCleanupWhenNoUnmarkedOldKey() {
         when(ossUploadService.upload(any(MultipartFile.class), eq(AVATAR)))
                 .thenReturn(new OssUploadResult(NEW_OBJECT_KEY, SIGNED_URL));
-        when(userService.getById(USER_ID)).thenReturn(user(null));
-        when(userService.updateById(any(SysUserEntity.class))).thenReturn(true);
-
-        try (MockedStatic<SecurityUser> security = mockStatic(SecurityUser.class)) {
-            security.when(SecurityUser::requireUserId).thenReturn(USER_ID);
-            service.changeAvatar(avatarFile());
-        }
-
-        verify(ossUploadService, never()).delete(any(), anyString());
-    }
-
-    @Test
-    @DisplayName("更换头像 新旧对象键相同 跳过清理")
-    void shouldSkipCleanupWhenSameObjectKey() {
-        when(ossUploadService.upload(any(MultipartFile.class), eq(AVATAR)))
-                .thenReturn(new OssUploadResult(OLD_OBJECT_KEY, SIGNED_URL));
-        when(userService.getById(USER_ID)).thenReturn(user(OLD_OBJECT_KEY));
-        when(userService.updateById(any(SysUserEntity.class))).thenReturn(true);
+        when(userService.updateAvatarKey(USER_ID, NEW_OBJECT_KEY, 3L)).thenReturn(null);
 
         try (MockedStatic<SecurityUser> security = mockStatic(SecurityUser.class)) {
             security.when(SecurityUser::requireUserId).thenReturn(USER_ID);
@@ -179,8 +151,7 @@ public class SysProfileAvatarTest {
     void shouldTolerateCleanupFailure() {
         when(ossUploadService.upload(any(MultipartFile.class), eq(AVATAR)))
                 .thenReturn(new OssUploadResult(NEW_OBJECT_KEY, SIGNED_URL));
-        when(userService.getById(USER_ID)).thenReturn(user(OLD_OBJECT_KEY));
-        when(userService.updateById(any(SysUserEntity.class))).thenReturn(true);
+        when(userService.updateAvatarKey(USER_ID, NEW_OBJECT_KEY, 3L)).thenReturn(OLD_OBJECT_KEY);
         doThrow(new BusinessException(INTERNAL_SERVER_ERROR, "文件删除失败，请稍后重试"))
                 .when(ossUploadService).delete(AVATAR, OLD_OBJECT_KEY);
 
@@ -189,51 +160,16 @@ public class SysProfileAvatarTest {
             assertDoesNotThrow(() -> service.changeAvatar(avatarFile()));
         }
 
-        verify(userService).updateById(any(SysUserEntity.class));
+        verify(userService).updateAvatarKey(USER_ID, NEW_OBJECT_KEY, 3L);
     }
 
     @Test
-    @DisplayName("更换头像 保存成功 登记新头像的文件记录")
-    void shouldRegisterNewAvatarAfterSaved() {
+    @DisplayName("更换头像 落库失败 回收新上传的文件")
+    void shouldRecycleNewAvatarWhenUpdateFails() {
         when(ossUploadService.upload(any(MultipartFile.class), eq(AVATAR)))
                 .thenReturn(new OssUploadResult(NEW_OBJECT_KEY, SIGNED_URL));
-        when(userService.getById(USER_ID)).thenReturn(user(null));
-        when(userService.updateById(any(SysUserEntity.class))).thenReturn(true);
-
-        try (MockedStatic<SecurityUser> security = mockStatic(SecurityUser.class)) {
-            security.when(SecurityUser::requireUserId).thenReturn(USER_ID);
-            service.changeAvatar(avatarFile());
-        }
-
-        // 文件大小取自上传文件
-        verify(ossFileRecorder).registerUsed(AVATAR, NEW_OBJECT_KEY, 3L);
-    }
-
-    @Test
-    @DisplayName("更换头像 旧头像已登记 标记为待清理 不直接删除")
-    void shouldMarkOldAvatarWhenRegistered() {
-        when(ossUploadService.upload(any(MultipartFile.class), eq(AVATAR)))
-                .thenReturn(new OssUploadResult(NEW_OBJECT_KEY, SIGNED_URL));
-        when(userService.getById(USER_ID)).thenReturn(user(OLD_OBJECT_KEY));
-        when(userService.updateById(any(SysUserEntity.class))).thenReturn(true);
-        when(ossFileRecorder.markPendingClean(OLD_OBJECT_KEY)).thenReturn(true);
-
-        try (MockedStatic<SecurityUser> security = mockStatic(SecurityUser.class)) {
-            security.when(SecurityUser::requireUserId).thenReturn(USER_ID);
-            service.changeAvatar(avatarFile());
-        }
-
-        verify(ossFileRecorder).markPendingClean(OLD_OBJECT_KEY);
-        verify(ossUploadService, never()).delete(any(), anyString());
-    }
-
-    @Test
-    @DisplayName("更换头像 保存失败 回收新上传的文件")
-    void shouldRecycleNewAvatarWhenSaveFails() {
-        when(ossUploadService.upload(any(MultipartFile.class), eq(AVATAR)))
-                .thenReturn(new OssUploadResult(NEW_OBJECT_KEY, SIGNED_URL));
-        when(userService.getById(USER_ID)).thenReturn(user(null));
-        when(userService.updateById(any(SysUserEntity.class))).thenReturn(false);
+        when(userService.updateAvatarKey(USER_ID, NEW_OBJECT_KEY, 3L))
+                .thenThrow(new BusinessException(USER_NOT_FOUND, "头像更换失败，请刷新后重试"));
 
         BusinessException e;
         try (MockedStatic<SecurityUser> security = mockStatic(SecurityUser.class)) {
@@ -244,7 +180,6 @@ public class SysProfileAvatarTest {
         assertEquals(USER_NOT_FOUND.getCode(), e.getCode());
         assertEquals("头像更换失败，请刷新后重试", e.getMsg());
         verify(ossUploadService).delete(AVATAR, NEW_OBJECT_KEY);
-        verify(ossFileRecorder, never()).registerUsed(any(), anyString(), anyLong());
     }
 
     @Test
@@ -252,8 +187,8 @@ public class SysProfileAvatarTest {
     void shouldKeepOriginalErrorWhenRecycleFails() {
         when(ossUploadService.upload(any(MultipartFile.class), eq(AVATAR)))
                 .thenReturn(new OssUploadResult(NEW_OBJECT_KEY, SIGNED_URL));
-        when(userService.getById(USER_ID)).thenReturn(user(null));
-        when(userService.updateById(any(SysUserEntity.class))).thenReturn(false);
+        when(userService.updateAvatarKey(USER_ID, NEW_OBJECT_KEY, 3L))
+                .thenThrow(new BusinessException(USER_NOT_FOUND, "头像更换失败，请刷新后重试"));
         doThrow(new BusinessException(INTERNAL_SERVER_ERROR, "文件删除失败，请稍后重试"))
                 .when(ossUploadService).delete(AVATAR, NEW_OBJECT_KEY);
 
@@ -272,7 +207,8 @@ public class SysProfileAvatarTest {
     void shouldRecycleNewAvatarWhenUserMissing() {
         when(ossUploadService.upload(any(MultipartFile.class), eq(AVATAR)))
                 .thenReturn(new OssUploadResult(NEW_OBJECT_KEY, SIGNED_URL));
-        when(userService.getById(USER_ID)).thenReturn(null);
+        when(userService.updateAvatarKey(USER_ID, NEW_OBJECT_KEY, 3L))
+                .thenThrow(new BusinessException(USER_NOT_FOUND));
 
         BusinessException e;
         try (MockedStatic<SecurityUser> security = mockStatic(SecurityUser.class)) {
@@ -283,7 +219,24 @@ public class SysProfileAvatarTest {
         assertEquals(USER_NOT_FOUND.getCode(), e.getCode());
         assertEquals(USER_NOT_FOUND.getMsg(), e.getMsg());
         verify(ossUploadService).delete(AVATAR, NEW_OBJECT_KEY);
-        verify(ossFileRecorder, never()).registerUsed(any(), anyString(), anyLong());
+    }
+
+    @Test
+    @DisplayName("更换头像 登记等运行时异常 回收新上传的文件")
+    void shouldRecycleNewAvatarWhenDbFails() {
+        when(ossUploadService.upload(any(MultipartFile.class), eq(AVATAR)))
+                .thenReturn(new OssUploadResult(NEW_OBJECT_KEY, SIGNED_URL));
+        when(userService.updateAvatarKey(USER_ID, NEW_OBJECT_KEY, 3L))
+                .thenThrow(new RuntimeException("db down"));
+
+        RuntimeException e;
+        try (MockedStatic<SecurityUser> security = mockStatic(SecurityUser.class)) {
+            security.when(SecurityUser::requireUserId).thenReturn(USER_ID);
+            e = assertThrows(RuntimeException.class, () -> service.changeAvatar(avatarFile()));
+        }
+
+        assertEquals("db down", e.getMessage());
+        verify(ossUploadService).delete(AVATAR, NEW_OBJECT_KEY);
     }
 
     @Test

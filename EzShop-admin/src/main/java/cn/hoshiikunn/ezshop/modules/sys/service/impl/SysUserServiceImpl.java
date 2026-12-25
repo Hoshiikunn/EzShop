@@ -363,6 +363,32 @@ public class SysUserServiceImpl extends BaseServiceImpl<SysUserDao, SysUserEntit
                 .collect(Collectors.toMap(SysUserEntity::getId, SysUserEntity::getUsername));
     }
 
+    @Override
+    @Transactional(rollbackFor = Exception.class)
+    public String updateAvatarKey(Long userId, String objectKey, long size) {
+        SysUserEntity user = this.getById(userId);
+        if (user == null) {
+            throw new BusinessException(USER_NOT_FOUND);
+        }
+        SysUserEntity updateEntity = new SysUserEntity();
+        updateEntity.setId(userId);
+        updateEntity.setAvatarKey(objectKey);
+        updateEntity.setVersion(user.getVersion());
+        if (!this.updateById(updateEntity)) {
+            throw new BusinessException(USER_NOT_FOUND, "头像更换失败，请刷新后重试");
+        }
+        // 登记新头像
+        ossFileRecorder.registerUsed(AVATAR, objectKey, size);
+        // 旧头像标记待清理 未登记的历史头像交调用方事务外直删
+        String oldObjectKey = user.getAvatarKey();
+        if (StrUtil.isNotBlank(oldObjectKey) && !StrUtil.equals(oldObjectKey, objectKey)) {
+            if (!ossFileRecorder.markPendingClean(oldObjectKey)) {
+                return oldObjectKey;
+            }
+        }
+        return null;
+    }
+
     /**
      * 检查唯一性
      * <p>
