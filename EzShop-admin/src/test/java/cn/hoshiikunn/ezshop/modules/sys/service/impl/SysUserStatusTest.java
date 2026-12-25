@@ -4,7 +4,7 @@ import cn.hoshiikunn.ezshop.exception.BusinessException;
 import cn.hoshiikunn.ezshop.modules.security.token.TokenService;
 import cn.hoshiikunn.ezshop.modules.security.user.SecurityUser;
 import cn.hoshiikunn.ezshop.modules.sys.dao.SysUserDao;
-import cn.hoshiikunn.ezshop.modules.sys.dto.SysUserStatusDTO;
+import cn.hoshiikunn.ezshop.modules.sys.dto.user.SysUserStatusDTO;
 import cn.hoshiikunn.ezshop.modules.sys.entity.SysUserEntity;
 import cn.hoshiikunn.ezshop.modules.sys.oss.SysOssFileRecorder;
 import cn.hoshiikunn.ezshop.modules.sys.service.SysUserRoleService;

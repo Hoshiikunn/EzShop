@@ -1,9 +1,9 @@
 package cn.hoshiikunn.ezshop.modules.sys.controller;
 
-import cn.hoshiikunn.ezshop.modules.sys.dto.LoginDTO;
+import cn.hoshiikunn.ezshop.modules.sys.dto.profile.LoginDTO;
 import cn.hoshiikunn.ezshop.modules.sys.service.SysAuthService;
-import cn.hoshiikunn.ezshop.modules.sys.vo.LoginTokenVO;
-import cn.hoshiikunn.ezshop.modules.sys.vo.SysMenuTreeVO;
+import cn.hoshiikunn.ezshop.modules.sys.vo.profile.LoginTokenVO;
+import cn.hoshiikunn.ezshop.modules.sys.vo.menu.SysMenuTreeVO;
 import cn.hoshiikunn.ezshop.result.Result;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.tags.Tag;

@@ -1,8 +1,8 @@
 package cn.hoshiikunn.ezshop.modules.sys.service;
 
-import cn.hoshiikunn.ezshop.modules.sys.dto.LoginDTO;
-import cn.hoshiikunn.ezshop.modules.sys.vo.LoginTokenVO;
-import cn.hoshiikunn.ezshop.modules.sys.vo.SysMenuTreeVO;
+import cn.hoshiikunn.ezshop.modules.sys.dto.profile.LoginDTO;
+import cn.hoshiikunn.ezshop.modules.sys.vo.profile.LoginTokenVO;
+import cn.hoshiikunn.ezshop.modules.sys.vo.menu.SysMenuTreeVO;
 
 import javax.servlet.http.HttpServletRequest;
 import java.util.List;

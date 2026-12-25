@@ -1,8 +1,8 @@
 package cn.hoshiikunn.ezshop.modules.sys.service;
 
-import cn.hoshiikunn.ezshop.modules.sys.dto.SysProfilePasswordDTO;
-import cn.hoshiikunn.ezshop.modules.sys.dto.SysProfileUsernameDTO;
-import cn.hoshiikunn.ezshop.modules.sys.vo.SysProfileVO;
+import cn.hoshiikunn.ezshop.modules.sys.dto.profile.SysProfilePasswordDTO;
+import cn.hoshiikunn.ezshop.modules.sys.dto.profile.SysProfileUsernameDTO;
+import cn.hoshiikunn.ezshop.modules.sys.vo.profile.SysProfileVO;
 import cn.hoshiikunn.ezshop.oss.OssUploadResult;
 import org.springframework.web.multipart.MultipartFile;
 

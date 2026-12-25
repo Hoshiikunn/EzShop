@@ -1,13 +1,13 @@
 package cn.hoshiikunn.ezshop.modules.sys.service;
 
 import cn.hoshiikunn.ezshop.base.BaseService;
-import cn.hoshiikunn.ezshop.modules.sys.dto.SysOssConfigAddDTO;
-import cn.hoshiikunn.ezshop.modules.sys.dto.SysOssConfigCredentialDTO;
-import cn.hoshiikunn.ezshop.modules.sys.dto.SysOssConfigStatusDTO;
-import cn.hoshiikunn.ezshop.modules.sys.dto.SysOssConfigUpdateDTO;
+import cn.hoshiikunn.ezshop.modules.sys.dto.oss.SysOssConfigAddDTO;
+import cn.hoshiikunn.ezshop.modules.sys.dto.oss.SysOssConfigCredentialDTO;
+import cn.hoshiikunn.ezshop.modules.sys.dto.oss.SysOssConfigStatusDTO;
+import cn.hoshiikunn.ezshop.modules.sys.dto.oss.SysOssConfigUpdateDTO;
 import cn.hoshiikunn.ezshop.modules.sys.entity.SysOssConfigEntity;
-import cn.hoshiikunn.ezshop.modules.sys.vo.SysOssConfigInfoVO;
-import cn.hoshiikunn.ezshop.modules.sys.vo.SysOssConfigListVO;
+import cn.hoshiikunn.ezshop.modules.sys.vo.oss.SysOssConfigInfoVO;
+import cn.hoshiikunn.ezshop.modules.sys.vo.oss.SysOssConfigListVO;
 
 import java.util.List;
 

@@ -1,13 +1,13 @@
 package cn.hoshiikunn.ezshop.modules.sys.service;
 
 import cn.hoshiikunn.ezshop.base.BaseService;
-import cn.hoshiikunn.ezshop.modules.sys.dto.SysRoleDTO;
-import cn.hoshiikunn.ezshop.modules.sys.dto.SysRolePageDTO;
-import cn.hoshiikunn.ezshop.modules.sys.dto.SysRoleStatusDTO;
+import cn.hoshiikunn.ezshop.modules.sys.dto.role.SysRoleDTO;
+import cn.hoshiikunn.ezshop.modules.sys.dto.role.SysRolePageDTO;
+import cn.hoshiikunn.ezshop.modules.sys.dto.role.SysRoleStatusDTO;
 import cn.hoshiikunn.ezshop.modules.sys.entity.SysRoleEntity;
-import cn.hoshiikunn.ezshop.modules.sys.vo.SysRoleInfoVO;
-import cn.hoshiikunn.ezshop.modules.sys.vo.SysRoleListVO;
-import cn.hoshiikunn.ezshop.modules.sys.vo.SysRolePageVO;
+import cn.hoshiikunn.ezshop.modules.sys.vo.role.SysRoleInfoVO;
+import cn.hoshiikunn.ezshop.modules.sys.vo.role.SysRoleListVO;
+import cn.hoshiikunn.ezshop.modules.sys.vo.role.SysRolePageVO;
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 
 import java.util.List;

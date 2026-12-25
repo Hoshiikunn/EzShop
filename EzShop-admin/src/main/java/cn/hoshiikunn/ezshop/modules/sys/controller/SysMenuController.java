@@ -1,11 +1,11 @@
 package cn.hoshiikunn.ezshop.modules.sys.controller;
 
 import cn.hoshiikunn.ezshop.common.annotation.OperLog;
-import cn.hoshiikunn.ezshop.modules.sys.dto.SysMenuDTO;
+import cn.hoshiikunn.ezshop.modules.sys.dto.menu.SysMenuDTO;
 import cn.hoshiikunn.ezshop.modules.sys.service.SysMenuService;
-import cn.hoshiikunn.ezshop.modules.sys.vo.SysMenuInfoVO;
-import cn.hoshiikunn.ezshop.modules.sys.vo.SysMenuListVO;
-import cn.hoshiikunn.ezshop.modules.sys.vo.SysMenuTreeVO;
+import cn.hoshiikunn.ezshop.modules.sys.vo.menu.SysMenuInfoVO;
+import cn.hoshiikunn.ezshop.modules.sys.vo.menu.SysMenuListVO;
+import cn.hoshiikunn.ezshop.modules.sys.vo.menu.SysMenuTreeVO;
 import cn.hoshiikunn.ezshop.result.Result;
 import cn.hoshiikunn.ezshop.validation.group.AddGroup;
 import cn.hoshiikunn.ezshop.validation.group.UpdateGroup;

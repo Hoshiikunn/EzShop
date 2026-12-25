@@ -1,10 +1,10 @@
 package cn.hoshiikunn.ezshop.modules.sys.service;
 
 import cn.hoshiikunn.ezshop.base.BaseService;
-import cn.hoshiikunn.ezshop.modules.sys.dto.SysLoginLogPageDTO;
+import cn.hoshiikunn.ezshop.modules.sys.dto.log.SysLoginLogPageDTO;
 import cn.hoshiikunn.ezshop.modules.sys.entity.SysLoginLogEntity;
 import cn.hoshiikunn.ezshop.modules.sys.enums.LoginStatusEnum;
-import cn.hoshiikunn.ezshop.modules.sys.vo.SysLoginLogPageVO;
+import cn.hoshiikunn.ezshop.modules.sys.vo.log.SysLoginLogPageVO;
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 
 import javax.servlet.http.HttpServletRequest;

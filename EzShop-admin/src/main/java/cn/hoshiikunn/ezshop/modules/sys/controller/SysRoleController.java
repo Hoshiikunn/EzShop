@@ -1,13 +1,13 @@
 package cn.hoshiikunn.ezshop.modules.sys.controller;
 
 import cn.hoshiikunn.ezshop.common.annotation.OperLog;
-import cn.hoshiikunn.ezshop.modules.sys.dto.SysRoleDTO;
-import cn.hoshiikunn.ezshop.modules.sys.dto.SysRolePageDTO;
-import cn.hoshiikunn.ezshop.modules.sys.dto.SysRoleStatusDTO;
+import cn.hoshiikunn.ezshop.modules.sys.dto.role.SysRoleDTO;
+import cn.hoshiikunn.ezshop.modules.sys.dto.role.SysRolePageDTO;
+import cn.hoshiikunn.ezshop.modules.sys.dto.role.SysRoleStatusDTO;
 import cn.hoshiikunn.ezshop.modules.sys.service.SysRoleService;
-import cn.hoshiikunn.ezshop.modules.sys.vo.SysRoleInfoVO;
-import cn.hoshiikunn.ezshop.modules.sys.vo.SysRoleListVO;
-import cn.hoshiikunn.ezshop.modules.sys.vo.SysRolePageVO;
+import cn.hoshiikunn.ezshop.modules.sys.vo.role.SysRoleInfoVO;
+import cn.hoshiikunn.ezshop.modules.sys.vo.role.SysRoleListVO;
+import cn.hoshiikunn.ezshop.modules.sys.vo.role.SysRolePageVO;
 import cn.hoshiikunn.ezshop.result.Result;
 import cn.hoshiikunn.ezshop.validation.group.AddGroup;
 import cn.hoshiikunn.ezshop.validation.group.UpdateGroup;

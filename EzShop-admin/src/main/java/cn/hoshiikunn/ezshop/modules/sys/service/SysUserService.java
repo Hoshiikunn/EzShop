@@ -1,14 +1,14 @@
 package cn.hoshiikunn.ezshop.modules.sys.service;
 
 import cn.hoshiikunn.ezshop.base.BaseService;
-import cn.hoshiikunn.ezshop.modules.sys.dto.SysUserDTO;
-import cn.hoshiikunn.ezshop.modules.sys.dto.SysUserPageDTO;
-import cn.hoshiikunn.ezshop.modules.sys.dto.SysUserStatusDTO;
+import cn.hoshiikunn.ezshop.modules.sys.dto.user.SysUserDTO;
+import cn.hoshiikunn.ezshop.modules.sys.dto.user.SysUserPageDTO;
+import cn.hoshiikunn.ezshop.modules.sys.dto.user.SysUserStatusDTO;
 import cn.hoshiikunn.ezshop.modules.sys.entity.SysUserEntity;
-import cn.hoshiikunn.ezshop.modules.sys.vo.SysUserInfoVO;
-import cn.hoshiikunn.ezshop.modules.sys.vo.SysUserInitVO;
-import cn.hoshiikunn.ezshop.modules.sys.vo.SysUserPageVO;
-import cn.hoshiikunn.ezshop.modules.sys.vo.SysUserResetPasswordVO;
+import cn.hoshiikunn.ezshop.modules.sys.vo.user.SysUserInfoVO;
+import cn.hoshiikunn.ezshop.modules.sys.vo.user.SysUserInitVO;
+import cn.hoshiikunn.ezshop.modules.sys.vo.user.SysUserPageVO;
+import cn.hoshiikunn.ezshop.modules.sys.vo.user.SysUserResetPasswordVO;
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 
 import java.util.Collection;

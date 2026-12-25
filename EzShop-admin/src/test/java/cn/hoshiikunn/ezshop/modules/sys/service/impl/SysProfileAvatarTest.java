@@ -6,7 +6,7 @@ import cn.hoshiikunn.ezshop.modules.security.user.SecurityUser;
 import cn.hoshiikunn.ezshop.modules.sys.entity.SysUserEntity;
 import cn.hoshiikunn.ezshop.modules.sys.service.SysUserRoleService;
 import cn.hoshiikunn.ezshop.modules.sys.service.SysUserService;
-import cn.hoshiikunn.ezshop.modules.sys.vo.SysProfileVO;
+import cn.hoshiikunn.ezshop.modules.sys.vo.profile.SysProfileVO;
 import cn.hoshiikunn.ezshop.oss.OssSceneEnum;
 import cn.hoshiikunn.ezshop.oss.OssUploadResult;
 import cn.hoshiikunn.ezshop.oss.OssUploadService;

@@ -1,10 +1,10 @@
 package cn.hoshiikunn.ezshop.modules.sys.controller;
 
 import cn.hoshiikunn.ezshop.common.annotation.OperLog;
-import cn.hoshiikunn.ezshop.modules.sys.dto.SysProfilePasswordDTO;
-import cn.hoshiikunn.ezshop.modules.sys.dto.SysProfileUsernameDTO;
+import cn.hoshiikunn.ezshop.modules.sys.dto.profile.SysProfilePasswordDTO;
+import cn.hoshiikunn.ezshop.modules.sys.dto.profile.SysProfileUsernameDTO;
 import cn.hoshiikunn.ezshop.modules.sys.service.SysProfileService;
-import cn.hoshiikunn.ezshop.modules.sys.vo.SysProfileVO;
+import cn.hoshiikunn.ezshop.modules.sys.vo.profile.SysProfileVO;
 import cn.hoshiikunn.ezshop.oss.OssUploadResult;
 import cn.hoshiikunn.ezshop.result.Result;
 import io.swagger.v3.oas.annotations.Operation;
