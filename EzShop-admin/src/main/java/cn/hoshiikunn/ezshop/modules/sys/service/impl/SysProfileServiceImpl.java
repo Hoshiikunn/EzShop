@@ -178,36 +178,19 @@ public class SysProfileServiceImpl implements SysProfileService {
             throw e;
         }
 
-        // 落库新对象键 携带旧 version 触发乐观锁与审计字段
-        Long userId = SecurityUser.requireUserId();
-        SysUserEntity user = userService.getById(userId);
-        if (user == null) {
-            // 刚上传的文件没有被使用 回收
+        // 落库/登记/标记同事务 失败回收新对象
+        String unmarkedOldKey;
+        try {
+            unmarkedOldKey = userService.updateAvatarKey(
+                    SecurityUser.requireUserId(), result.getObjectKey(), file.getSize());
+        } catch (RuntimeException e) {
             deleteQuietly(result.getObjectKey());
-            throw new BusinessException(USER_NOT_FOUND);
+            throw e;
         }
-        SysUserEntity updateEntity = new SysUserEntity();
-        updateEntity.setId(user.getId());
-        updateEntity.setAvatarKey(result.getObjectKey());
-        updateEntity.setVersion(user.getVersion());
-        boolean updated = userService.updateById(updateEntity);
-        if (!updated) {
-            // 刚上传的文件没有被使用 回收后返回
-            deleteQuietly(result.getObjectKey());
-            throw new BusinessException(USER_NOT_FOUND, "头像更换失败，请刷新后重试");
+        // 未登记历史头像 事务外直删
+        if (unmarkedOldKey != null) {
+            deleteQuietly(unmarkedOldKey);
         }
-
-        // 登记新头像
-        ossFileRecorder.registerUsed(AVATAR, result.getObjectKey(), file.getSize());
-
-        // 旧头像标记为待清理 由定时任务删除 没有登记记录的历史头像仍直接删除
-        String oldObjectKey = user.getAvatarKey();
-        if (StrUtil.isNotBlank(oldObjectKey) && !StrUtil.equals(oldObjectKey, result.getObjectKey())) {
-            if (!ossFileRecorder.markPendingClean(oldObjectKey)) {
-                deleteQuietly(oldObjectKey);
-            }
-        }
-
         return result;
     }
 

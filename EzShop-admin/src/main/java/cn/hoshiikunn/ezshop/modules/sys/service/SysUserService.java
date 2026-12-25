@@ -114,4 +114,14 @@ public interface SysUserService extends BaseService<SysUserEntity> {
      * @return 用户ID与当前用户名映射
      */
     Map<Long, String> getUsernameMapByIds(Collection<Long> userIds);
+
+    /**
+     * 更换头像对象键
+     *
+     * @param userId    用户ID
+     * @param objectKey 新头像对象键
+     * @param size      文件大小
+     * @return 未登记需直删的旧头像对象键 无则 null
+     */
+    String updateAvatarKey(Long userId, String objectKey, long size);
 }
