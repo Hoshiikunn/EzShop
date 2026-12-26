@@ -1,0 +1,32 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="cn.hoshiikunn.ezshop.modules.sys.dao.SysDashboardDao">
+
+    <select id="selectOverview" resultType="cn.hoshiikunn.ezshop.modules.sys.vo.dashboard.SysDashboardVO">
+        SELECT u.total        AS userTotal,
+               u.enabled      AS userEnabled,
+               l.total        AS todayLoginTotal,
+               l.success      AS todayLoginSuccess,
+               o.total        AS ossFileTotal,
+               o.pendingClean AS ossFilePendingClean
+        FROM (SELECT COUNT(*) AS total, COALESCE(SUM(status = 1), 0) AS enabled
+              FROM sys_user
+              WHERE is_deleted = 0) u,
+             (SELECT COUNT(*) AS total, COALESCE(SUM(status = 1), 0) AS success
+              FROM sys_login_log
+              WHERE create_time >= CURDATE()
+                AND create_time &lt; CURDATE() + INTERVAL 1 DAY) l,
+             (SELECT COUNT(*) AS total, COALESCE(SUM(status = 2), 0) AS pendingClean
+              FROM sys_oss_file) o
+    </select>
+
+    <select id="selectLoginTrend" resultType="cn.hoshiikunn.ezshop.modules.sys.vo.dashboard.LoginTrendItemVO">
+        SELECT DATE_FORMAT(create_time, '%Y-%m-%d') AS date,
+               COUNT(*) AS total,
+               COALESCE(SUM(status = 1), 0) AS success
+        FROM sys_login_log
+        WHERE create_time >= #{since}
+        GROUP BY DATE(create_time)
+        ORDER BY DATE(create_time)
+    </select>
+</mapper>
