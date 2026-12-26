@@ -24,6 +24,7 @@ public enum AdminResultCode implements IResultCode {
 
     // ==================== 认证模块 - 101 ====================
     USERNAME_OR_PASSWORD_ERROR(101001, "用户名或密码错误"),
+    LOGIN_RATE_LIMITED(101002, "尝试次数过多，请稍后再试"),
 
     // ==================== 用户模块 - 102 ====================
     USER_NOT_FOUND(102001, "用户不存在"),
