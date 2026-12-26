@@ -116,4 +116,22 @@ public class RedisUtils {
     public void deleteString(String key) {
         stringRedisTemplate.delete(key);
     }
+
+    /**
+     * 字符串键原子自增
+     * <p>
+     * 首次自增时设置过期时间 用于固定窗口计数
+     *
+     * @param key           缓存键
+     * @param expireOnFirst 首次自增时设置的过期时长 (不可为 null)
+     * @return 自增后的值
+     * <p> Redis 返回 null 时返回 0
+     */
+    public long increment(String key, Duration expireOnFirst) {
+        Long count = stringRedisTemplate.opsForValue().increment(key);
+        if (count != null && count == 1L) {
+            stringRedisTemplate.expire(key, expireOnFirst);
+        }
+        return count == null ? 0L : count;
+    }
 }
