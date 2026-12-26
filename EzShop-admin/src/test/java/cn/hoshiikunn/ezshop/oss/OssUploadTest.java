@@ -38,6 +38,10 @@ public class OssUploadTest {
 
     private static final String SIGNED_URL = "https://hoshiikunn-ezshop-dev.oss-cn-chengdu.aliyuncs.com/admin/avatar/signed.jpg";
 
+    private static final byte[] JPEG_HEADER = {(byte) 0xFF, (byte) 0xD8, (byte) 0xFF};
+
+    private static final byte[] PNG_HEADER = {(byte) 0x89, 0x50, 0x4E, 0x47, 0x0D, 0x0A, 0x1A, 0x0A};
+
     @Mock
     private OssConfigProvider provider;
 
@@ -167,18 +171,57 @@ public class OssUploadTest {
         when(provider.getEnabledConfig(OssSceneEnum.AVATAR.getConfigKey())).thenReturn(config);
         when(registry.get(OssProviderEnum.ALIYUN)).thenReturn(client);
         when(client.sign(eq(config), anyString(), eq(Duration.ofHours(1)))).thenReturn(SIGNED_URL);
-        MultipartFile spoofed = new MockMultipartFile("file", "avatar.jpg", "text/html", new byte[3]);
+        MultipartFile spoofed = new MockMultipartFile("file", "avatar.jpg", "text/html", JPEG_HEADER);
 
         service.upload(spoofed, OssSceneEnum.AVATAR);
 
         verify(client).upload(eq(config), anyString(), any(InputStream.class), eq(3L), eq("image/jpeg"));
     }
 
+    @Test
+    @DisplayName("jpg 名装 PNG 字节 拒绝")
+    void shouldRejectWhenMagicMismatch() {
+        MultipartFile file = new MockMultipartFile("file", "avatar.jpg", "image/jpeg", PNG_HEADER);
+
+        BusinessException e = assertThrows(BusinessException.class, () -> service.upload(file, OssSceneEnum.AVATAR));
+
+        assertEquals(BAD_REQUEST.getCode(), e.getCode());
+        assertEquals("文件内容与扩展名不符", e.getMsg());
+        verifyNoInteractions(provider);
+    }
+
+    @Test
+    @DisplayName("文件不足魔数长度 拒绝")
+    void shouldRejectWhenHeaderTruncated() {
+        MultipartFile file = new MockMultipartFile("file", "avatar.jpg", "image/jpeg", new byte[]{(byte) 0xFF});
+
+        BusinessException e = assertThrows(BusinessException.class, () -> service.upload(file, OssSceneEnum.AVATAR));
+
+        assertEquals(BAD_REQUEST.getCode(), e.getCode());
+        assertEquals("文件内容与扩展名不符", e.getMsg());
+    }
+
+    @Test
+    @DisplayName("真 PNG 头上传成功 按 png 指定 Content-Type")
+    void shouldUploadPngWithRealHeader() {
+        OssClientConfig config = config();
+        when(provider.getEnabledConfig(OssSceneEnum.AVATAR.getConfigKey())).thenReturn(config);
+        when(registry.get(OssProviderEnum.ALIYUN)).thenReturn(client);
+        when(client.sign(eq(config), anyString(), eq(Duration.ofHours(1)))).thenReturn(SIGNED_URL);
+        MultipartFile file = new MockMultipartFile("file", "avatar.png", "image/png", PNG_HEADER);
+
+        OssUploadResult result = service.upload(file, OssSceneEnum.AVATAR);
+
+        assertTrue(result.getObjectKey().matches(
+                "^ezshop/admin/avatar/\\d{4}/\\d{2}/\\d{2}/[0-9a-f]{32}\\.png$"));
+        verify(client).upload(eq(config), anyString(), any(InputStream.class), eq(8L), eq("image/png"));
+    }
+
     /**
      * 构造合法的头像上传文件
      */
     private MultipartFile jpegFile() {
-        return new MockMultipartFile("file", "avatar.jpg", "image/jpeg", new byte[3]);
+        return new MockMultipartFile("file", "avatar.jpg", "image/jpeg", JPEG_HEADER);
     }
 
     /**
