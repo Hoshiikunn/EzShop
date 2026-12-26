@@ -26,7 +26,7 @@ public class SysDashboardController {
 
     @GetMapping("/stats")
     @Operation(summary = "统计概览")
-    @RequiresPermissions("sys:user:query")
+    @RequiresPermissions("sys:dashboard:query")
     public Result<SysDashboardVO> stats() {
         SysDashboardVO stats = dashboardService.getStats();
 
