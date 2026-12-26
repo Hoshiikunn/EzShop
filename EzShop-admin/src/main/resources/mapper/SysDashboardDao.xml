@@ -26,7 +26,7 @@
                COALESCE(SUM(status = 1), 0) AS success
         FROM sys_login_log
         WHERE create_time >= #{since}
-        GROUP BY DATE(create_time)
-        ORDER BY DATE(create_time)
+        GROUP BY DATE_FORMAT(create_time, '%Y-%m-%d')
+        ORDER BY date
     </select>
 </mapper>
