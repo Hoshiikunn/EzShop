@@ -1,14 +1,14 @@
 package cn.hoshiikunn.ezshop.redis;
 
 import lombok.RequiredArgsConstructor;
+import org.springframework.data.redis.core.Cursor;
 import org.springframework.data.redis.core.RedisTemplate;
+import org.springframework.data.redis.core.ScanOptions;
 import org.springframework.data.redis.core.StringRedisTemplate;
 import org.springframework.stereotype.Component;
 
 import java.time.Duration;
-import java.util.ArrayList;
-import java.util.Collection;
-import java.util.List;
+import java.util.*;
 
 /**
  * Redis 工具类
@@ -133,5 +133,24 @@ public class RedisUtils {
             stringRedisTemplate.expire(key, expireOnFirst);
         }
         return count == null ? 0L : count;
+    }
+
+    /**
+     * 游标扫描匹配键
+     * <p>
+     * 不阻塞 Redis
+     *
+     * @param pattern 匹配模式
+     * @return 匹配键集合
+     */
+    public Set<String> scan(String pattern) {
+        Set<String> keys = new HashSet<>();
+        ScanOptions options = ScanOptions.scanOptions().match(pattern).count(1000).build();
+        try (Cursor<String> cursor = stringRedisTemplate.scan(options)) {
+            while (cursor.hasNext()) {
+                keys.add(cursor.next());
+            }
+        }
+        return keys;
     }
 }

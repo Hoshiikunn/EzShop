@@ -2,6 +2,8 @@ package cn.hoshiikunn.ezshop.modules.security.token;
 
 import cn.hoshiikunn.ezshop.modules.sys.vo.profile.LoginTokenVO;
 
+import java.util.Set;
+
 /**
  * 令牌业务层
  *
@@ -37,4 +39,11 @@ public interface TokenService {
      * @param userId 用户ID
      */
     void removeToken(Long userId);
+
+    /**
+     * 当前在线用户ID集合
+     *
+     * @return 用户ID集合
+     */
+    Set<Long> listOnlineUserIds();
 }
