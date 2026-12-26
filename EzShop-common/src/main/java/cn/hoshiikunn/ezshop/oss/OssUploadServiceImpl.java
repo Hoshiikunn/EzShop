@@ -6,6 +6,7 @@ import cn.hoshiikunn.ezshop.oss.client.OssStorageClient;
 import cn.hoshiikunn.ezshop.oss.client.OssStorageClientRegistry;
 import cn.hutool.core.date.DateUtil;
 import cn.hutool.core.io.FileUtil;
+import cn.hutool.core.io.IoUtil;
 import cn.hutool.core.text.StrPool;
 import cn.hutool.core.util.IdUtil;
 import cn.hutool.core.util.StrUtil;
@@ -35,6 +36,7 @@ public class OssUploadServiceImpl implements OssUploadService {
 
     private static final String DATE_PATH_PATTERN = "yyyy/MM/dd";
     private static final Map<String, String> EXTENSION_CONTENT_TYPES;
+    private static final Map<String, byte[]> EXTENSION_MAGIC_NUMBERS;
 
     static {
         Map<String, String> m = new HashMap<>();
@@ -42,6 +44,15 @@ public class OssUploadServiceImpl implements OssUploadService {
         m.put("jpeg", "image/jpeg");
         m.put("png", "image/png");
         EXTENSION_CONTENT_TYPES = Collections.unmodifiableMap(m);
+    }
+
+    static {
+        Map<String, byte[]> m = new HashMap<>();
+        byte[] jpeg = {(byte) 0xFF, (byte) 0xD8, (byte) 0xFF};
+        m.put("jpg", jpeg);
+        m.put("jpeg", jpeg);
+        m.put("png", new byte[]{(byte) 0x89, 0x50, 0x4E, 0x47, 0x0D, 0x0A, 0x1A, 0x0A});
+        EXTENSION_MAGIC_NUMBERS = Collections.unmodifiableMap(m);
     }
 
     @Override
@@ -133,6 +144,9 @@ public class OssUploadServiceImpl implements OssUploadService {
             checkSize(scene.getMediaType().getDesc(), constraint.getMaxSize(), file.getSize());
         }
 
+        // 魔数校验
+        checkMagic(file, extension);
+
         return extension;
     }
 
@@ -197,5 +211,27 @@ public class OssUploadServiceImpl implements OssUploadService {
             return key;
         }
         return StrUtil.removeSuffix(prefix, StrPool.SLASH) + StrPool.SLASH + key;
+    }
+
+    /**
+     * 校验文件头魔数与扩展名一致
+     *
+     * @param file      目标文件
+     * @param extension 小写扩展名
+     */
+    private void checkMagic(MultipartFile file, String extension) {
+        byte[] magic = EXTENSION_MAGIC_NUMBERS.get(extension);
+        if (magic == null) {
+            return;
+        }
+        byte[] header;
+        try (InputStream in = file.getInputStream()) {
+            header = IoUtil.readBytes(in, magic.length);
+        } catch (IOException e) {
+            throw new BusinessException(INTERNAL_SERVER_ERROR, "文件读取失败");
+        }
+        if (!Arrays.equals(header, magic)) {
+            throw new BusinessException(BAD_REQUEST, "文件内容与扩展名不符");
+        }
     }
 }
