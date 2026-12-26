@@ -24,7 +24,7 @@ import static org.mockito.Mockito.when;
 /**
  * RedisUtils 固定窗口自增 测试
  *
- * @author Hoshiikunn 2026-12-25
+ * @author Hoshiikunn 2026-12-26
  */
 @DisplayName("RedisUtils 固定窗口自增")
 @ExtendWith(MockitoExtension.class)

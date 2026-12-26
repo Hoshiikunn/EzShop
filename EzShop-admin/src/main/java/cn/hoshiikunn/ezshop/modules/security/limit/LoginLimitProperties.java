@@ -8,7 +8,7 @@ import java.time.Duration;
 /**
  * 登录限流配置
  *
- * @author Hoshiikunn 2026-12-25
+ * @author Hoshiikunn 2026-12-26
  */
 @Data
 @ConfigurationProperties(prefix = "login-limit")

@@ -33,7 +33,7 @@ import static org.mockito.Mockito.when;
 /**
  * 登录 IP 封禁拒绝 测试
  *
- * @author Hoshiikunn 2026-12-25
+ * @author Hoshiikunn 2026-12-26
  */
 @DisplayName("登录 IP 封禁拒绝")
 @ExtendWith(MockitoExtension.class)
