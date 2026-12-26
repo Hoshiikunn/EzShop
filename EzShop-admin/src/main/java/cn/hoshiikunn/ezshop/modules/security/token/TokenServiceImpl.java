@@ -12,6 +12,8 @@ import org.springframework.stereotype.Service;
 import java.nio.charset.StandardCharsets;
 import java.time.Duration;
 import java.util.Date;
+import java.util.HashSet;
+import java.util.Set;
 
 /**
  * 令牌业务实现类
@@ -101,6 +103,16 @@ public class TokenServiceImpl implements TokenService {
     @Override
     public void removeToken(Long userId) {
         redisUtils.deleteString(TOKEN_KEY_PREFIX + userId);
+    }
+
+    @Override
+    public Set<Long> listOnlineUserIds() {
+        Set<String> keys = redisUtils.scan(TOKEN_KEY_PREFIX + "*");
+        Set<Long> userIds = new HashSet<>();
+        for (String key : keys) {
+            userIds.add(Long.valueOf(key.substring(TOKEN_KEY_PREFIX.length())));
+        }
+        return userIds;
     }
 
     /**
