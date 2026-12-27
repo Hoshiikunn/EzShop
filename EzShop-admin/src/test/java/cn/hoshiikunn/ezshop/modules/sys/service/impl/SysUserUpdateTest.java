@@ -31,11 +31,10 @@ import static cn.hoshiikunn.ezshop.modules.sys.enums.IsSuperAdminEnum.NOT_SUPER_
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.mockito.ArgumentMatchers.any;
-import static org.mockito.ArgumentMatchers.anyString;
 import static org.mockito.Mockito.*;
 
 /**
- * 用户修改 头像回收 测试
+ * 用户修改 测试
  *
  * @author Hoshiikunn 2026-12-15
  */
@@ -47,10 +46,6 @@ public class SysUserUpdateTest {
     private static final Long USER_ID = 1L;
 
     private static final Long OPERATOR_ID = 2L;
-
-    private static final String OLD_AVATAR_KEY = "admin/avatar/2026/12/09/old.jpg";
-
-    private static final String NEW_AVATAR_KEY = "admin/avatar/2026/12/15/new.jpg";
 
     @Mock
     private TokenService tokenService;
@@ -91,41 +86,11 @@ public class SysUserUpdateTest {
     }
 
     @Test
-    @DisplayName("头像被更换 旧头像标记为待清理")
-    void shouldMarkOldAvatarWhenChanged() {
-        stubUpdateSuccess();
-
-        service.updateUser(dto(NEW_AVATAR_KEY));
-
-        verify(ossFileRecorder).markPendingClean(OLD_AVATAR_KEY);
-    }
-
-    @Test
-    @DisplayName("头像被清空 旧头像标记为待清理")
-    void shouldMarkOldAvatarWhenCleared() {
-        stubUpdateSuccess();
-
-        service.updateUser(dto(""));
-
-        verify(ossFileRecorder).markPendingClean(OLD_AVATAR_KEY);
-    }
-
-    @Test
-    @DisplayName("头像未变化 不标记")
-    void shouldNotMarkWhenAvatarUnchanged() {
-        stubUpdateSuccess();
-
-        service.updateUser(dto(OLD_AVATAR_KEY));
-
-        verify(ossFileRecorder, never()).markPendingClean(anyString());
-    }
-
-    @Test
     @DisplayName("用户不存在 拒绝")
     void shouldThrowWhenUserNotExist() {
         when(userDao.selectById(USER_ID)).thenReturn(null);
 
-        BusinessException e = assertThrows(BusinessException.class, () -> service.updateUser(dto(NEW_AVATAR_KEY)));
+        BusinessException e = assertThrows(BusinessException.class, () -> service.updateUser(dto()));
 
         assertEquals(USER_NOT_FOUND.getCode(), e.getCode());
         assertEquals("被修改的用户不存在", e.getMsg());
@@ -138,7 +103,7 @@ public class SysUserUpdateTest {
         stubOperator(NOT_SUPER_ADMIN.getValue());
         when(userDao.selectById(USER_ID)).thenReturn(superUser());
 
-        BusinessException e = assertThrows(BusinessException.class, () -> service.updateUser(dto(NEW_AVATAR_KEY)));
+        BusinessException e = assertThrows(BusinessException.class, () -> service.updateUser(dto()));
 
         assertEquals(USER_SUPER_ADMIN_UPDATE_FORBIDDEN.getCode(), e.getCode());
         assertEquals("禁止修改超级管理员", e.getMsg());
@@ -153,7 +118,7 @@ public class SysUserUpdateTest {
         when(userDao.selectById(OPERATOR_ID)).thenReturn(null);
         when(userDao.selectById(USER_ID)).thenReturn(superUser());
 
-        BusinessException e = assertThrows(BusinessException.class, () -> service.updateUser(dto(NEW_AVATAR_KEY)));
+        BusinessException e = assertThrows(BusinessException.class, () -> service.updateUser(dto()));
 
         assertEquals(USER_SUPER_ADMIN_UPDATE_FORBIDDEN.getCode(), e.getCode());
     }
@@ -166,9 +131,7 @@ public class SysUserUpdateTest {
         when(userDao.selectCount(any())).thenReturn(0L);
         when(userDao.updateById(any(SysUserEntity.class))).thenReturn(1);
 
-        service.updateUser(dto(NEW_AVATAR_KEY));
-
-        verify(ossFileRecorder).markPendingClean(OLD_AVATAR_KEY);
+        service.updateUser(dto());
     }
 
     /**
@@ -190,36 +153,19 @@ public class SysUserUpdateTest {
         user.setId(USER_ID);
         user.setUsername("admin");
         user.setIsSuperAdmin(IS_SUPER_ADMIN.getValue());
-        user.setAvatarKey(OLD_AVATAR_KEY);
         user.setVersion(1);
         return user;
     }
 
     /**
-     * 准备一次成功的修改：被修改的用户存在 唯一字段无冲突 更新生效
-     */
-    private void stubUpdateSuccess() {
-        stubOperator(NOT_SUPER_ADMIN.getValue());
-        SysUserEntity user = new SysUserEntity();
-        user.setId(USER_ID);
-        user.setUsername("user1");
-        user.setAvatarKey(OLD_AVATAR_KEY);
-        user.setVersion(1);
-        when(userDao.selectById(USER_ID)).thenReturn(user);
-        when(userDao.selectCount(any())).thenReturn(0L);
-        when(userDao.updateById(any(SysUserEntity.class))).thenReturn(1);
-    }
-
-    /**
      * 构造一条修改参数
      */
-    private SysUserDTO dto(String avatarKey) {
+    private SysUserDTO dto() {
         SysUserDTO dto = new SysUserDTO();
         dto.setId(USER_ID);
         dto.setUsername("user1");
         dto.setRealName("测试用户");
         dto.setGender(1);
-        dto.setAvatarKey(avatarKey);
         return dto;
     }
 }
