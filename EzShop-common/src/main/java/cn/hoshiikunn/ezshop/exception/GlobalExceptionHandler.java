@@ -4,9 +4,13 @@ import cn.hoshiikunn.ezshop.result.Result;
 import lombok.extern.slf4j.Slf4j;
 import org.apache.shiro.authz.UnauthorizedException;
 import org.springframework.dao.DuplicateKeyException;
+import org.springframework.http.converter.HttpMessageNotReadableException;
 import org.springframework.validation.BindException;
 import org.springframework.validation.FieldError;
 import org.springframework.validation.ObjectError;
+import org.springframework.web.HttpMediaTypeNotSupportedException;
+import org.springframework.web.HttpRequestMethodNotSupportedException;
+import org.springframework.web.bind.MissingServletRequestParameterException;
 import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.bind.annotation.RestControllerAdvice;
 import org.springframework.web.method.annotation.MethodArgumentTypeMismatchException;
@@ -86,6 +90,54 @@ public class GlobalExceptionHandler {
     @ExceptionHandler(MethodArgumentTypeMismatchException.class)
     public Result<Void> handleMethodArgumentTypeMismatchException(MethodArgumentTypeMismatchException matme) {
         return Result.error(BAD_REQUEST);
+    }
+
+    /**
+     * 处理不支持的 Content-Type 异常
+     *
+     * @param e 媒体类型不支持异常
+     * @return 统一响应
+     */
+    @ExceptionHandler(HttpMediaTypeNotSupportedException.class)
+    public Result<Void> handleHttpMediaTypeNotSupported(HttpMediaTypeNotSupportedException e) {
+        log.warn("Content-Type 不支持：{}", e.getMessage());
+        return Result.error(BAD_REQUEST.getCode(), "请求内容类型不支持");
+    }
+
+    /**
+     * 处理请求体不可解析异常
+     *
+     * @param e 请求体不可读异常
+     * @return 统一响应
+     */
+    @ExceptionHandler(HttpMessageNotReadableException.class)
+    public Result<Void> handleHttpMessageNotReadable(HttpMessageNotReadableException e) {
+        log.warn("请求体解析失败：{}", e.getMessage());
+        return Result.error(BAD_REQUEST.getCode(), "请求体格式错误");
+    }
+
+    /**
+     * 处理缺少必填请求参数异常
+     *
+     * @param e 缺少请求参数异常
+     * @return 统一响应
+     */
+    @ExceptionHandler(MissingServletRequestParameterException.class)
+    public Result<Void> handleMissingServletRequestParameter(MissingServletRequestParameterException e) {
+        log.warn("缺少必填参数：{}", e.getParameterName());
+        return Result.error(BAD_REQUEST.getCode(), "缺少必填参数：" + e.getParameterName());
+    }
+
+    /**
+     * 处理请求方法不支持异常
+     *
+     * @param e 请求方法不支持异常
+     * @return 统一响应
+     */
+    @ExceptionHandler(HttpRequestMethodNotSupportedException.class)
+    public Result<Void> handleHttpRequestMethodNotSupported(HttpRequestMethodNotSupportedException e) {
+        log.warn("请求方法不支持：{}", e.getMethod());
+        return Result.error(BAD_REQUEST.getCode(), "请求方法不支持");
     }
 
     /**
