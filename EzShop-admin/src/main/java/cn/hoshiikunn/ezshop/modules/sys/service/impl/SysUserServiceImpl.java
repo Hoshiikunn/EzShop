@@ -146,7 +146,6 @@ public class SysUserServiceImpl extends BaseServiceImpl<SysUserDao, SysUserEntit
         // 处理空串 统一为null
         userEntity.setMobile(StrUtil.blankToDefault(userEntity.getMobile(), null));
         userEntity.setEmail(StrUtil.blankToDefault(userEntity.getEmail(), null));
-        userEntity.setAvatarKey(StrUtil.blankToDefault(userEntity.getAvatarKey(), null));
         // 填充字段与随机初始密码
         userEntity.setIsSuperAdmin(NOT_SUPER_ADMIN.getValue());
         userEntity.setStatus(ENABLE.getValue());
@@ -193,7 +192,6 @@ public class SysUserServiceImpl extends BaseServiceImpl<SysUserDao, SysUserEntit
         updateEntity.setGender(dto.getGender());
         updateEntity.setMobile(StrUtil.blankToDefault(dto.getMobile(), null));
         updateEntity.setEmail(StrUtil.blankToDefault(dto.getEmail(), null));
-        updateEntity.setAvatarKey(StrUtil.blankToDefault(dto.getAvatarKey(), null));
 
         boolean updated = this.updateById(updateEntity);
         if (!updated) {
@@ -201,12 +199,6 @@ public class SysUserServiceImpl extends BaseServiceImpl<SysUserDao, SysUserEntit
         }
         // 保存角色
         userRoleService.saveOrUpdate(userEntity.getId(), dto.getRoleIds());
-
-        // 头像被更换 旧头像标记为待清理
-        String oldAvatarKey = userEntity.getAvatarKey();
-        if (StrUtil.isNotBlank(oldAvatarKey) && !StrUtil.equals(oldAvatarKey, updateEntity.getAvatarKey())) {
-            ossFileRecorder.markPendingClean(oldAvatarKey);
-        }
     }
 
     @Override
