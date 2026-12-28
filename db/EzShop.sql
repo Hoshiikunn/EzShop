@@ -1,8 +1,12 @@
 /*==============================================================*/
 /* DBMS name:      MySQL 5.0                                    */
-/* Created on:     2026/12/15 22:16:41                          */
+/* Created on:     2026/12/28 16:02:31                          */
 /*==============================================================*/
 
+
+drop index uk_openid on app_member;
+
+drop table if exists app_member;
 
 drop index idx_create_time on sys_login_log;
 
@@ -53,6 +57,34 @@ drop index idx_role_id on sys_user_role;
 drop index uk_user_role on sys_user_role;
 
 drop table if exists sys_user_role;
+
+/*==============================================================*/
+/* Table: app_member                                            */
+/*==============================================================*/
+create table app_member
+(
+   id                   bigint not null comment '会员ID',
+   openid               varchar(64) not null comment '微信openid',
+   unionid              varchar(64) comment '微信unionid',
+   nickname             varchar(50) comment '昵称',
+   avatar_key           varchar(255) comment '头像对象键',
+   status               tinyint not null comment '状态 0-禁用 1-启用',
+   last_login_ip        varchar(45) comment '最后登录IP地址',
+   last_login_time      datetime comment '最后登录时间',
+   create_time          datetime comment '创建时间',
+   update_time          datetime comment '更新时间',
+   primary key (id)
+);
+
+alter table app_member comment '前台会员表';
+
+/*==============================================================*/
+/* Index: uk_openid                                             */
+/*==============================================================*/
+create unique index uk_openid on app_member
+(
+   openid
+);
 
 /*==============================================================*/
 /* Table: sys_login_log                                         */

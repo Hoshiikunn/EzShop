@@ -13,6 +13,7 @@
     <modules>
         <module>EzShop-admin</module>
         <module>EzShop-common</module>
+        <module>EzShop-app</module>
     </modules>
 
     <!-- SpringBoot版本 -->
