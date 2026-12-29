@@ -56,6 +56,10 @@ spring:
   main:
     allow-bean-definition-overriding: false
 
+  # AOP 强制 CGLIB 代理（OssConfigProvider 等具体类注入需要）
+  aop:
+    proxy-target-class: true
+
 # Swagger 接口文档配置
 knife4j:
   enable: false

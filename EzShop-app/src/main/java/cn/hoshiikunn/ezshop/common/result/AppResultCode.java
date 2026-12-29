@@ -9,7 +9,7 @@ import lombok.Getter;
  *
  * <h5>模块号段登记</h5>
  * <ul>
- *     <li>106 - 会员模块</li>
+ *     <li>201 - 会员模块</li>
  * </ul>
  *
  * @author Hoshiikunn 2026-12-28
@@ -18,9 +18,9 @@ import lombok.Getter;
 @AllArgsConstructor
 public enum AppResultCode implements IResultCode {
 
-    // ==================== 会员模块 - 106 ====================
-    WECHAT_LOGIN_FAILED(106001, "微信登录失败，请重试"),
-    MEMBER_DISABLED(106002, "账号已被禁用"),
+    // ==================== 会员模块 - 201 ====================
+    WECHAT_LOGIN_FAILED(201001, "微信登录失败，请重试"),
+    MEMBER_DISABLED(201002, "账号已被禁用"),
 
     ;
 

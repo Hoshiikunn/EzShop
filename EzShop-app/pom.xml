@@ -97,6 +97,13 @@
             <version>${revision}</version>
             <scope>compile</scope>
         </dependency>
+        <!-- OSS 存储模块 -->
+        <dependency>
+            <groupId>cn.hoshiikunn.ezshop</groupId>
+            <artifactId>EzShop-oss</artifactId>
+            <version>${revision}</version>
+            <scope>compile</scope>
+        </dependency>
         <!-- jasypt 配置加密 -->
         <dependency>
             <groupId>com.github.ulisesbocchio</groupId>

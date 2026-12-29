@@ -142,7 +142,7 @@ public class AppMemberLoginTest {
 
         BusinessException e = assertThrows(BusinessException.class, () -> service.login("code", request));
 
-        assertEquals(106002, e.getCode());
+        assertEquals(201002, e.getCode());
         verify(appTokenService, never()).issueToken(any());
     }
 }
