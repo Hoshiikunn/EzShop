@@ -14,6 +14,7 @@
         <module>EzShop-admin</module>
         <module>EzShop-common</module>
         <module>EzShop-app</module>
+        <module>EzShop-oss</module>
     </modules>
 
     <!-- SpringBoot版本 -->
