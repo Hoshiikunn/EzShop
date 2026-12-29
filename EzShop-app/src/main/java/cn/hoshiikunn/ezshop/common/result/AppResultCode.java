@@ -21,6 +21,7 @@ public enum AppResultCode implements IResultCode {
     // ==================== 会员模块 - 201 ====================
     WECHAT_LOGIN_FAILED(201001, "微信登录失败，请重试"),
     MEMBER_DISABLED(201002, "账号已被禁用"),
+    MEMBER_NOT_FOUND(201003, "会员不存在"),
 
     ;
 

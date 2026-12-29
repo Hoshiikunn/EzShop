@@ -19,7 +19,13 @@ public enum OssSceneEnum {
      * 头像
      */
     AVATAR(OssMediaTypeEnum.IMAGE, "internal", "admin/avatar",
-            DataSize.ofMegabytes(2), "头像", "jpg", "jpeg", "png");
+            DataSize.ofMegabytes(2), "头像", "jpg", "jpeg", "png"),
+
+    /**
+     * 会员头像
+     */
+    MEMBER_AVATAR(OssMediaTypeEnum.IMAGE, "internal", "app/member/avatar",
+            DataSize.ofMegabytes(2), "会员头像", "jpg", "jpeg", "png");
 
     /**
      * 介质类型
