@@ -25,8 +25,8 @@ import org.springframework.test.util.ReflectionTestUtils;
 
 import java.util.Map;
 
-import static cn.hoshiikunn.ezshop.common.result.AdminResultCode.OSS_CONFIG_NOT_EXIST;
-import static cn.hoshiikunn.ezshop.common.result.AdminResultCode.OSS_PROVIDER_NOT_SUPPORTED;
+import static cn.hoshiikunn.ezshop.oss.result.OssResultCode.OSS_CONFIG_NOT_EXIST;
+import static cn.hoshiikunn.ezshop.oss.result.OssResultCode.OSS_PROVIDER_NOT_SUPPORTED;
 import static org.junit.jupiter.api.Assertions.*;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.Mockito.*;

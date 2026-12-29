@@ -26,7 +26,7 @@ import org.springframework.test.util.ReflectionTestUtils;
 
 import java.util.Arrays;
 
-import static cn.hoshiikunn.ezshop.common.result.AdminResultCode.OSS_CONFIG_NOT_EXIST;
+import static cn.hoshiikunn.ezshop.oss.result.OssResultCode.OSS_CONFIG_NOT_EXIST;
 import static cn.hoshiikunn.ezshop.modules.sys.enums.SysOssFileStatusEnum.PENDING_CLEAN;
 import static cn.hoshiikunn.ezshop.result.ResultCode.INTERNAL_SERVER_ERROR;
 import static org.junit.jupiter.api.Assertions.assertEquals;

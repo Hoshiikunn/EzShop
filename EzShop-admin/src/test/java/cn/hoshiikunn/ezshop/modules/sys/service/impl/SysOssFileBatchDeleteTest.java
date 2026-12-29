@@ -29,7 +29,7 @@ import java.util.Collections;
 import java.util.HashSet;
 import java.util.Set;
 
-import static cn.hoshiikunn.ezshop.common.result.AdminResultCode.OSS_FILE_NOT_FOUND;
+import static cn.hoshiikunn.ezshop.oss.result.OssResultCode.OSS_FILE_NOT_FOUND;
 import static cn.hoshiikunn.ezshop.modules.sys.enums.SysOssFileStatusEnum.PENDING_CLEAN;
 import static cn.hoshiikunn.ezshop.modules.sys.enums.SysOssFileStatusEnum.USED;
 import static org.junit.jupiter.api.Assertions.*;
