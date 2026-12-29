@@ -1,8 +1,6 @@
 package cn.hoshiikunn.ezshop.modules.sys.service.impl;
 
 import cn.hoshiikunn.ezshop.exception.BusinessException;
-import cn.hoshiikunn.ezshop.modules.sys.dao.SysOssFileDao;
-import cn.hoshiikunn.ezshop.modules.sys.entity.SysOssFileEntity;
 import cn.hoshiikunn.ezshop.modules.sys.service.SysUserService;
 import cn.hoshiikunn.ezshop.modules.sys.vo.oss.SysOssFileCleanVO;
 import cn.hoshiikunn.ezshop.oss.OssClientConfig;
@@ -11,6 +9,8 @@ import cn.hoshiikunn.ezshop.oss.OssProviderEnum;
 import cn.hoshiikunn.ezshop.oss.OssUploadService;
 import cn.hoshiikunn.ezshop.oss.client.OssStorageClient;
 import cn.hoshiikunn.ezshop.oss.client.OssStorageClientRegistry;
+import cn.hoshiikunn.ezshop.oss.dao.OssFileDao;
+import cn.hoshiikunn.ezshop.oss.entity.OssFileEntity;
 import com.baomidou.mybatisplus.core.MybatisConfiguration;
 import com.baomidou.mybatisplus.core.metadata.TableInfoHelper;
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
@@ -27,7 +27,7 @@ import org.springframework.test.util.ReflectionTestUtils;
 
 import java.util.Arrays;
 
-import static cn.hoshiikunn.ezshop.modules.sys.enums.SysOssFileStatusEnum.PENDING_CLEAN;
+import static cn.hoshiikunn.ezshop.oss.OssFileStatusEnum.PENDING_CLEAN;
 import static cn.hoshiikunn.ezshop.result.ResultCode.INTERNAL_SERVER_ERROR;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.mockito.ArgumentMatchers.any;
@@ -65,7 +65,7 @@ public class SysOssFileCleanManualTest {
     private OssStorageClient storageClient;
 
     @Mock
-    private SysOssFileDao dao;
+    private OssFileDao dao;
 
     private SysOssFileServiceImpl service;
 
@@ -75,10 +75,10 @@ public class SysOssFileCleanManualTest {
         // baseMapper 由 MP 运行时注入，单测中手动塞 mock
         ReflectionTestUtils.setField(service, "baseMapper", dao);
         // lambdaQuery 会解析实体类，运行时依赖真实的 Mapper 代理，单测中直接指定
-        ReflectionTestUtils.setField(service, "entityClass", SysOssFileEntity.class);
+        ReflectionTestUtils.setField(service, "entityClass", OssFileEntity.class);
         // lambdaQuery 依赖 MP 实体元数据，纯单测没有启动流程时需手动注册
         TableInfoHelper.initTableInfo(new MapperBuilderAssistant(new MybatisConfiguration(), ""),
-                SysOssFileEntity.class);
+                OssFileEntity.class);
     }
 
     @Test
@@ -170,8 +170,8 @@ public class SysOssFileCleanManualTest {
     /**
      * 构造一条待清理的文件记录
      */
-    private SysOssFileEntity file(Long id, String objectKey) {
-        SysOssFileEntity file = new SysOssFileEntity();
+    private OssFileEntity file(Long id, String objectKey) {
+        OssFileEntity file = new OssFileEntity();
         file.setId(id);
         file.setConfigKey(CONFIG_KEY);
         file.setObjectKey(objectKey);
@@ -183,8 +183,8 @@ public class SysOssFileCleanManualTest {
      * 构造一页查询结果
      */
     @SafeVarargs
-    private static Page<SysOssFileEntity> page(SysOssFileEntity... files) {
-        Page<SysOssFileEntity> page = new Page<>(1, 500, false);
+    private static Page<OssFileEntity> page(OssFileEntity... files) {
+        Page<OssFileEntity> page = new Page<>(1, 500, false);
         page.setRecords(Arrays.asList(files));
         return page;
     }

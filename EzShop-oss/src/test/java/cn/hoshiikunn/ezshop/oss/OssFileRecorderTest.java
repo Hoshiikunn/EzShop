@@ -1,8 +1,7 @@
-package cn.hoshiikunn.ezshop.modules.sys.oss;
+package cn.hoshiikunn.ezshop.oss;
 
-import cn.hoshiikunn.ezshop.modules.sys.dao.SysOssFileDao;
-import cn.hoshiikunn.ezshop.modules.sys.entity.SysOssFileEntity;
-import cn.hoshiikunn.ezshop.oss.OssSceneEnum;
+import cn.hoshiikunn.ezshop.oss.dao.OssFileDao;
+import cn.hoshiikunn.ezshop.oss.entity.OssFileEntity;
 import com.baomidou.mybatisplus.core.MybatisConfiguration;
 import com.baomidou.mybatisplus.core.conditions.Wrapper;
 import com.baomidou.mybatisplus.core.conditions.update.LambdaUpdateWrapper;
@@ -24,8 +23,8 @@ import java.util.Collections;
 import java.util.HashSet;
 import java.util.Map;
 
-import static cn.hoshiikunn.ezshop.modules.sys.enums.SysOssFileStatusEnum.PENDING_CLEAN;
-import static cn.hoshiikunn.ezshop.modules.sys.enums.SysOssFileStatusEnum.USED;
+import static cn.hoshiikunn.ezshop.oss.OssFileStatusEnum.PENDING_CLEAN;
+import static cn.hoshiikunn.ezshop.oss.OssFileStatusEnum.USED;
 import static org.junit.jupiter.api.Assertions.*;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.isNull;
@@ -39,7 +38,7 @@ import static org.mockito.Mockito.*;
 @DisplayName("OSS文件登记")
 @ExtendWith(MockitoExtension.class)
 @MockitoSettings(strictness = Strictness.STRICT_STUBS)
-public class SysOssFileRecorderTest {
+public class OssFileRecorderTest {
 
     /**
      * 对象键
@@ -47,19 +46,19 @@ public class SysOssFileRecorderTest {
     private static final String OBJECT_KEY = "ezshop/admin/avatar/2026/12/15/0123456789abcdef.jpg";
 
     @Mock
-    private SysOssFileDao ossFileDao;
+    private OssFileDao ossFileDao;
 
     @Captor
-    private ArgumentCaptor<Wrapper<SysOssFileEntity>> wrapperCaptor;
+    private ArgumentCaptor<Wrapper<OssFileEntity>> wrapperCaptor;
 
-    private SysOssFileRecorder recorder;
+    private OssFileRecorder recorder;
 
     @BeforeEach
     void setUp() {
-        recorder = new SysOssFileRecorder(ossFileDao);
+        recorder = new OssFileRecorder(ossFileDao);
         // lambdaQuery 依赖 MP 实体元数据，纯单测没有启动流程时需手动注册
         TableInfoHelper.initTableInfo(new MapperBuilderAssistant(new MybatisConfiguration(), ""),
-                SysOssFileEntity.class);
+                OssFileEntity.class);
     }
 
     @Test
@@ -67,9 +66,9 @@ public class SysOssFileRecorderTest {
     void shouldRegisterAsUsedWithSceneInfo() {
         recorder.registerUsed(OssSceneEnum.AVATAR, OBJECT_KEY, 2048L);
 
-        ArgumentCaptor<SysOssFileEntity> entityCaptor = ArgumentCaptor.forClass(SysOssFileEntity.class);
+        ArgumentCaptor<OssFileEntity> entityCaptor = ArgumentCaptor.forClass(OssFileEntity.class);
         verify(ossFileDao).insert(entityCaptor.capture());
-        SysOssFileEntity entity = entityCaptor.getValue();
+        OssFileEntity entity = entityCaptor.getValue();
         assertEquals(OssSceneEnum.AVATAR.getConfigKey(), entity.getConfigKey());
         assertEquals(OssSceneEnum.AVATAR.name(), entity.getScene());
         assertEquals(OBJECT_KEY, entity.getObjectKey());
@@ -88,8 +87,8 @@ public class SysOssFileRecorderTest {
         assertTrue(recorder.markPendingClean(OBJECT_KEY));
 
         verify(ossFileDao).update(isNull(), wrapperCaptor.capture());
-        LambdaUpdateWrapper<SysOssFileEntity> wrapper =
-                (LambdaUpdateWrapper<SysOssFileEntity>) wrapperCaptor.getValue();
+        LambdaUpdateWrapper<OssFileEntity> wrapper =
+                (LambdaUpdateWrapper<OssFileEntity>) wrapperCaptor.getValue();
         // 只更新状态列
         assertTrue(wrapper.getSqlSet().contains("status"), wrapper.getSqlSet());
         assertFalse(wrapper.getSqlSet().contains("update_time"), wrapper.getSqlSet());
@@ -125,8 +124,8 @@ public class SysOssFileRecorderTest {
         recorder.markPendingClean(new HashSet<>(Arrays.asList("admin/avatar/a.jpg", "admin/avatar/b.jpg")));
 
         verify(ossFileDao).update(isNull(), wrapperCaptor.capture());
-        LambdaUpdateWrapper<SysOssFileEntity> wrapper =
-                (LambdaUpdateWrapper<SysOssFileEntity>) wrapperCaptor.getValue();
+        LambdaUpdateWrapper<OssFileEntity> wrapper =
+                (LambdaUpdateWrapper<OssFileEntity>) wrapperCaptor.getValue();
         // 生成条件片段后 条件中的参数才会登记
         assertTrue(wrapper.getSqlSegment().contains("object_key"), wrapper.getSqlSegment());
         Map<String, Object> params = wrapper.getParamNameValuePairs();

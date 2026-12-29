@@ -5,9 +5,9 @@ import cn.hoshiikunn.ezshop.modules.security.token.TokenService;
 import cn.hoshiikunn.ezshop.modules.sys.dao.SysUserDao;
 import cn.hoshiikunn.ezshop.modules.sys.dto.user.SysUserDTO;
 import cn.hoshiikunn.ezshop.modules.sys.entity.SysUserEntity;
-import cn.hoshiikunn.ezshop.modules.sys.oss.SysOssFileRecorder;
 import cn.hoshiikunn.ezshop.modules.sys.service.SysUserRoleService;
 import cn.hoshiikunn.ezshop.modules.sys.vo.user.SysUserInitVO;
+import cn.hoshiikunn.ezshop.oss.OssFileRecorder;
 import cn.hoshiikunn.ezshop.oss.OssUploadService;
 import cn.hutool.crypto.digest.BCrypt;
 import com.baomidou.mybatisplus.core.MybatisConfiguration;
@@ -55,7 +55,7 @@ public class SysUserAddTest {
     private OssUploadService ossUploadService;
 
     @Mock
-    private SysOssFileRecorder ossFileRecorder;
+    private OssFileRecorder ossFileRecorder;
 
     @Mock
     private SysUserDao userDao;

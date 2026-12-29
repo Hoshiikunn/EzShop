@@ -1,4 +1,4 @@
-package cn.hoshiikunn.ezshop.modules.sys.enums;
+package cn.hoshiikunn.ezshop.oss;
 
 import lombok.AllArgsConstructor;
 import lombok.Getter;
@@ -10,7 +10,7 @@ import lombok.Getter;
  */
 @Getter
 @AllArgsConstructor
-public enum SysOssFileStatusEnum {
+public enum OssFileStatusEnum {
 
     /**
      * 已使用

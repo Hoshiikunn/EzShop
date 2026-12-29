@@ -1,4 +1,4 @@
-package cn.hoshiikunn.ezshop.modules.sys.entity;
+package cn.hoshiikunn.ezshop.oss.entity;
 
 import cn.hoshiikunn.ezshop.base.BaseEntity;
 import com.baomidou.mybatisplus.annotation.TableName;
@@ -13,7 +13,7 @@ import lombok.EqualsAndHashCode;
 @Data
 @EqualsAndHashCode(callSuper = true)
 @TableName("sys_oss_file")
-public class SysOssFileEntity extends BaseEntity {
+public class OssFileEntity extends BaseEntity {
 
     /**
      * 配置键

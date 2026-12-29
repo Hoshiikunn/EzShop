@@ -10,7 +10,6 @@ import cn.hoshiikunn.ezshop.modules.sys.dto.user.SysUserPageDTO;
 import cn.hoshiikunn.ezshop.modules.sys.dto.user.SysUserStatusDTO;
 import cn.hoshiikunn.ezshop.modules.sys.entity.SysRoleEntity;
 import cn.hoshiikunn.ezshop.modules.sys.entity.SysUserEntity;
-import cn.hoshiikunn.ezshop.modules.sys.oss.SysOssFileRecorder;
 import cn.hoshiikunn.ezshop.modules.sys.service.SysUserRoleService;
 import cn.hoshiikunn.ezshop.modules.sys.service.SysUserService;
 import cn.hoshiikunn.ezshop.modules.sys.vo.role.SysRoleBriefVO;
@@ -18,6 +17,7 @@ import cn.hoshiikunn.ezshop.modules.sys.vo.user.SysUserInfoVO;
 import cn.hoshiikunn.ezshop.modules.sys.vo.user.SysUserInitVO;
 import cn.hoshiikunn.ezshop.modules.sys.vo.user.SysUserPageVO;
 import cn.hoshiikunn.ezshop.modules.sys.vo.user.SysUserResetPasswordVO;
+import cn.hoshiikunn.ezshop.oss.OssFileRecorder;
 import cn.hoshiikunn.ezshop.oss.OssUploadService;
 import cn.hutool.core.bean.BeanUtil;
 import cn.hutool.core.util.RandomUtil;
@@ -53,7 +53,7 @@ public class SysUserServiceImpl extends BaseServiceImpl<SysUserDao, SysUserEntit
     private final TokenService tokenService;
     private final SysUserRoleService userRoleService;
     private final OssUploadService ossUploadService;
-    private final SysOssFileRecorder ossFileRecorder;
+    private final OssFileRecorder ossFileRecorder;
 
     /**
      * 重置密码长度

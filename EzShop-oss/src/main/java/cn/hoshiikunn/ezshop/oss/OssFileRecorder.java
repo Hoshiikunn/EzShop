@@ -1,8 +1,7 @@
-package cn.hoshiikunn.ezshop.modules.sys.oss;
+package cn.hoshiikunn.ezshop.oss;
 
-import cn.hoshiikunn.ezshop.modules.sys.dao.SysOssFileDao;
-import cn.hoshiikunn.ezshop.modules.sys.entity.SysOssFileEntity;
-import cn.hoshiikunn.ezshop.oss.OssSceneEnum;
+import cn.hoshiikunn.ezshop.oss.dao.OssFileDao;
+import cn.hoshiikunn.ezshop.oss.entity.OssFileEntity;
 import cn.hutool.core.text.StrPool;
 import cn.hutool.core.util.StrUtil;
 import com.baomidou.mybatisplus.core.toolkit.Wrappers;
@@ -11,8 +10,8 @@ import org.springframework.stereotype.Component;
 
 import java.util.Collection;
 
-import static cn.hoshiikunn.ezshop.modules.sys.enums.SysOssFileStatusEnum.PENDING_CLEAN;
-import static cn.hoshiikunn.ezshop.modules.sys.enums.SysOssFileStatusEnum.USED;
+import static cn.hoshiikunn.ezshop.oss.OssFileStatusEnum.PENDING_CLEAN;
+import static cn.hoshiikunn.ezshop.oss.OssFileStatusEnum.USED;
 
 /**
  * OSS文件记录器
@@ -21,9 +20,9 @@ import static cn.hoshiikunn.ezshop.modules.sys.enums.SysOssFileStatusEnum.USED;
  */
 @Component
 @RequiredArgsConstructor
-public class SysOssFileRecorder {
+public class OssFileRecorder {
 
-    private final SysOssFileDao ossFileDao;
+    private final OssFileDao ossFileDao;
 
     /**
      * 登记已被业务数据使用的文件
@@ -33,7 +32,7 @@ public class SysOssFileRecorder {
      * @param size      文件大小
      */
     public void registerUsed(OssSceneEnum scene, String objectKey, long size) {
-        SysOssFileEntity entity = new SysOssFileEntity();
+        OssFileEntity entity = new OssFileEntity();
         entity.setConfigKey(scene.getConfigKey());
         entity.setScene(scene.name());
         entity.setObjectKey(objectKey);
@@ -53,10 +52,10 @@ public class SysOssFileRecorder {
      */
     public boolean markPendingClean(String objectKey) {
         // 仅已使用的记录会被标记
-        int updated = ossFileDao.update(null, Wrappers.<SysOssFileEntity>lambdaUpdate()
-                .eq(SysOssFileEntity::getObjectKey, objectKey)
-                .eq(SysOssFileEntity::getStatus, USED.getValue())
-                .set(SysOssFileEntity::getStatus, PENDING_CLEAN.getValue()));
+        int updated = ossFileDao.update(null, Wrappers.<OssFileEntity>lambdaUpdate()
+                .eq(OssFileEntity::getObjectKey, objectKey)
+                .eq(OssFileEntity::getStatus, USED.getValue())
+                .set(OssFileEntity::getStatus, PENDING_CLEAN.getValue()));
         return updated > 0;
     }
 
@@ -69,9 +68,9 @@ public class SysOssFileRecorder {
         if (objectKeys == null || objectKeys.isEmpty()) {
             return;
         }
-        ossFileDao.update(null, Wrappers.<SysOssFileEntity>lambdaUpdate()
-                .in(SysOssFileEntity::getObjectKey, objectKeys)
-                .eq(SysOssFileEntity::getStatus, USED.getValue())
-                .set(SysOssFileEntity::getStatus, PENDING_CLEAN.getValue()));
+        ossFileDao.update(null, Wrappers.<OssFileEntity>lambdaUpdate()
+                .in(OssFileEntity::getObjectKey, objectKeys)
+                .eq(OssFileEntity::getStatus, USED.getValue())
+                .set(OssFileEntity::getStatus, PENDING_CLEAN.getValue()));
     }
 }

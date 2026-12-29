@@ -1,12 +1,12 @@
 package cn.hoshiikunn.ezshop.modules.sys.service.impl;
 
 import cn.hoshiikunn.ezshop.exception.BusinessException;
-import cn.hoshiikunn.ezshop.modules.sys.dao.SysOssFileDao;
-import cn.hoshiikunn.ezshop.modules.sys.entity.SysOssFileEntity;
 import cn.hoshiikunn.ezshop.modules.sys.service.SysUserService;
 import cn.hoshiikunn.ezshop.oss.OssConfigProvider;
 import cn.hoshiikunn.ezshop.oss.OssUploadService;
 import cn.hoshiikunn.ezshop.oss.client.OssStorageClientRegistry;
+import cn.hoshiikunn.ezshop.oss.dao.OssFileDao;
+import cn.hoshiikunn.ezshop.oss.entity.OssFileEntity;
 import com.baomidou.mybatisplus.core.MybatisConfiguration;
 import com.baomidou.mybatisplus.core.conditions.Wrapper;
 import com.baomidou.mybatisplus.core.conditions.update.LambdaUpdateWrapper;
@@ -30,8 +30,8 @@ import java.util.HashSet;
 import java.util.Set;
 
 import static cn.hoshiikunn.ezshop.oss.result.OssResultCode.OSS_FILE_NOT_FOUND;
-import static cn.hoshiikunn.ezshop.modules.sys.enums.SysOssFileStatusEnum.PENDING_CLEAN;
-import static cn.hoshiikunn.ezshop.modules.sys.enums.SysOssFileStatusEnum.USED;
+import static cn.hoshiikunn.ezshop.oss.OssFileStatusEnum.PENDING_CLEAN;
+import static cn.hoshiikunn.ezshop.oss.OssFileStatusEnum.USED;
 import static org.junit.jupiter.api.Assertions.*;
 import static org.mockito.ArgumentMatchers.*;
 import static org.mockito.Mockito.*;
@@ -59,10 +59,10 @@ public class SysOssFileBatchDeleteTest {
     private OssUploadService ossUploadService;
 
     @Mock
-    private SysOssFileDao dao;
+    private OssFileDao dao;
 
     @Captor
-    private ArgumentCaptor<Wrapper<SysOssFileEntity>> wrapperCaptor;
+    private ArgumentCaptor<Wrapper<OssFileEntity>> wrapperCaptor;
 
     private SysOssFileServiceImpl service;
 
@@ -73,10 +73,10 @@ public class SysOssFileBatchDeleteTest {
         // baseMapper 由 MP 运行时注入，单测中手动塞 mock
         ReflectionTestUtils.setField(service, "baseMapper", dao);
         // lambdaQuery 会解析实体类，运行时依赖真实的 Mapper 代理，单测中直接指定
-        ReflectionTestUtils.setField(service, "entityClass", SysOssFileEntity.class);
+        ReflectionTestUtils.setField(service, "entityClass", OssFileEntity.class);
         // lambda wrapper 依赖 MP 实体元数据，纯单测没有启动流程时需手动注册
         TableInfoHelper.initTableInfo(new MapperBuilderAssistant(new MybatisConfiguration(), ""),
-                SysOssFileEntity.class);
+                OssFileEntity.class);
     }
 
     @Test
@@ -118,8 +118,8 @@ public class SysOssFileBatchDeleteTest {
         service.batchDeleteFiles(ids);
 
         verify(dao).update(isNull(), wrapperCaptor.capture());
-        LambdaUpdateWrapper<SysOssFileEntity> wrapper =
-                (LambdaUpdateWrapper<SysOssFileEntity>) wrapperCaptor.getValue();
+        LambdaUpdateWrapper<OssFileEntity> wrapper =
+                (LambdaUpdateWrapper<OssFileEntity>) wrapperCaptor.getValue();
         assertNull(wrapper.getEntity(), "wrapper-only 更新不触发审计字段填充");
         String sqlSet = wrapper.getSqlSet();
         assertTrue(sqlSet.contains("status"), sqlSet);
@@ -158,8 +158,8 @@ public class SysOssFileBatchDeleteTest {
     /**
      * 构造一条文件记录
      */
-    private SysOssFileEntity file(Long id, Integer status) {
-        SysOssFileEntity file = new SysOssFileEntity();
+    private OssFileEntity file(Long id, Integer status) {
+        OssFileEntity file = new OssFileEntity();
         file.setId(id);
         file.setStatus(status);
         return file;
