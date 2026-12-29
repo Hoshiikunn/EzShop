@@ -75,7 +75,39 @@ app:
     secret: ezshop-app-dev-token-secret-change-me
     expire: 8h
 
-# 微信小程序配置 (填入真实 appid/secret)
+# 微信小程序配置
 wechat:
-  appid: wx-appid-placeholder
-  secret: wx-secret-placeholder
+  appid: wx7b66b43c6e158a75
+  secret: 4ed8f60af097461b50053a56ba6662e4
+
+# OSS 配置
+oss:
+  # 签名 URL 有效期
+  url-expire: 1h
+  # 上传约束
+  upload-constraint:
+    image:
+      # 最大支持的文件大小
+      max-size: 10MB
+      # 允许的类型
+      allowed-types: jpg,jpeg,png,gif,webp
+    audio:
+      max-size: 50MB
+      # 最大持续时间
+      max-duration: 600s
+      allowed-types: mp3,wav,aac
+    video:
+      max-size: 500MB
+      max-duration: 30m
+      allowed-types: mp4,mov,avi
+
+# 凭证加解密口令
+jasypt:
+  encryptor:
+    password: dev-zt7Qm2Vx
+    algorithm: PBEWITHHMACSHA512ANDAES_256
+    key-obtention-iterations: 1000
+    pool-size: 1
+    salt-generator-classname: org.jasypt.salt.RandomSaltGenerator
+    iv-generator-classname: org.jasypt.iv.RandomIvGenerator
+    string-output-type: base64

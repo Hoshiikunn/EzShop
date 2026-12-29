@@ -13,7 +13,6 @@ import cn.hoshiikunn.ezshop.modules.sys.vo.oss.SysOssConfigInfoVO;
 import cn.hoshiikunn.ezshop.modules.sys.vo.oss.SysOssConfigListVO;
 import cn.hoshiikunn.ezshop.oss.OssCheckResult;
 import cn.hoshiikunn.ezshop.oss.OssClientConfig;
-import cn.hoshiikunn.ezshop.oss.OssConfigProvider;
 import cn.hoshiikunn.ezshop.oss.OssProviderEnum;
 import cn.hoshiikunn.ezshop.oss.client.OssStorageClient;
 import cn.hoshiikunn.ezshop.oss.client.OssStorageClientRegistry;
@@ -28,7 +27,7 @@ import org.springframework.stereotype.Service;
 import java.util.List;
 
 import static cn.hoshiikunn.ezshop.common.enums.CommonStatusEnum.ENABLE;
-import static cn.hoshiikunn.ezshop.common.result.AdminResultCode.*;
+import static cn.hoshiikunn.ezshop.oss.result.OssResultCode.*;
 
 /**
  * OSS配置 业务实现类
@@ -38,7 +37,7 @@ import static cn.hoshiikunn.ezshop.common.result.AdminResultCode.*;
 @Service
 @RequiredArgsConstructor
 public class SysOssConfigServiceImpl extends BaseServiceImpl<SysOssConfigDao, SysOssConfigEntity>
-        implements SysOssConfigService, OssConfigProvider {
+        implements SysOssConfigService {
 
     private final StringEncryptor stringEncryptor;
     private final OssStorageClientRegistry ossStorageClientRegistry;
@@ -270,40 +269,6 @@ public class SysOssConfigServiceImpl extends BaseServiceImpl<SysOssConfigDao, Sy
         return credential.substring(0, CREDENTIAL_VISIBLE_PREFIX)
                 + CREDENTIAL_MASK
                 + credential.substring(credential.length() - CREDENTIAL_VISIBLE_SUFFIX);
-    }
-
-    @Override
-    public OssClientConfig getConfig(String configKey) {
-        // 按配置键取配置 不校验启用状态
-        return toClientConfig(getEntityByKey(configKey));
-    }
-
-    @Override
-    public OssClientConfig getEnabledConfig(String configKey) {
-        // 取配置并校验启用状态
-        SysOssConfigEntity config = getEntityByKey(configKey);
-        if (!ENABLE.getValue().equals(config.getStatus())) {
-            throw new BusinessException(OSS_CONFIG_DISABLED);
-        }
-
-        return toClientConfig(config);
-    }
-
-    /**
-     * 按配置键取配置实体
-     *
-     * @param configKey 配置键
-     * @return 配置实体
-     */
-    private SysOssConfigEntity getEntityByKey(String configKey) {
-        SysOssConfigEntity config = this.lambdaQuery()
-                .eq(SysOssConfigEntity::getConfigKey, configKey)
-                .one();
-        if (config == null) {
-            throw new BusinessException(OSS_CONFIG_NOT_EXIST, "OSS配置「" + configKey + "」不存在");
-        }
-
-        return config;
     }
 
     /**

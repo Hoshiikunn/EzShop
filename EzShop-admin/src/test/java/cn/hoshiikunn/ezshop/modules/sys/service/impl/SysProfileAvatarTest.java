@@ -22,8 +22,8 @@ import org.mockito.quality.Strictness;
 import org.springframework.mock.web.MockMultipartFile;
 import org.springframework.web.multipart.MultipartFile;
 
-import static cn.hoshiikunn.ezshop.common.result.AdminResultCode.OSS_CONFIG_DISABLED;
-import static cn.hoshiikunn.ezshop.common.result.AdminResultCode.OSS_CONFIG_NOT_EXIST;
+import static cn.hoshiikunn.ezshop.oss.result.OssResultCode.OSS_CONFIG_DISABLED;
+import static cn.hoshiikunn.ezshop.oss.result.OssResultCode.OSS_CONFIG_NOT_EXIST;
 import static cn.hoshiikunn.ezshop.common.result.AdminResultCode.USER_NOT_FOUND;
 import static cn.hoshiikunn.ezshop.oss.OssSceneEnum.AVATAR;
 import static cn.hoshiikunn.ezshop.result.ResultCode.BAD_REQUEST;

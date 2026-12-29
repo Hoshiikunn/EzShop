@@ -13,7 +13,6 @@ import lombok.Getter;
  *     <li>102 - 用户模块 </li>
  *     <li>103 - 角色模块 </li>
  *     <li>104 - 菜单模块 </li>
- *     <li>105 - OSS模块 </li>
  * </ul>
  *
  * @author Hoshiikunn 2026-11-03
@@ -71,16 +70,6 @@ public enum AdminResultCode implements IResultCode {
     MENU_VISIBLE_NOT_ALLOWED(104014, "菜单不可设置可见性"),
     MENU_OPEN_STYLE_NOT_ALLOWED(104015, "菜单不可设置打开方式"),
     MENU_ICON_NOT_ALLOWED(104016, "菜单不可设置图标"),
-
-    // ==================== OSS模块 - 105 ====================
-    OSS_CONFIG_NOT_EXIST(105003, "OSS配置不存在"),
-    OSS_CONFIG_KEY_EXISTS(105004, "OSS配置键已存在"),
-    OSS_CREDENTIAL_REQUIRED(105005, "请至少填写一项要更换的凭证"),
-    OSS_PROVIDER_NOT_SUPPORTED(105006, "OSS服务商暂不支持"),
-    OSS_CONFIG_DISABLED(105007, "OSS配置已禁用"),
-    OSS_CONFIG_CHECK_FAILED(105008, "OSS配置连通性测试失败"),
-    OSS_FILE_NOT_FOUND(105009, "文件不存在"),
-    OSS_CREDENTIAL_MASKED(105010, "凭证不可提交掩码值，请填写完整凭证"),
 
     ;
 

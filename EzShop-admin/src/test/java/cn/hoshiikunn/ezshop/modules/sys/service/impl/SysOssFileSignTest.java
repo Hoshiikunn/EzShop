@@ -20,8 +20,8 @@ import org.mockito.junit.jupiter.MockitoSettings;
 import org.mockito.quality.Strictness;
 import org.springframework.test.util.ReflectionTestUtils;
 
-import static cn.hoshiikunn.ezshop.common.result.AdminResultCode.OSS_CONFIG_NOT_EXIST;
-import static cn.hoshiikunn.ezshop.common.result.AdminResultCode.OSS_FILE_NOT_FOUND;
+import static cn.hoshiikunn.ezshop.oss.result.OssResultCode.OSS_CONFIG_NOT_EXIST;
+import static cn.hoshiikunn.ezshop.oss.result.OssResultCode.OSS_FILE_NOT_FOUND;
 import static cn.hoshiikunn.ezshop.modules.sys.enums.SysOssFileStatusEnum.PENDING_CLEAN;
 import static cn.hoshiikunn.ezshop.modules.sys.enums.SysOssFileStatusEnum.USED;
 import static org.junit.jupiter.api.Assertions.assertEquals;

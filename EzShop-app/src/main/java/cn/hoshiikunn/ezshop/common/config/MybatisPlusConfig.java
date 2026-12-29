@@ -15,7 +15,7 @@ import org.springframework.context.annotation.Configuration;
  * @author Hoshiikunn 2026-12-28
  */
 @Configuration
-@MapperScan("cn.hoshiikunn.ezshop.modules.**.dao")
+@MapperScan("cn.hoshiikunn.ezshop.**.dao")
 public class MybatisPlusConfig {
 
     @Bean

@@ -20,7 +20,7 @@ import org.springframework.mock.web.MockHttpServletRequest;
 import org.springframework.web.context.request.RequestContextHolder;
 import org.springframework.web.context.request.ServletRequestAttributes;
 
-import static cn.hoshiikunn.ezshop.common.result.AdminResultCode.OSS_CONFIG_DISABLED;
+import static cn.hoshiikunn.ezshop.oss.result.OssResultCode.OSS_CONFIG_DISABLED;
 import static cn.hoshiikunn.ezshop.modules.sys.enums.OperStatusEnum.FAIL;
 import static cn.hoshiikunn.ezshop.modules.sys.enums.OperStatusEnum.SUCCESS;
 import static org.junit.jupiter.api.Assertions.*;
