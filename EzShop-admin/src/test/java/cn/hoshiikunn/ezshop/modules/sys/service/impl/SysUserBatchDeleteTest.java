@@ -5,8 +5,8 @@ import cn.hoshiikunn.ezshop.modules.security.token.TokenService;
 import cn.hoshiikunn.ezshop.modules.security.user.SecurityUser;
 import cn.hoshiikunn.ezshop.modules.sys.dao.SysUserDao;
 import cn.hoshiikunn.ezshop.modules.sys.entity.SysUserEntity;
-import cn.hoshiikunn.ezshop.modules.sys.oss.SysOssFileRecorder;
 import cn.hoshiikunn.ezshop.modules.sys.service.SysUserRoleService;
+import cn.hoshiikunn.ezshop.oss.OssFileRecorder;
 import cn.hoshiikunn.ezshop.oss.OssUploadService;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
@@ -57,7 +57,7 @@ public class SysUserBatchDeleteTest {
     @Mock
     private SysUserDao userDao;
     @Mock
-    private SysOssFileRecorder ossFileRecorder;
+    private OssFileRecorder ossFileRecorder;
 
     /**
      * 被标记为待清理的头像对象键
