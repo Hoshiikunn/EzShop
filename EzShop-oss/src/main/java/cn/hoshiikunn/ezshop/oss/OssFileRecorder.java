@@ -27,11 +27,12 @@ public class OssFileRecorder {
     /**
      * 登记已被业务数据使用的文件
      *
-     * @param scene     上传场景
-     * @param objectKey 对象键
-     * @param size      文件大小
+     * @param scene        上传场景
+     * @param objectKey    对象键
+     * @param size         文件大小
+     * @param uploaderType 上传者类型
      */
-    public void registerUsed(OssSceneEnum scene, String objectKey, long size) {
+    public void registerUsed(OssSceneEnum scene, String objectKey, long size, OssUploaderType uploaderType) {
         OssFileEntity entity = new OssFileEntity();
         entity.setConfigKey(scene.getConfigKey());
         entity.setScene(scene.name());
@@ -41,6 +42,7 @@ public class OssFileRecorder {
         entity.setExtension(StrUtil.subAfter(objectKey, StrPool.DOT, true));
         entity.setSize(size);
         entity.setStatus(USED.getValue());
+        entity.setUploaderType(uploaderType.getValue());
         ossFileDao.insert(entity);
     }
 

@@ -49,4 +49,9 @@ public class OssFileEntity extends BaseEntity {
      * 状态 1-已使用 2-待清理
      */
     private Integer status;
+
+    /**
+     * 上传者类型 1-后台用户 2-前台会员
+     */
+    private Integer uploaderType;
 }

@@ -62,9 +62,9 @@ public class OssFileRecorderTest {
     }
 
     @Test
-    @DisplayName("登记 状态为已使用 并写入场景信息")
+    @DisplayName("登记 状态为已使用 并写入场景与后台上传者类型")
     void shouldRegisterAsUsedWithSceneInfo() {
-        recorder.registerUsed(OssSceneEnum.AVATAR, OBJECT_KEY, 2048L);
+        recorder.registerUsed(OssSceneEnum.AVATAR, OBJECT_KEY, 2048L, OssUploaderType.ADMIN);
 
         ArgumentCaptor<OssFileEntity> entityCaptor = ArgumentCaptor.forClass(OssFileEntity.class);
         verify(ossFileDao).insert(entityCaptor.capture());
@@ -77,6 +77,17 @@ public class OssFileRecorderTest {
         assertEquals("jpg", entity.getExtension());
         assertEquals(Long.valueOf(2048L), entity.getSize());
         assertEquals(USED.getValue(), entity.getStatus());
+        assertEquals(OssUploaderType.ADMIN.getValue(), entity.getUploaderType());
+    }
+
+    @Test
+    @DisplayName("登记 会员上传者类型为前台会员")
+    void shouldRegisterWithMemberUploaderType() {
+        recorder.registerUsed(OssSceneEnum.AVATAR, OBJECT_KEY, 2048L, OssUploaderType.MEMBER);
+
+        ArgumentCaptor<OssFileEntity> entityCaptor = ArgumentCaptor.forClass(OssFileEntity.class);
+        verify(ossFileDao).insert(entityCaptor.capture());
+        assertEquals(OssUploaderType.MEMBER.getValue(), entityCaptor.getValue().getUploaderType());
     }
 
     @Test
