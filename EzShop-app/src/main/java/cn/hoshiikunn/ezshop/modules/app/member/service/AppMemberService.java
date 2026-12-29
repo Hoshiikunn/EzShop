@@ -28,4 +28,14 @@ public interface AppMemberService extends BaseService<AppMemberEntity> {
      * 登出
      */
     void logout();
+
+    /**
+     * 落库会员头像对象键并登记新文件、标记旧文件
+     *
+     * @param memberId  会员ID
+     * @param objectKey 新头像对象键
+     * @param size      文件大小
+     * @return 未登记的历史旧头像对象键
+     */
+    String updateAvatarKey(Long memberId, String objectKey, long size);
 }

@@ -7,6 +7,7 @@ import cn.hoshiikunn.ezshop.modules.app.member.vo.AppLoginVO;
 import cn.hoshiikunn.ezshop.modules.app.member.wechat.WeChatClient;
 import cn.hoshiikunn.ezshop.modules.app.member.wechat.WeChatSession;
 import cn.hoshiikunn.ezshop.modules.app.security.token.TokenService;
+import cn.hoshiikunn.ezshop.oss.OssFileRecorder;
 import cn.hoshiikunn.ezshop.utils.IpUtils;
 import com.baomidou.mybatisplus.core.MybatisConfiguration;
 import com.baomidou.mybatisplus.core.metadata.TableInfoHelper;
@@ -53,6 +54,9 @@ public class AppMemberLoginTest {
     private TokenService appTokenService;
 
     @Mock
+    private OssFileRecorder ossFileRecorder;
+
+    @Mock
     private AppMemberDao memberDao;
 
     @Mock
@@ -62,7 +66,7 @@ public class AppMemberLoginTest {
 
     @BeforeEach
     void setUp() {
-        service = new AppMemberServiceImpl(weChatClient, appTokenService);
+        service = new AppMemberServiceImpl(weChatClient, appTokenService, ossFileRecorder);
         ReflectionTestUtils.setField(service, "baseMapper", memberDao);
         ReflectionTestUtils.setField(service, "entityClass", AppMemberEntity.class);
         TableInfoHelper.initTableInfo(new MapperBuilderAssistant(new MybatisConfiguration(), ""),
