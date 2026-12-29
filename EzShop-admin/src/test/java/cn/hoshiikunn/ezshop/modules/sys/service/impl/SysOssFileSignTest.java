@@ -1,6 +1,7 @@
 package cn.hoshiikunn.ezshop.modules.sys.service.impl;
 
 import cn.hoshiikunn.ezshop.exception.BusinessException;
+import cn.hoshiikunn.ezshop.modules.sys.service.AppMemberQueryService;
 import cn.hoshiikunn.ezshop.modules.sys.service.SysUserService;
 import cn.hoshiikunn.ezshop.oss.OssConfigProvider;
 import cn.hoshiikunn.ezshop.oss.OssUploadService;
@@ -66,13 +67,16 @@ public class SysOssFileSignTest {
     private OssUploadService ossUploadService;
 
     @Mock
+    private AppMemberQueryService appMemberQueryService;
+
+    @Mock
     private OssFileDao dao;
 
     private SysOssFileServiceImpl service;
 
     @BeforeEach
     void setUp() {
-        service = new SysOssFileServiceImpl(userService, ossConfigProvider, storageClientRegistry, ossUploadService);
+        service = new SysOssFileServiceImpl(userService, ossConfigProvider, storageClientRegistry, ossUploadService, appMemberQueryService);
         // baseMapper 由 MP 运行时注入，单测中手动塞 mock
         ReflectionTestUtils.setField(service, "baseMapper", dao);
         // lambdaQuery 会解析实体类，运行时依赖真实的 Mapper 代理，单测中直接指定

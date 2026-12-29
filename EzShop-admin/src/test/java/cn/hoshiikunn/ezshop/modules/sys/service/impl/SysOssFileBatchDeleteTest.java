@@ -1,6 +1,7 @@
 package cn.hoshiikunn.ezshop.modules.sys.service.impl;
 
 import cn.hoshiikunn.ezshop.exception.BusinessException;
+import cn.hoshiikunn.ezshop.modules.sys.service.AppMemberQueryService;
 import cn.hoshiikunn.ezshop.modules.sys.service.SysUserService;
 import cn.hoshiikunn.ezshop.oss.OssConfigProvider;
 import cn.hoshiikunn.ezshop.oss.OssUploadService;
@@ -59,6 +60,9 @@ public class SysOssFileBatchDeleteTest {
     private OssUploadService ossUploadService;
 
     @Mock
+    private AppMemberQueryService appMemberQueryService;
+
+    @Mock
     private OssFileDao dao;
 
     @Captor
@@ -69,7 +73,7 @@ public class SysOssFileBatchDeleteTest {
     @BeforeEach
     void setUp() {
         // 构造真实实例后转 spy 便于对 listByIds 打桩
-        service = spy(new SysOssFileServiceImpl(userService, ossConfigProvider, storageClientRegistry, ossUploadService));
+        service = spy(new SysOssFileServiceImpl(userService, ossConfigProvider, storageClientRegistry, ossUploadService, appMemberQueryService));
         // baseMapper 由 MP 运行时注入，单测中手动塞 mock
         ReflectionTestUtils.setField(service, "baseMapper", dao);
         // lambdaQuery 会解析实体类，运行时依赖真实的 Mapper 代理，单测中直接指定

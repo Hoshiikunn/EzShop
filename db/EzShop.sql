@@ -1,6 +1,6 @@
 /*==============================================================*/
 /* DBMS name:      MySQL 5.0                                    */
-/* Created on:     2026/12/28 16:02:31                          */
+/* Created on:     2026/12/29 16:41:12                          */
 /*==============================================================*/
 
 
@@ -25,6 +25,8 @@ drop table if exists sys_oper_log;
 drop index uk_config_key on sys_oss_config;
 
 drop table if exists sys_oss_config;
+
+drop index idx_uploader on sys_oss_file;
 
 drop index idx_config_key on sys_oss_file;
 
@@ -68,7 +70,7 @@ create table app_member
    unionid              varchar(64) comment '微信unionid',
    nickname             varchar(50) comment '昵称',
    avatar_key           varchar(255) comment '头像对象键',
-   status               tinyint not null comment '状态 0-禁用 1-启用',
+   status               tinyint not null default 1 comment '状态 0-禁用 1-启用',
    last_login_ip        varchar(45) comment '最后登录IP地址',
    last_login_time      datetime comment '最后登录时间',
    create_time          datetime comment '创建时间',
@@ -241,6 +243,7 @@ create table sys_oss_file
    extension            varchar(32) comment '扩展名',
    size                 bigint not null comment '文件大小',
    status               tinyint not null default 1 comment '状态 1-已使用 2-待清理',
+   uploader_type        tinyint default 1 comment '上传者类型 1-后台用户 2-前台会员',
    creator              bigint comment '创建者',
    create_time          datetime comment '创建时间',
    updater              bigint comment '更新者',
@@ -273,6 +276,15 @@ create index idx_status_create_time on sys_oss_file
 create index idx_config_key on sys_oss_file
 (
    config_key
+);
+
+/*==============================================================*/
+/* Index: idx_uploader                                          */
+/*==============================================================*/
+create index idx_uploader on sys_oss_file
+(
+   uploader_type,
+   creator
 );
 
 /*==============================================================*/

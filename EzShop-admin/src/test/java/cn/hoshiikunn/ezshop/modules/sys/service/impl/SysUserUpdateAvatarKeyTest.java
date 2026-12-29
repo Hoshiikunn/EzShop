@@ -6,6 +6,7 @@ import cn.hoshiikunn.ezshop.modules.sys.dao.SysUserDao;
 import cn.hoshiikunn.ezshop.modules.sys.entity.SysUserEntity;
 import cn.hoshiikunn.ezshop.modules.sys.service.SysUserRoleService;
 import cn.hoshiikunn.ezshop.oss.OssFileRecorder;
+import cn.hoshiikunn.ezshop.oss.OssUploaderType;
 import cn.hoshiikunn.ezshop.oss.OssUploadService;
 import com.baomidou.mybatisplus.core.MybatisConfiguration;
 import com.baomidou.mybatisplus.core.metadata.TableInfoHelper;
@@ -22,6 +23,7 @@ import org.springframework.test.util.ReflectionTestUtils;
 
 import static cn.hoshiikunn.ezshop.common.result.AdminResultCode.USER_NOT_FOUND;
 import static cn.hoshiikunn.ezshop.oss.OssSceneEnum.AVATAR;
+import static cn.hoshiikunn.ezshop.oss.OssUploaderType.ADMIN;
 import static org.junit.jupiter.api.Assertions.*;
 import static org.mockito.ArgumentMatchers.*;
 import static org.mockito.Mockito.*;
@@ -81,7 +83,7 @@ public class SysUserUpdateAvatarKeyTest {
         String unmarked = service.updateAvatarKey(USER_ID, NEW_OBJECT_KEY, 3L);
 
         assertNull(unmarked);
-        verify(ossFileRecorder).registerUsed(AVATAR, NEW_OBJECT_KEY, 3L);
+        verify(ossFileRecorder).registerUsed(AVATAR, NEW_OBJECT_KEY, 3L, ADMIN);
         verify(ossFileRecorder).markPendingClean(OLD_OBJECT_KEY);
     }
 
@@ -95,7 +97,7 @@ public class SysUserUpdateAvatarKeyTest {
         String unmarked = service.updateAvatarKey(USER_ID, NEW_OBJECT_KEY, 3L);
 
         assertEquals(OLD_OBJECT_KEY, unmarked);
-        verify(ossFileRecorder).registerUsed(AVATAR, NEW_OBJECT_KEY, 3L);
+        verify(ossFileRecorder).registerUsed(AVATAR, NEW_OBJECT_KEY, 3L, ADMIN);
     }
 
     @Test
@@ -107,7 +109,7 @@ public class SysUserUpdateAvatarKeyTest {
         String unmarked = service.updateAvatarKey(USER_ID, NEW_OBJECT_KEY, 3L);
 
         assertNull(unmarked);
-        verify(ossFileRecorder).registerUsed(AVATAR, NEW_OBJECT_KEY, 3L);
+        verify(ossFileRecorder).registerUsed(AVATAR, NEW_OBJECT_KEY, 3L, ADMIN);
         verify(ossFileRecorder, never()).markPendingClean(anyString());
     }
 
@@ -147,7 +149,7 @@ public class SysUserUpdateAvatarKeyTest {
 
         assertEquals(USER_NOT_FOUND.getCode(), e.getCode());
         assertEquals("头像更换失败，请刷新后重试", e.getMsg());
-        verify(ossFileRecorder, never()).registerUsed(any(), anyString(), anyLong());
+        verify(ossFileRecorder, never()).registerUsed(any(), anyString(), anyLong(), any(OssUploaderType.class));
     }
 
     /**

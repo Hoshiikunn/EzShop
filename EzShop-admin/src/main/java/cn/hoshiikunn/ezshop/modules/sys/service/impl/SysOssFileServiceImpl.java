@@ -3,6 +3,7 @@ package cn.hoshiikunn.ezshop.modules.sys.service.impl;
 import cn.hoshiikunn.ezshop.base.BaseServiceImpl;
 import cn.hoshiikunn.ezshop.exception.BusinessException;
 import cn.hoshiikunn.ezshop.modules.sys.dto.oss.SysOssFilePageDTO;
+import cn.hoshiikunn.ezshop.modules.sys.service.AppMemberQueryService;
 import cn.hoshiikunn.ezshop.modules.sys.service.SysOssFileService;
 import cn.hoshiikunn.ezshop.modules.sys.service.SysUserService;
 import cn.hoshiikunn.ezshop.modules.sys.vo.oss.SysOssFileCleanVO;
@@ -10,6 +11,7 @@ import cn.hoshiikunn.ezshop.modules.sys.vo.oss.SysOssFilePageVO;
 import cn.hoshiikunn.ezshop.oss.OssClientConfig;
 import cn.hoshiikunn.ezshop.oss.OssConfigProvider;
 import cn.hoshiikunn.ezshop.oss.OssProviderEnum;
+import cn.hoshiikunn.ezshop.oss.OssUploaderType;
 import cn.hoshiikunn.ezshop.oss.OssUploadService;
 import cn.hoshiikunn.ezshop.oss.client.OssStorageClient;
 import cn.hoshiikunn.ezshop.oss.client.OssStorageClientRegistry;
@@ -31,6 +33,8 @@ import java.util.stream.Collectors;
 
 import static cn.hoshiikunn.ezshop.oss.OssFileStatusEnum.PENDING_CLEAN;
 import static cn.hoshiikunn.ezshop.oss.OssFileStatusEnum.USED;
+import static cn.hoshiikunn.ezshop.oss.OssUploaderType.ADMIN;
+import static cn.hoshiikunn.ezshop.oss.OssUploaderType.MEMBER;
 import static cn.hoshiikunn.ezshop.oss.result.OssResultCode.OSS_FILE_NOT_FOUND;
 
 /**
@@ -47,6 +51,7 @@ public class SysOssFileServiceImpl extends BaseServiceImpl<OssFileDao, OssFileEn
     private final OssConfigProvider ossConfigProvider;
     private final OssStorageClientRegistry storageClientRegistry;
     private final OssUploadService ossUploadService;
+    private final AppMemberQueryService appMemberQueryService;
 
     /**
      * 每批清理条数
@@ -69,16 +74,12 @@ public class SysOssFileServiceImpl extends BaseServiceImpl<OssFileDao, OssFileEn
                 .orderByDesc(OssFileEntity::getId)
                 .getWrapper());
 
-        // 翻译上传人用户名
-        Map<Long, String> usernameMap = userService.getUsernameMapByIds(
-                result.getRecords().stream()
-                        .map(OssFileEntity::getCreator)
-                        .filter(Objects::nonNull)
-                        .distinct()
-                        .collect(Collectors.toList()));
+        // 按上传者类型分组活翻译 后台用户取用户名 前台会员取昵称
+        Map<Long, String> usernameMap = userService.getUsernameMapByIds(uploaderIds(result, ADMIN));
+        Map<Long, String> nicknameMap = appMemberQueryService.getNicknameMapByIds(uploaderIds(result, MEMBER));
 
         // 转换 VO 并回填上传人
-        IPage<SysOssFilePageVO> convert = result.convert(file -> toPageVO(file, usernameMap));
+        IPage<SysOssFilePageVO> convert = result.convert(file -> toPageVO(file, usernameMap, nicknameMap));
         return (Page<SysOssFilePageVO>) convert;
     }
 
@@ -169,16 +170,37 @@ public class SysOssFileServiceImpl extends BaseServiceImpl<OssFileDao, OssFileEn
     }
 
     /**
-     * 实体转分页 VO，并回填上传人用户名
+     * 按上传者类型收集上传者ID集合
+     *
+     * @param result 分页结果
+     * @param type   上传者类型
+     * @return 去重后的非空上传者ID列表
+     */
+    private List<Long> uploaderIds(Page<OssFileEntity> result, OssUploaderType type) {
+        return result.getRecords().stream()
+                .filter(file -> type.getValue().equals(file.getUploaderType()))
+                .map(OssFileEntity::getCreator)
+                .filter(Objects::nonNull)
+                .distinct()
+                .collect(Collectors.toList());
+    }
+
+    /**
+     * 实体转分页 VO，并按上传者类型回填上传人名称
      *
      * @param file        文件记录实体
-     * @param usernameMap 上传人ID -> 用户名
+     * @param usernameMap 后台用户ID / 用户名
+     * @param nicknameMap 会员ID / 昵称
      * @return 分页 VO
      */
-    private SysOssFilePageVO toPageVO(OssFileEntity file, Map<Long, String> usernameMap) {
+    private SysOssFilePageVO toPageVO(OssFileEntity file, Map<Long, String> usernameMap, Map<Long, String> nicknameMap) {
         SysOssFilePageVO vo = BeanUtil.toBean(file, SysOssFilePageVO.class);
-        // 文件表无用户名快照，翻译不到时回退常量
-        vo.setCreatorName(usernameMap.getOrDefault(file.getCreator(), "已注销用户"));
+        // 文件表无姓名快照 按上传者类型活翻译 查不到回退常量
+        if (MEMBER.getValue().equals(file.getUploaderType())) {
+            vo.setCreatorName(nicknameMap.getOrDefault(file.getCreator(), "已注销会员"));
+        } else {
+            vo.setCreatorName(usernameMap.getOrDefault(file.getCreator(), "已注销用户"));
+        }
         return vo;
     }
 }

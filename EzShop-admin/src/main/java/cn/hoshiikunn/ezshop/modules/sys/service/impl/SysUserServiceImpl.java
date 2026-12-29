@@ -18,6 +18,7 @@ import cn.hoshiikunn.ezshop.modules.sys.vo.user.SysUserInitVO;
 import cn.hoshiikunn.ezshop.modules.sys.vo.user.SysUserPageVO;
 import cn.hoshiikunn.ezshop.modules.sys.vo.user.SysUserResetPasswordVO;
 import cn.hoshiikunn.ezshop.oss.OssFileRecorder;
+import cn.hoshiikunn.ezshop.oss.OssUploaderType;
 import cn.hoshiikunn.ezshop.oss.OssUploadService;
 import cn.hutool.core.bean.BeanUtil;
 import cn.hutool.core.util.RandomUtil;
@@ -378,7 +379,7 @@ public class SysUserServiceImpl extends BaseServiceImpl<SysUserDao, SysUserEntit
             throw new BusinessException(USER_NOT_FOUND, "头像更换失败，请刷新后重试");
         }
         // 登记新头像
-        ossFileRecorder.registerUsed(AVATAR, objectKey, size);
+        ossFileRecorder.registerUsed(AVATAR, objectKey, size, OssUploaderType.ADMIN);
         // 旧头像标记待清理 未登记的历史头像交调用方事务外直删
         String oldObjectKey = user.getAvatarKey();
         if (StrUtil.isNotBlank(oldObjectKey) && !StrUtil.equals(oldObjectKey, objectKey)) {

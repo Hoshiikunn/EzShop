@@ -32,6 +32,7 @@ public class AppMemberController {
     @Operation(summary = "微信登录")
     public Result<AppLoginVO> login(@Validated @RequestBody AppLoginDTO dto, HttpServletRequest request) {
         AppLoginVO vo = appMemberService.login(dto.getCode(), request);
+
         return Result.ok(vo, "登录成功");
     }
 
@@ -39,6 +40,7 @@ public class AppMemberController {
     @Operation(summary = "登出")
     public Result<Void> logout() {
         appMemberService.logout();
+
         return Result.ok(null, "已退出登录");
     }
 }
