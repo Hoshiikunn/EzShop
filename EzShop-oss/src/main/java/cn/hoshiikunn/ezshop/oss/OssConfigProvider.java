@@ -1,14 +1,10 @@
 package cn.hoshiikunn.ezshop.oss;
 
-import cn.hoshiikunn.ezshop.exception.BusinessException;
-import org.springframework.stereotype.Component;
-
 /**
  * OSS 配置提供者
  *
  * @author Hoshiikunn 2026-12-10
  */
-@Component
 public interface OssConfigProvider {
 
     /**
@@ -18,7 +14,6 @@ public interface OssConfigProvider {
      *
      * @param configKey 配置键
      * @return 客户端配置
-     * @throws BusinessException 配置不存在时抛出
      */
     OssClientConfig getConfig(String configKey);
 
@@ -27,7 +22,6 @@ public interface OssConfigProvider {
      *
      * @param configKey 配置键
      * @return 客户端配置
-     * @throws BusinessException 配置不存在或已禁用时抛出
      */
     OssClientConfig getEnabledConfig(String configKey);
 }
