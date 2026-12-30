@@ -111,6 +111,38 @@ public class AppMemberChangeNicknameTest {
     }
 
     @Test
+    @DisplayName("修改成功 去除首尾半角空格")
+    void shouldTrimLeadingTrailingSpaces() {
+        when(appMemberService.getById(MEMBER_ID)).thenReturn(member("旧昵称"));
+        when(appMemberService.updateById(any(AppMemberEntity.class))).thenReturn(true);
+
+        try (MockedStatic<SecurityMember> security = mockStatic(SecurityMember.class)) {
+            security.when(SecurityMember::requireMemberId).thenReturn(MEMBER_ID);
+            service.changeNickname(dto(" 小明 "));
+        }
+
+        ArgumentCaptor<AppMemberEntity> captor = ArgumentCaptor.forClass(AppMemberEntity.class);
+        verify(appMemberService).updateById(captor.capture());
+        assertEquals("小明", captor.getValue().getNickname());
+    }
+
+    @Test
+    @DisplayName("修改成功 去除首尾全角空格")
+    void shouldTrimFullWidthSpaces() {
+        when(appMemberService.getById(MEMBER_ID)).thenReturn(member("旧昵称"));
+        when(appMemberService.updateById(any(AppMemberEntity.class))).thenReturn(true);
+
+        try (MockedStatic<SecurityMember> security = mockStatic(SecurityMember.class)) {
+            security.when(SecurityMember::requireMemberId).thenReturn(MEMBER_ID);
+            service.changeNickname(dto("　小明　"));
+        }
+
+        ArgumentCaptor<AppMemberEntity> captor = ArgumentCaptor.forClass(AppMemberEntity.class);
+        verify(appMemberService).updateById(captor.capture());
+        assertEquals("小明", captor.getValue().getNickname());
+    }
+
+    @Test
     @DisplayName("修改成功 中文英文数字下划线混合")
     void shouldAcceptMixedValid() {
         when(appMemberService.getById(MEMBER_ID)).thenReturn(member("旧昵称"));
@@ -124,6 +156,19 @@ public class AppMemberChangeNicknameTest {
         ArgumentCaptor<AppMemberEntity> captor = ArgumentCaptor.forClass(AppMemberEntity.class);
         verify(appMemberService).updateById(captor.capture());
         assertEquals("小明abc_123", captor.getValue().getNickname());
+    }
+
+    @Test
+    @DisplayName("trim 后未变化 直接返回不更新")
+    void shouldSkipWhenUnchangedAfterTrim() {
+        when(appMemberService.getById(MEMBER_ID)).thenReturn(member("新昵称"));
+
+        try (MockedStatic<SecurityMember> security = mockStatic(SecurityMember.class)) {
+            security.when(SecurityMember::requireMemberId).thenReturn(MEMBER_ID);
+            service.changeNickname(dto(" 新昵称 "));
+        }
+
+        verify(appMemberService, never()).updateById(any(AppMemberEntity.class));
     }
 
     /**
