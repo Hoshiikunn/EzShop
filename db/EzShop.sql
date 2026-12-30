@@ -1,6 +1,6 @@
 /*==============================================================*/
 /* DBMS name:      MySQL 5.0                                    */
-/* Created on:     2026/12/29 16:41:12                          */
+/* Created on:     2026/12/30 16:41:28                          */
 /*==============================================================*/
 
 
@@ -68,7 +68,7 @@ create table app_member
    id                   bigint not null comment '会员ID',
    openid               varchar(64) not null comment '微信openid',
    unionid              varchar(64) comment '微信unionid',
-   nickname             varchar(50) comment '昵称',
+   nickname             varchar(16) comment '昵称',
    avatar_key           varchar(255) comment '头像对象键',
    status               tinyint not null default 1 comment '状态 0-禁用 1-启用',
    last_login_ip        varchar(45) comment '最后登录IP地址',
