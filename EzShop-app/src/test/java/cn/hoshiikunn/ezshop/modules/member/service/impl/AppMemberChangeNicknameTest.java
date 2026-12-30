@@ -7,6 +7,7 @@ import cn.hoshiikunn.ezshop.modules.app.service.AppMemberService;
 import cn.hoshiikunn.ezshop.modules.app.service.impl.AppProfileServiceImpl;
 import cn.hoshiikunn.ezshop.modules.security.member.SecurityMember;
 import cn.hoshiikunn.ezshop.oss.OssUploadService;
+import cn.hutool.core.util.StrUtil;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
@@ -19,6 +20,7 @@ import org.mockito.junit.jupiter.MockitoSettings;
 import org.mockito.quality.Strictness;
 
 import static cn.hoshiikunn.ezshop.common.result.AppResultCode.MEMBER_NOT_FOUND;
+import static cn.hoshiikunn.ezshop.result.ResultCode.BAD_REQUEST;
 import static org.junit.jupiter.api.Assertions.*;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.Mockito.*;
@@ -169,6 +171,52 @@ public class AppMemberChangeNicknameTest {
         }
 
         verify(appMemberService, never()).updateById(any(AppMemberEntity.class));
+    }
+
+    @Test
+    @DisplayName("超过 30 码点 拒绝长度")
+    void shouldRejectTooLong() {
+        BusinessException e;
+        try (MockedStatic<SecurityMember> security = mockStatic(SecurityMember.class)) {
+            security.when(SecurityMember::requireMemberId).thenReturn(MEMBER_ID);
+            e = assertThrows(BusinessException.class, () -> service.changeNickname(dto(StrUtil.repeat('a', 31))));
+        }
+
+        assertEquals(BAD_REQUEST.getCode(), e.getCode());
+        assertEquals("昵称长度不可超过 30 个字符", e.getMsg());
+        verifyNoInteractions(appMemberService);
+    }
+
+    @Test
+    @DisplayName("恰好 30 码点 通过")
+    void shouldAcceptMaxLength() {
+        String nickname = StrUtil.repeat('a', 30);
+        when(appMemberService.getById(MEMBER_ID)).thenReturn(member("旧昵称"));
+        when(appMemberService.updateById(any(AppMemberEntity.class))).thenReturn(true);
+
+        try (MockedStatic<SecurityMember> security = mockStatic(SecurityMember.class)) {
+            security.when(SecurityMember::requireMemberId).thenReturn(MEMBER_ID);
+            service.changeNickname(dto(nickname));
+        }
+
+        ArgumentCaptor<AppMemberEntity> captor = ArgumentCaptor.forClass(AppMemberEntity.class);
+        verify(appMemberService).updateById(captor.capture());
+        assertEquals(nickname, captor.getValue().getNickname());
+    }
+
+    @Test
+    @DisplayName("30 个 emoji 按码点计 通过")
+    void shouldCountEmojiByCodePoint() {
+        String nickname = StrUtil.repeat("😀", 30);
+        when(appMemberService.getById(MEMBER_ID)).thenReturn(member("旧昵称"));
+        when(appMemberService.updateById(any(AppMemberEntity.class))).thenReturn(true);
+
+        try (MockedStatic<SecurityMember> security = mockStatic(SecurityMember.class)) {
+            security.when(SecurityMember::requireMemberId).thenReturn(MEMBER_ID);
+            service.changeNickname(dto(nickname));
+        }
+
+        verify(appMemberService).updateById(any(AppMemberEntity.class));
     }
 
     /**
