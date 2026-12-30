@@ -17,9 +17,8 @@ import java.io.Serializable;
 public class AppMemberNicknameDTO implements Serializable {
     private static final long serialVersionUID = 1L;
 
-    @Schema(description = "新昵称", requiredMode = Schema.RequiredMode.REQUIRED)
+    @Schema(description = "新昵称", requiredMode = Schema.RequiredMode.REQUIRED)   
     @NotBlank(message = "新昵称为必填项")
-    @Pattern(regexp = "(?U)^\\s*(?!_)(?!.*__)(?!.*_\\s*$)(?!\\d+\\s*$)[A-Za-z0-9_\\u4e00-\\u9fa5]{2,16}\\s*$",
-            message = "昵称需为 2~16 位中文、英文、数字或下划线，不能以下划线开头或结尾、含连续下划线或为纯数字")
+    @Pattern(regexp = "^[^\\p{Cntrl}\\u200B\\uFEFF]*$", message = "昵称不可含控制字符或零宽字符")
     private String newNickname;
 }
