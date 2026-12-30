@@ -24,6 +24,10 @@ public class SysOssFilePageDTO extends BasePageDTO {
     @Length(max = 32, message = "上传场景长度不可超过 32 字符")
     private String scene;
 
+    @Schema(description = "上传人类型 1-后台用户 2-前台会员")
+    @Range(min = 1, max = 2, message = "上传人类型只能为 1(后台用户) 2(前台会员)")
+    private Integer uploaderType;
+
     @Schema(description = "状态 1-已使用 2-待清理")
     @Range(min = 1, max = 2, message = "状态取值只能为 1(已使用) 2(待清理)")
     private Integer status;

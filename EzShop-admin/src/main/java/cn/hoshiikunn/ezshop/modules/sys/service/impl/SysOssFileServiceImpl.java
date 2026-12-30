@@ -65,6 +65,7 @@ public class SysOssFileServiceImpl extends BaseServiceImpl<OssFileDao, OssFileEn
         // 分页查询
         Page<OssFileEntitySys> result = this.page(page, this.lambdaQuery()
                 .eq(StrUtil.isNotBlank(dto.getScene()), OssFileEntitySys::getScene, dto.getScene())
+                .eq(dto.getUploaderType() != null, OssFileEntitySys::getUploaderType, dto.getUploaderType())
                 .eq(dto.getStatus() != null, OssFileEntitySys::getStatus, dto.getStatus())
                 .eq(dto.getCreator() != null, OssFileEntitySys::getCreator, dto.getCreator())
                 .like(StrUtil.isNotBlank(dto.getObjectKey()), OssFileEntitySys::getObjectKey, dto.getObjectKey())
