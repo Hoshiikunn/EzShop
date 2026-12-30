@@ -3,7 +3,7 @@ package cn.hoshiikunn.ezshop.oss;
 import cn.hoshiikunn.ezshop.base.BaseServiceImpl;
 import cn.hoshiikunn.ezshop.exception.BusinessException;
 import cn.hoshiikunn.ezshop.oss.dao.OssConfigDao;
-import cn.hoshiikunn.ezshop.oss.entity.OssConfigEntity;
+import cn.hoshiikunn.ezshop.oss.entity.OssConfigEntitySys;
 import cn.hutool.core.bean.BeanUtil;
 import lombok.RequiredArgsConstructor;
 import org.jasypt.encryption.StringEncryptor;
@@ -21,7 +21,7 @@ import static cn.hoshiikunn.ezshop.oss.result.OssResultCode.OSS_CONFIG_NOT_EXIST
  */
 @Service
 @RequiredArgsConstructor
-public class OssConfigProviderImpl extends BaseServiceImpl<OssConfigDao, OssConfigEntity>
+public class OssConfigProviderImpl extends BaseServiceImpl<OssConfigDao, OssConfigEntitySys>
         implements OssConfigProvider {
 
     private final StringEncryptor stringEncryptor;
@@ -38,7 +38,7 @@ public class OssConfigProviderImpl extends BaseServiceImpl<OssConfigDao, OssConf
 
     @Override
     public OssClientConfig getEnabledConfig(String configKey) {
-        OssConfigEntity config = getEntityByKey(configKey);
+        OssConfigEntitySys config = getEntityByKey(configKey);
         if (!ENABLE.equals(config.getStatus())) {
             throw new BusinessException(OSS_CONFIG_DISABLED);
         }
@@ -52,9 +52,9 @@ public class OssConfigProviderImpl extends BaseServiceImpl<OssConfigDao, OssConf
      * @param configKey 配置键
      * @return 配置实体
      */
-    private OssConfigEntity getEntityByKey(String configKey) {
-        OssConfigEntity config = this.lambdaQuery()
-                .eq(OssConfigEntity::getConfigKey, configKey)
+    private OssConfigEntitySys getEntityByKey(String configKey) {
+        OssConfigEntitySys config = this.lambdaQuery()
+                .eq(OssConfigEntitySys::getConfigKey, configKey)
                 .one();
         if (config == null) {
             throw new BusinessException(OSS_CONFIG_NOT_EXIST, "OSS配置「" + configKey + "」不存在");
@@ -71,7 +71,7 @@ public class OssConfigProviderImpl extends BaseServiceImpl<OssConfigDao, OssConf
      * @param config 配置实体
      * @return 客户端配置
      */
-    private OssClientConfig toClientConfig(OssConfigEntity config) {
+    private OssClientConfig toClientConfig(OssConfigEntitySys config) {
         OssClientConfig clientConfig = BeanUtil.toBean(config, OssClientConfig.class);
         clientConfig.setSecretKey(stringEncryptor.decrypt(config.getSecretKey()));
         return clientConfig;

@@ -3,7 +3,7 @@ package cn.hoshiikunn.ezshop.modules.sys.service.impl;
 import cn.hoshiikunn.ezshop.exception.BusinessException;
 import cn.hoshiikunn.ezshop.modules.sys.dao.SysOssConfigDao;
 import cn.hoshiikunn.ezshop.modules.sys.dto.oss.SysOssConfigStatusDTO;
-import cn.hoshiikunn.ezshop.modules.sys.entity.SysOssConfigEntity;
+import cn.hoshiikunn.ezshop.modules.sys.entity.SysOssConfigEntitySys;
 import cn.hoshiikunn.ezshop.oss.client.OssStorageClientRegistry;
 import com.baomidou.mybatisplus.core.MybatisConfiguration;
 import com.baomidou.mybatisplus.core.conditions.Wrapper;
@@ -57,19 +57,19 @@ public class SysOssConfigStatusTest {
     private OssStorageClientRegistry registry;
 
     @Captor
-    private ArgumentCaptor<Wrapper<SysOssConfigEntity>> wrapperCaptor;
+    private ArgumentCaptor<Wrapper<SysOssConfigEntitySys>> wrapperCaptor;
 
     private SysOssConfigServiceImpl service;
 
     @BeforeEach
     void setUp() {
         service = new SysOssConfigServiceImpl(stringEncryptor, registry);
-        ReflectionTestUtils.setField(service, "entityClass", SysOssConfigEntity.class);
+        ReflectionTestUtils.setField(service, "entityClass", SysOssConfigEntitySys.class);
         // baseMapper 由 MP 运行时注入，单测中手动塞 mock
         ReflectionTestUtils.setField(service, "baseMapper", dao);
         // lambdaQuery 依赖 MP 实体元数据，纯单测没有启动流程时需手动注册
         TableInfoHelper.initTableInfo(new MapperBuilderAssistant(new MybatisConfiguration(), ""),
-                SysOssConfigEntity.class);
+                SysOssConfigEntitySys.class);
     }
 
     @Test
@@ -82,8 +82,8 @@ public class SysOssConfigStatusTest {
 
         assertEquals(OSS_CONFIG_NOT_EXIST.getCode(), e.getCode());
         assertEquals("被变更的OSS配置不存在", e.getMsg());
-        verify(dao, never()).updateById(any(SysOssConfigEntity.class));
-        verify(dao, never()).update(any(SysOssConfigEntity.class), any());
+        verify(dao, never()).updateById(any(SysOssConfigEntitySys.class));
+        verify(dao, never()).update(any(SysOssConfigEntitySys.class), any());
     }
 
     @Test
@@ -93,8 +93,8 @@ public class SysOssConfigStatusTest {
 
         service.changeOssConfigStatus(statusDto(ENABLED));
 
-        verify(dao, never()).updateById(any(SysOssConfigEntity.class));
-        verify(dao, never()).update(any(SysOssConfigEntity.class), any());
+        verify(dao, never()).updateById(any(SysOssConfigEntitySys.class));
+        verify(dao, never()).update(any(SysOssConfigEntitySys.class), any());
     }
 
     @Test
@@ -105,8 +105,8 @@ public class SysOssConfigStatusTest {
         service.changeOssConfigStatus(statusDto(DISABLED));
 
         verify(dao).update(isNull(), wrapperCaptor.capture());
-        LambdaUpdateWrapper<SysOssConfigEntity> wrapper =
-                (LambdaUpdateWrapper<SysOssConfigEntity>) wrapperCaptor.getValue();
+        LambdaUpdateWrapper<SysOssConfigEntitySys> wrapper =
+                (LambdaUpdateWrapper<SysOssConfigEntitySys>) wrapperCaptor.getValue();
         assertNull(wrapper.getEntity(), "wrapper-only 更新不触发审计字段填充");
         String sqlSet = wrapper.getSqlSet();
         assertTrue(sqlSet.contains("status"), sqlSet);
@@ -123,8 +123,8 @@ public class SysOssConfigStatusTest {
         service.changeOssConfigStatus(statusDto(ENABLED));
 
         verify(dao).update(isNull(), wrapperCaptor.capture());
-        LambdaUpdateWrapper<SysOssConfigEntity> wrapper =
-                (LambdaUpdateWrapper<SysOssConfigEntity>) wrapperCaptor.getValue();
+        LambdaUpdateWrapper<SysOssConfigEntitySys> wrapper =
+                (LambdaUpdateWrapper<SysOssConfigEntitySys>) wrapperCaptor.getValue();
         assertTrue(wrapper.getParamNameValuePairs().containsValue(ENABLED));
         assertFalse(wrapper.getSqlSet().contains("update_time"), wrapper.getSqlSet());
     }
@@ -132,8 +132,8 @@ public class SysOssConfigStatusTest {
     /**
      * 构造一条配置实体
      */
-    private SysOssConfigEntity config(Long id, int status) {
-        SysOssConfigEntity config = new SysOssConfigEntity();
+    private SysOssConfigEntitySys config(Long id, int status) {
+        SysOssConfigEntitySys config = new SysOssConfigEntitySys();
         config.setId(id);
         config.setConfigName("阿里云-生产");
         config.setConfigKey("aliyun-prod");

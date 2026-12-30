@@ -4,7 +4,7 @@ import cn.hoshiikunn.ezshop.exception.BusinessException;
 import cn.hoshiikunn.ezshop.modules.security.token.TokenService;
 import cn.hoshiikunn.ezshop.modules.sys.dao.SysUserDao;
 import cn.hoshiikunn.ezshop.modules.sys.dto.user.SysUserDTO;
-import cn.hoshiikunn.ezshop.modules.sys.entity.SysUserEntity;
+import cn.hoshiikunn.ezshop.modules.sys.entity.SysUserEntitySys;
 import cn.hoshiikunn.ezshop.modules.sys.service.SysUserRoleService;
 import cn.hoshiikunn.ezshop.modules.sys.vo.user.SysUserInitVO;
 import cn.hoshiikunn.ezshop.oss.OssFileRecorder;
@@ -66,9 +66,9 @@ public class SysUserAddTest {
     void setUp() {
         service = new SysUserServiceImpl(tokenService, userRoleService, ossUploadService, ossFileRecorder);
         ReflectionTestUtils.setField(service, "baseMapper", userDao);
-        ReflectionTestUtils.setField(service, "entityClass", SysUserEntity.class);
+        ReflectionTestUtils.setField(service, "entityClass", SysUserEntitySys.class);
         TableInfoHelper.initTableInfo(new MapperBuilderAssistant(new MybatisConfiguration(), ""),
-                SysUserEntity.class);
+                SysUserEntitySys.class);
     }
 
     private SysUserDTO dto() {
@@ -109,18 +109,18 @@ public class SysUserAddTest {
     void successWithInitPasswordAndRoles() {
         when(userDao.selectCount(any())).thenReturn(0L);
         doAnswer(invocation -> {
-            SysUserEntity entity = invocation.getArgument(0);
+            SysUserEntitySys entity = invocation.getArgument(0);
             entity.setId(1L);
             return 1;
-        }).when(userDao).insert(any(SysUserEntity.class));
+        }).when(userDao).insert(any(SysUserEntitySys.class));
 
         SysUserInitVO vo = service.addUser(dto());
 
         assertEquals("newuser", vo.getUsername());
         assertEquals(6, vo.getInitPassword().length());
-        ArgumentCaptor<SysUserEntity> captor = ArgumentCaptor.forClass(SysUserEntity.class);
+        ArgumentCaptor<SysUserEntitySys> captor = ArgumentCaptor.forClass(SysUserEntitySys.class);
         verify(userDao).insert(captor.capture());
-        SysUserEntity saved = captor.getValue();
+        SysUserEntitySys saved = captor.getValue();
         assertTrue(BCrypt.checkpw(vo.getInitPassword(), saved.getPassword()));
         assertEquals(1, saved.getStatus());
         assertEquals(0, saved.getIsSuperAdmin());

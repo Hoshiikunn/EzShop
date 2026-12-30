@@ -1,0 +1,25 @@
+package cn.hoshiikunn.ezshop.modules.sys.enums;
+
+import lombok.AllArgsConstructor;
+import lombok.Getter;
+
+/**
+ * 用户状态枚举类
+ *
+ * @author Hoshiikunn 2026-11-03
+ */
+@Getter
+@AllArgsConstructor
+public enum UserStatusEnum {
+
+    /**
+     * 启用
+     */
+    ENABLE(1),
+    /**
+     * 禁用
+     */
+    DISABLE(0);
+
+    private final Integer value;
+}

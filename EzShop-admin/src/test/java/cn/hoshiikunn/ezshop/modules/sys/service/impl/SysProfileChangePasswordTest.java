@@ -4,7 +4,7 @@ import cn.hoshiikunn.ezshop.exception.BusinessException;
 import cn.hoshiikunn.ezshop.modules.security.token.TokenService;
 import cn.hoshiikunn.ezshop.modules.security.user.SecurityUser;
 import cn.hoshiikunn.ezshop.modules.sys.dto.profile.SysProfilePasswordDTO;
-import cn.hoshiikunn.ezshop.modules.sys.entity.SysUserEntity;
+import cn.hoshiikunn.ezshop.modules.sys.entity.SysUserEntitySys;
 import cn.hoshiikunn.ezshop.modules.sys.service.SysUserRoleService;
 import cn.hoshiikunn.ezshop.modules.sys.service.SysUserService;
 import cn.hoshiikunn.ezshop.oss.OssUploadService;
@@ -69,8 +69,8 @@ public class SysProfileChangePasswordTest {
         securityUserMock.close();
     }
 
-    private SysUserEntity user() {
-        SysUserEntity user = new SysUserEntity();
+    private SysUserEntitySys user() {
+        SysUserEntitySys user = new SysUserEntitySys();
         user.setId(USER_ID);
         user.setPassword(BCrypt.hashpw("oldpass123"));
         user.setVersion(1);
@@ -121,11 +121,11 @@ public class SysProfileChangePasswordTest {
     @DisplayName("成功 更新密码并强制重新登录")
     void successUpdatesAndForcesRelogin() {
         when(userService.getById(USER_ID)).thenReturn(user());
-        when(userService.updateById(any(SysUserEntity.class))).thenReturn(true);
+        when(userService.updateById(any(SysUserEntitySys.class))).thenReturn(true);
 
         service.changePassword(dto("oldpass123", "newpass123"));
 
-        ArgumentCaptor<SysUserEntity> captor = ArgumentCaptor.forClass(SysUserEntity.class);
+        ArgumentCaptor<SysUserEntitySys> captor = ArgumentCaptor.forClass(SysUserEntitySys.class);
         verify(userService).updateById(captor.capture());
         assertTrue(BCrypt.checkpw("newpass123", captor.getValue().getPassword()));
         assertEquals(1, captor.getValue().getVersion());
@@ -136,7 +136,7 @@ public class SysProfileChangePasswordTest {
     @DisplayName("乐观锁失败 拒绝")
     void optimisticLockFailureRejected() {
         when(userService.getById(USER_ID)).thenReturn(user());
-        when(userService.updateById(any(SysUserEntity.class))).thenReturn(false);
+        when(userService.updateById(any(SysUserEntitySys.class))).thenReturn(false);
 
         BusinessException e = assertThrows(BusinessException.class,
                 () -> service.changePassword(dto("oldpass123", "newpass123")));

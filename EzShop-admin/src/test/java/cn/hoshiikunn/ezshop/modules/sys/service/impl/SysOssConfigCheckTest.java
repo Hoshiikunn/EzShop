@@ -2,7 +2,7 @@ package cn.hoshiikunn.ezshop.modules.sys.service.impl;
 
 import cn.hoshiikunn.ezshop.exception.BusinessException;
 import cn.hoshiikunn.ezshop.modules.sys.dao.SysOssConfigDao;
-import cn.hoshiikunn.ezshop.modules.sys.entity.SysOssConfigEntity;
+import cn.hoshiikunn.ezshop.modules.sys.entity.SysOssConfigEntitySys;
 import cn.hoshiikunn.ezshop.oss.OssCheckResult;
 import cn.hoshiikunn.ezshop.oss.OssClientConfig;
 import cn.hoshiikunn.ezshop.oss.OssProviderEnum;
@@ -59,12 +59,12 @@ public class SysOssConfigCheckTest {
     @BeforeEach
     void setUp() {
         service = new SysOssConfigServiceImpl(stringEncryptor, registry);
-        ReflectionTestUtils.setField(service, "entityClass", SysOssConfigEntity.class);
+        ReflectionTestUtils.setField(service, "entityClass", SysOssConfigEntitySys.class);
         // baseMapper 由 MP 运行时注入，单测中手动塞 mock
         ReflectionTestUtils.setField(service, "baseMapper", dao);
         // lambdaQuery 依赖 MP 实体元数据，纯单测没有启动流程时需手动注册
         TableInfoHelper.initTableInfo(new MapperBuilderAssistant(new MybatisConfiguration(), ""),
-                SysOssConfigEntity.class);
+                SysOssConfigEntitySys.class);
     }
 
     @Test
@@ -146,8 +146,8 @@ public class SysOssConfigCheckTest {
     /**
      * 构造一条配置实体
      */
-    private SysOssConfigEntity entity(Integer status, String provider) {
-        SysOssConfigEntity entity = new SysOssConfigEntity();
+    private SysOssConfigEntitySys entity(Integer status, String provider) {
+        SysOssConfigEntitySys entity = new SysOssConfigEntitySys();
         entity.setId(1L);
         entity.setConfigKey("admin");
         entity.setProvider(provider);

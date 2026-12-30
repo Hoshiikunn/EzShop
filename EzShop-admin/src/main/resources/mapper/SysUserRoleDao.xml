@@ -2,7 +2,7 @@
 <!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
 <mapper namespace="cn.hoshiikunn.ezshop.modules.sys.dao.SysUserRoleDao">
 
-    <select id="selectRolesByUserId" resultType="cn.hoshiikunn.ezshop.modules.sys.entity.SysRoleEntity">
+    <select id="selectRolesByUserId" resultType="cn.hoshiikunn.ezshop.modules.sys.entity.SysRoleEntitySys">
         SELECT r.*
         FROM sys_user_role ur
                  JOIN sys_role r ON r.id = ur.role_id

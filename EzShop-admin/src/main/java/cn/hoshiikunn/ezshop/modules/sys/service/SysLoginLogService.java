@@ -2,7 +2,7 @@ package cn.hoshiikunn.ezshop.modules.sys.service;
 
 import cn.hoshiikunn.ezshop.base.BaseService;
 import cn.hoshiikunn.ezshop.modules.sys.dto.log.SysLoginLogPageDTO;
-import cn.hoshiikunn.ezshop.modules.sys.entity.SysLoginLogEntity;
+import cn.hoshiikunn.ezshop.modules.sys.entity.SysLoginLogEntitySys;
 import cn.hoshiikunn.ezshop.modules.sys.enums.LoginStatusEnum;
 import cn.hoshiikunn.ezshop.modules.sys.vo.log.SysLoginLogPageVO;
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
@@ -15,7 +15,7 @@ import java.util.Set;
  *
  * @author Hoshiikunn 2026-11-26
  */
-public interface SysLoginLogService extends BaseService<SysLoginLogEntity> {
+public interface SysLoginLogService extends BaseService<SysLoginLogEntitySys> {
 
     /**
      * 写入登录日志

@@ -3,8 +3,8 @@ package cn.hoshiikunn.ezshop.common.log;
 import cn.hoshiikunn.ezshop.common.annotation.OperLog;
 import cn.hoshiikunn.ezshop.exception.BusinessException;
 import cn.hoshiikunn.ezshop.modules.security.user.SecurityUser;
-import cn.hoshiikunn.ezshop.modules.sys.entity.SysOperLogEntity;
-import cn.hoshiikunn.ezshop.modules.sys.entity.SysUserEntity;
+import cn.hoshiikunn.ezshop.modules.sys.entity.SysOperLogEntitySys;
+import cn.hoshiikunn.ezshop.modules.sys.entity.SysUserEntitySys;
 import cn.hoshiikunn.ezshop.modules.sys.enums.OperStatusEnum;
 import cn.hoshiikunn.ezshop.modules.sys.service.SysOperLogService;
 import cn.hoshiikunn.ezshop.modules.sys.service.SysUserService;
@@ -108,7 +108,7 @@ public class OperLogAspect {
             HttpServletRequest request = getRequest();
             String ip = request == null ? null : IpUtils.getClientIp(request);
 
-            SysOperLogEntity entity = new SysOperLogEntity();
+            SysOperLogEntitySys entity = new SysOperLogEntitySys();
             entity.setModule(operLog.module());
             entity.setOperation(operLog.operation());
             Long userId = SecurityUser.getUserId();
@@ -161,7 +161,7 @@ public class OperLogAspect {
         if (userId == null) {
             return UNKNOWN;
         }
-        SysUserEntity user = userService.getById(userId);
+        SysUserEntitySys user = userService.getById(userId);
         return user == null ? UNKNOWN : user.getUsername();
     }
 

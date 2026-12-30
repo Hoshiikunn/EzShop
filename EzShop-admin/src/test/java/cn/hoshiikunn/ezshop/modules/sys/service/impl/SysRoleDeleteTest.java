@@ -2,7 +2,7 @@ package cn.hoshiikunn.ezshop.modules.sys.service.impl;
 
 import cn.hoshiikunn.ezshop.exception.BusinessException;
 import cn.hoshiikunn.ezshop.modules.sys.dao.SysRoleDao;
-import cn.hoshiikunn.ezshop.modules.sys.entity.SysRoleEntity;
+import cn.hoshiikunn.ezshop.modules.sys.entity.SysRoleEntitySys;
 import cn.hoshiikunn.ezshop.modules.sys.service.SysRoleMenuService;
 import cn.hoshiikunn.ezshop.modules.sys.service.SysUserRoleService;
 import org.junit.jupiter.api.BeforeEach;
@@ -51,8 +51,8 @@ public class SysRoleDeleteTest {
         ReflectionTestUtils.setField(service, "baseMapper", roleDao);
     }
 
-    private SysRoleEntity existing() {
-        SysRoleEntity role = new SysRoleEntity();
+    private SysRoleEntitySys existing() {
+        SysRoleEntitySys role = new SysRoleEntitySys();
         role.setId(ROLE_ID);
         return role;
     }

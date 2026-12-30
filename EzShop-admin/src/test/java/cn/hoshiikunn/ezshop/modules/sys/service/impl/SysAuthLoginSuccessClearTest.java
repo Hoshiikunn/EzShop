@@ -2,8 +2,8 @@ package cn.hoshiikunn.ezshop.modules.sys.service.impl;
 
 import cn.hoshiikunn.ezshop.modules.security.limit.LoginLimitProperties;
 import cn.hoshiikunn.ezshop.modules.security.token.TokenService;
-import cn.hoshiikunn.ezshop.modules.sys.dto.profile.LoginDTO;
-import cn.hoshiikunn.ezshop.modules.sys.entity.SysUserEntity;
+import cn.hoshiikunn.ezshop.modules.sys.dto.profile.SysLoginDTO;
+import cn.hoshiikunn.ezshop.modules.sys.entity.SysUserEntitySys;
 import cn.hoshiikunn.ezshop.modules.sys.service.SysLoginLogService;
 import cn.hoshiikunn.ezshop.modules.sys.service.SysMenuService;
 import cn.hoshiikunn.ezshop.modules.sys.service.SysUserService;
@@ -77,7 +77,7 @@ public class SysAuthLoginSuccessClearTest {
     void successClearsStrikes() {
         try (MockedStatic<IpUtils> ipUtils = mockStatic(IpUtils.class)) {
             ipUtils.when(() -> IpUtils.getClientIp(request)).thenReturn(IP);
-            SysUserEntity user = new SysUserEntity();
+            SysUserEntitySys user = new SysUserEntitySys();
             user.setId(1L);
             user.setUsername("admin");
             user.setPassword(BCrypt.hashpw("rightpass"));
@@ -86,7 +86,7 @@ public class SysAuthLoginSuccessClearTest {
             LoginTokenVO token = new LoginTokenVO();
             when(tokenService.issueToken(1L)).thenReturn(token);
 
-            LoginDTO dto = new LoginDTO();
+            SysLoginDTO dto = new SysLoginDTO();
             dto.setUsername("admin");
             dto.setPassword("rightpass");
 

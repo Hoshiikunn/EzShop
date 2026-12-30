@@ -4,8 +4,8 @@ import cn.hoshiikunn.ezshop.exception.BusinessException;
 import cn.hoshiikunn.ezshop.modules.security.limit.LoginLimitProperties;
 import cn.hoshiikunn.ezshop.modules.security.token.TokenService;
 import cn.hoshiikunn.ezshop.modules.security.user.SecurityUser;
-import cn.hoshiikunn.ezshop.modules.sys.dto.profile.LoginDTO;
-import cn.hoshiikunn.ezshop.modules.sys.entity.SysUserEntity;
+import cn.hoshiikunn.ezshop.modules.sys.dto.profile.SysLoginDTO;
+import cn.hoshiikunn.ezshop.modules.sys.entity.SysUserEntitySys;
 import cn.hoshiikunn.ezshop.modules.sys.service.SysAuthService;
 import cn.hoshiikunn.ezshop.modules.sys.service.SysLoginLogService;
 import cn.hoshiikunn.ezshop.modules.sys.service.SysMenuService;
@@ -26,7 +26,7 @@ import static cn.hoshiikunn.ezshop.common.result.AdminResultCode.*;
 import static cn.hoshiikunn.ezshop.modules.sys.enums.IsSuperAdminEnum.IS_SUPER_ADMIN;
 import static cn.hoshiikunn.ezshop.modules.sys.enums.LoginStatusEnum.FAIL;
 import static cn.hoshiikunn.ezshop.modules.sys.enums.LoginStatusEnum.SUCCESS;
-import static cn.hoshiikunn.ezshop.modules.sys.enums.SysUserStatusEnum.DISABLE;
+import static cn.hoshiikunn.ezshop.modules.sys.enums.UserStatusEnum.DISABLE;
 import static cn.hoshiikunn.ezshop.result.ResultCode.UNAUTHORIZED;
 
 /**
@@ -50,7 +50,7 @@ public class SysAuthServiceImpl implements SysAuthService {
     private static final String LOGIN_LEVEL_KEY_PREFIX = "auth:admin:login:level:";
 
     @Override
-    public LoginTokenVO login(HttpServletRequest request, LoginDTO dto) {
+    public LoginTokenVO login(HttpServletRequest request, SysLoginDTO dto) {
         String username = dto.getUsername();
         String password = dto.getPassword();
         String clientIp = IpUtils.getClientIp(request);
@@ -62,7 +62,7 @@ public class SysAuthServiceImpl implements SysAuthService {
         }
 
         // 用户不存在或密码错误
-        SysUserEntity userEntity = userService.getUserEntityByUsername(username);
+        SysUserEntitySys userEntity = userService.getUserEntityByUsername(username);
         if (userEntity == null || !BCrypt.checkpw(password, userEntity.getPassword())) {
             recordLoginFailure(clientIp);
             loginLogService.recordLogin(username, request, FAIL, USERNAME_OR_PASSWORD_ERROR.getMsg());
@@ -113,7 +113,7 @@ public class SysAuthServiceImpl implements SysAuthService {
     @Override
     public List<SysMenuTreeVO> getNavMenus() {
         Long userId = SecurityUser.requireUserId();
-        SysUserEntity user = userService.getById(userId);
+        SysUserEntitySys user = userService.getById(userId);
         if (user == null || DISABLE.getValue().equals(user.getStatus())) {
             throw new BusinessException(UNAUTHORIZED);
         }

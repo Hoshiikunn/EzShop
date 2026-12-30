@@ -1,6 +1,6 @@
 package cn.hoshiikunn.ezshop.modules.sys.dao;
 
-import cn.hoshiikunn.ezshop.modules.sys.entity.SysRoleEntity;
+import cn.hoshiikunn.ezshop.modules.sys.entity.SysRoleEntitySys;
 import com.baomidou.mybatisplus.core.mapper.BaseMapper;
 import org.apache.ibatis.annotations.Mapper;
 
@@ -10,5 +10,5 @@ import org.apache.ibatis.annotations.Mapper;
  * @author Hoshiikunn 2026-11-08
  */
 @Mapper
-public interface SysRoleDao extends BaseMapper<SysRoleEntity> {
+public interface SysRoleDao extends BaseMapper<SysRoleEntitySys> {
 }

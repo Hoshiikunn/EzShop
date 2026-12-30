@@ -2,7 +2,7 @@ package cn.hoshiikunn.ezshop.modules.sys.service;
 
 import cn.hoshiikunn.ezshop.base.BaseService;
 import cn.hoshiikunn.ezshop.modules.sys.dto.menu.SysMenuDTO;
-import cn.hoshiikunn.ezshop.modules.sys.entity.SysMenuEntity;
+import cn.hoshiikunn.ezshop.modules.sys.entity.SysMenuEntitySys;
 import cn.hoshiikunn.ezshop.modules.sys.vo.menu.SysMenuInfoVO;
 import cn.hoshiikunn.ezshop.modules.sys.vo.menu.SysMenuListVO;
 import cn.hoshiikunn.ezshop.modules.sys.vo.menu.SysMenuTreeVO;
@@ -14,7 +14,7 @@ import java.util.List;
  *
  * @author Hoshiikunn 2026-11-10
  */
-public interface SysMenuService extends BaseService<SysMenuEntity> {
+public interface SysMenuService extends BaseService<SysMenuEntitySys> {
 
     /**
      * 获取全量菜单树

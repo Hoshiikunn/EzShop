@@ -4,7 +4,7 @@ import cn.hoshiikunn.ezshop.base.BaseService;
 import cn.hoshiikunn.ezshop.modules.sys.dto.role.SysRoleDTO;
 import cn.hoshiikunn.ezshop.modules.sys.dto.role.SysRolePageDTO;
 import cn.hoshiikunn.ezshop.modules.sys.dto.role.SysRoleStatusDTO;
-import cn.hoshiikunn.ezshop.modules.sys.entity.SysRoleEntity;
+import cn.hoshiikunn.ezshop.modules.sys.entity.SysRoleEntitySys;
 import cn.hoshiikunn.ezshop.modules.sys.vo.role.SysRoleInfoVO;
 import cn.hoshiikunn.ezshop.modules.sys.vo.role.SysRoleListVO;
 import cn.hoshiikunn.ezshop.modules.sys.vo.role.SysRolePageVO;
@@ -17,7 +17,7 @@ import java.util.List;
  *
  * @author Hoshiikunn 2026-11-08
  */
-public interface SysRoleService extends BaseService<SysRoleEntity> {
+public interface SysRoleService extends BaseService<SysRoleEntitySys> {
 
     /**
      * 角色分页查询

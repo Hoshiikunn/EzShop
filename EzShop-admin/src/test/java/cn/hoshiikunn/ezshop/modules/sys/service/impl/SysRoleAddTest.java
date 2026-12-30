@@ -3,7 +3,7 @@ package cn.hoshiikunn.ezshop.modules.sys.service.impl;
 import cn.hoshiikunn.ezshop.exception.BusinessException;
 import cn.hoshiikunn.ezshop.modules.sys.dao.SysRoleDao;
 import cn.hoshiikunn.ezshop.modules.sys.dto.role.SysRoleDTO;
-import cn.hoshiikunn.ezshop.modules.sys.entity.SysRoleEntity;
+import cn.hoshiikunn.ezshop.modules.sys.entity.SysRoleEntitySys;
 import cn.hoshiikunn.ezshop.modules.sys.service.SysRoleMenuService;
 import cn.hoshiikunn.ezshop.modules.sys.service.SysUserRoleService;
 import com.baomidou.mybatisplus.core.MybatisConfiguration;
@@ -56,9 +56,9 @@ public class SysRoleAddTest {
     void setUp() {
         service = new SysRoleServiceImpl(roleMenuService, userRoleService);
         ReflectionTestUtils.setField(service, "baseMapper", roleDao);
-        ReflectionTestUtils.setField(service, "entityClass", SysRoleEntity.class);
+        ReflectionTestUtils.setField(service, "entityClass", SysRoleEntitySys.class);
         TableInfoHelper.initTableInfo(new MapperBuilderAssistant(new MybatisConfiguration(), ""),
-                SysRoleEntity.class);
+                SysRoleEntitySys.class);
     }
 
     private SysRoleDTO dto() {
@@ -84,7 +84,7 @@ public class SysRoleAddTest {
     @DisplayName("并发唯一键冲突 转业务码")
     void duplicateKeyTranslated() {
         when(roleDao.selectCount(any())).thenReturn(0L);
-        doThrow(new DuplicateKeyException("dup")).when(roleDao).insert(any(SysRoleEntity.class));
+        doThrow(new DuplicateKeyException("dup")).when(roleDao).insert(any(SysRoleEntitySys.class));
 
         BusinessException e = assertThrows(BusinessException.class, () -> service.addRole(dto()));
 
@@ -96,14 +96,14 @@ public class SysRoleAddTest {
     void successEnabledAndMenusBound() {
         when(roleDao.selectCount(any())).thenReturn(0L);
         doAnswer(invocation -> {
-            SysRoleEntity entity = invocation.getArgument(0);
+            SysRoleEntitySys entity = invocation.getArgument(0);
             entity.setId(5L);
             return 1;
-        }).when(roleDao).insert(any(SysRoleEntity.class));
+        }).when(roleDao).insert(any(SysRoleEntitySys.class));
 
         service.addRole(dto());
 
-        ArgumentCaptor<SysRoleEntity> captor = ArgumentCaptor.forClass(SysRoleEntity.class);
+        ArgumentCaptor<SysRoleEntitySys> captor = ArgumentCaptor.forClass(SysRoleEntitySys.class);
         verify(roleDao).insert(captor.capture());
         assertEquals(1, captor.getValue().getStatus());
         assertEquals(5L, captor.getValue().getId());

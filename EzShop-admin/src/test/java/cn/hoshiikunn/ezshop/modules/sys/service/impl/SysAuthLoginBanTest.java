@@ -3,7 +3,7 @@ package cn.hoshiikunn.ezshop.modules.sys.service.impl;
 import cn.hoshiikunn.ezshop.exception.BusinessException;
 import cn.hoshiikunn.ezshop.modules.security.limit.LoginLimitProperties;
 import cn.hoshiikunn.ezshop.modules.security.token.TokenService;
-import cn.hoshiikunn.ezshop.modules.sys.dto.profile.LoginDTO;
+import cn.hoshiikunn.ezshop.modules.sys.dto.profile.SysLoginDTO;
 import cn.hoshiikunn.ezshop.modules.sys.service.SysLoginLogService;
 import cn.hoshiikunn.ezshop.modules.sys.service.SysMenuService;
 import cn.hoshiikunn.ezshop.modules.sys.service.SysUserService;
@@ -70,8 +70,8 @@ public class SysAuthLoginBanTest {
                 loginLogService, redisUtils, new LoginLimitProperties());
     }
 
-    private LoginDTO dto() {
-        LoginDTO dto = new LoginDTO();
+    private SysLoginDTO dto() {
+        SysLoginDTO dto = new SysLoginDTO();
         dto.setUsername("admin");
         dto.setPassword("wrongpass");
         return dto;

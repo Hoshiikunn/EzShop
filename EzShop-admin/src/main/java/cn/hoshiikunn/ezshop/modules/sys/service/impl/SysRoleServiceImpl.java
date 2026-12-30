@@ -6,7 +6,7 @@ import cn.hoshiikunn.ezshop.modules.sys.dao.SysRoleDao;
 import cn.hoshiikunn.ezshop.modules.sys.dto.role.SysRoleDTO;
 import cn.hoshiikunn.ezshop.modules.sys.dto.role.SysRolePageDTO;
 import cn.hoshiikunn.ezshop.modules.sys.dto.role.SysRoleStatusDTO;
-import cn.hoshiikunn.ezshop.modules.sys.entity.SysRoleEntity;
+import cn.hoshiikunn.ezshop.modules.sys.entity.SysRoleEntitySys;
 import cn.hoshiikunn.ezshop.modules.sys.service.SysRoleMenuService;
 import cn.hoshiikunn.ezshop.modules.sys.service.SysRoleService;
 import cn.hoshiikunn.ezshop.modules.sys.service.SysUserRoleService;
@@ -34,7 +34,7 @@ import static cn.hoshiikunn.ezshop.common.result.AdminResultCode.*;
  */
 @Service
 @RequiredArgsConstructor
-public class SysRoleServiceImpl extends BaseServiceImpl<SysRoleDao, SysRoleEntity> implements SysRoleService {
+public class SysRoleServiceImpl extends BaseServiceImpl<SysRoleDao, SysRoleEntitySys> implements SysRoleService {
 
     private final SysRoleMenuService roleMenuService;
     private final SysUserRoleService userRoleService;
@@ -43,25 +43,25 @@ public class SysRoleServiceImpl extends BaseServiceImpl<SysRoleDao, SysRoleEntit
     public Page<SysRolePageVO> pageRole(SysRolePageDTO dto) {
 
         // 构建分页实体
-        Page<SysRoleEntity> page = new Page<>(dto.getCurrent(), dto.getSize());
+        Page<SysRoleEntitySys> page = new Page<>(dto.getCurrent(), dto.getSize());
 
         // 分页查询并转换 VO
-        Page<SysRoleEntity> result = this.page(page, this.lambdaQuery()
-                .like(StrUtil.isNotBlank(dto.getRoleName()), SysRoleEntity::getRoleName, dto.getRoleName())
-                .like(StrUtil.isNotBlank(dto.getRoleKey()), SysRoleEntity::getRoleKey, dto.getRoleKey())
-                .eq(dto.getStatus() != null, SysRoleEntity::getStatus, dto.getStatus())
-                .ge(dto.getCreateTimeBegin() != null, SysRoleEntity::getCreateTime, dto.getCreateTimeBegin())
-                .le(dto.getCreateTimeEnd() != null, SysRoleEntity::getCreateTime, dto.getCreateTimeEnd())
-                .orderByAsc(SysRoleEntity::getSort)
-                .orderByDesc(SysRoleEntity::getCreateTime)
-                .orderByDesc(SysRoleEntity::getId)
+        Page<SysRoleEntitySys> result = this.page(page, this.lambdaQuery()
+                .like(StrUtil.isNotBlank(dto.getRoleName()), SysRoleEntitySys::getRoleName, dto.getRoleName())
+                .like(StrUtil.isNotBlank(dto.getRoleKey()), SysRoleEntitySys::getRoleKey, dto.getRoleKey())
+                .eq(dto.getStatus() != null, SysRoleEntitySys::getStatus, dto.getStatus())
+                .ge(dto.getCreateTimeBegin() != null, SysRoleEntitySys::getCreateTime, dto.getCreateTimeBegin())
+                .le(dto.getCreateTimeEnd() != null, SysRoleEntitySys::getCreateTime, dto.getCreateTimeEnd())
+                .orderByAsc(SysRoleEntitySys::getSort)
+                .orderByDesc(SysRoleEntitySys::getCreateTime)
+                .orderByDesc(SysRoleEntitySys::getId)
                 .getWrapper());
         return (Page<SysRolePageVO>) result.convert(role -> BeanUtil.toBean(role, SysRolePageVO.class));
     }
 
     @Override
     public SysRoleInfoVO getRoleInfo(Long id) {
-        SysRoleEntity roleEntity = this.getById(id);
+        SysRoleEntitySys roleEntity = this.getById(id);
         if (roleEntity == null) {
             throw new BusinessException(ROLE_NOT_FOUND);
         }
@@ -78,13 +78,13 @@ public class SysRoleServiceImpl extends BaseServiceImpl<SysRoleDao, SysRoleEntit
     public void addRole(SysRoleDTO dto) {
         // 检查权限字符唯一性
         if (this.lambdaQuery()
-                .eq(SysRoleEntity::getRoleKey, dto.getRoleKey())
+                .eq(SysRoleEntitySys::getRoleKey, dto.getRoleKey())
                 .exists()) {
             throw new BusinessException(ROLE_KEY_EXISTS);
         }
 
         // 补充字段并写库
-        SysRoleEntity addEntity = BeanUtil.toBean(dto, SysRoleEntity.class);
+        SysRoleEntitySys addEntity = BeanUtil.toBean(dto, SysRoleEntitySys.class);
         addEntity.setId(null);
         addEntity.setStatus(ENABLE.getValue());
         try {
@@ -101,7 +101,7 @@ public class SysRoleServiceImpl extends BaseServiceImpl<SysRoleDao, SysRoleEntit
     @Transactional(rollbackFor = Exception.class)
     public void updateRole(SysRoleDTO dto) {
         // 检查角色存在性
-        SysRoleEntity roleEntity = this.getById(dto.getId());
+        SysRoleEntitySys roleEntity = this.getById(dto.getId());
         if (roleEntity == null) {
             throw new BusinessException(ROLE_NOT_FOUND, "被修改的角色不存在");
         }
@@ -112,7 +112,7 @@ public class SysRoleServiceImpl extends BaseServiceImpl<SysRoleDao, SysRoleEntit
         }
 
         // 更新角色基础信息
-        SysRoleEntity updateEntity = new SysRoleEntity();
+        SysRoleEntitySys updateEntity = new SysRoleEntitySys();
         updateEntity.setId(roleEntity.getId());
         updateEntity.setRoleName(dto.getRoleName());
         updateEntity.setSort(dto.getSort());
@@ -131,7 +131,7 @@ public class SysRoleServiceImpl extends BaseServiceImpl<SysRoleDao, SysRoleEntit
     @Transactional(rollbackFor = Exception.class)
     public void deleteRole(Long id, boolean force) {
         // 检查角色存在性
-        SysRoleEntity roleEntity = this.getById(id);
+        SysRoleEntitySys roleEntity = this.getById(id);
         if (roleEntity == null) {
             throw new BusinessException(ROLE_NOT_FOUND, "被删除的角色不存在");
         }
@@ -159,7 +159,7 @@ public class SysRoleServiceImpl extends BaseServiceImpl<SysRoleDao, SysRoleEntit
     @Override
     public void changeRoleStatus(SysRoleStatusDTO dto) {
         // 存在性检查
-        SysRoleEntity roleEntity = this.getById(dto.getId());
+        SysRoleEntitySys roleEntity = this.getById(dto.getId());
         if (roleEntity == null) {
             throw new BusinessException(ROLE_NOT_FOUND, "被变更的角色不存在");
         }
@@ -171,17 +171,17 @@ public class SysRoleServiceImpl extends BaseServiceImpl<SysRoleDao, SysRoleEntit
 
         // 更新角色状态
         this.lambdaUpdate()
-                .eq(SysRoleEntity::getId, dto.getId())
-                .set(SysRoleEntity::getStatus, dto.getStatus())
+                .eq(SysRoleEntitySys::getId, dto.getId())
+                .set(SysRoleEntitySys::getStatus, dto.getStatus())
                 .update();
     }
 
     @Override
     public List<SysRoleListVO> getRoleList() {
         // 查询全量角色
-        List<SysRoleEntity> roles = this.lambdaQuery()
-                .orderByAsc(SysRoleEntity::getSort)
-                .orderByAsc(SysRoleEntity::getId)
+        List<SysRoleEntitySys> roles = this.lambdaQuery()
+                .orderByAsc(SysRoleEntitySys::getSort)
+                .orderByAsc(SysRoleEntitySys::getId)
                 .list();
 
         // 实体转换 VO

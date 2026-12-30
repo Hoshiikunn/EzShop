@@ -4,7 +4,7 @@ import cn.hoshiikunn.ezshop.exception.BusinessException;
 import cn.hoshiikunn.ezshop.modules.security.token.TokenService;
 import cn.hoshiikunn.ezshop.modules.security.user.SecurityUser;
 import cn.hoshiikunn.ezshop.modules.sys.dto.profile.SysProfileUsernameDTO;
-import cn.hoshiikunn.ezshop.modules.sys.entity.SysUserEntity;
+import cn.hoshiikunn.ezshop.modules.sys.entity.SysUserEntitySys;
 import cn.hoshiikunn.ezshop.modules.sys.service.SysUserRoleService;
 import cn.hoshiikunn.ezshop.modules.sys.service.SysUserService;
 import cn.hoshiikunn.ezshop.oss.OssUploadService;
@@ -54,7 +54,7 @@ public class SysProfileChangeUsernameTest {
     private OssUploadService ossUploadService;
 
     @Mock
-    private LambdaQueryChainWrapper<SysUserEntity> usernameChain;
+    private LambdaQueryChainWrapper<SysUserEntitySys> usernameChain;
 
     private SysProfileServiceImpl service;
 
@@ -72,8 +72,8 @@ public class SysProfileChangeUsernameTest {
         securityUserMock.close();
     }
 
-    private SysUserEntity user() {
-        SysUserEntity user = new SysUserEntity();
+    private SysUserEntitySys user() {
+        SysUserEntitySys user = new SysUserEntitySys();
         user.setId(USER_ID);
         user.setUsername("oldname");
         user.setVersion(1);
@@ -93,7 +93,7 @@ public class SysProfileChangeUsernameTest {
 
         service.changeUsername(dto("oldname"));
 
-        verify(userService, never()).updateById(any(SysUserEntity.class));
+        verify(userService, never()).updateById(any(SysUserEntitySys.class));
     }
 
     @Test
@@ -118,11 +118,11 @@ public class SysProfileChangeUsernameTest {
         when(usernameChain.eq(any(), any())).thenReturn(usernameChain);
         when(usernameChain.ne(any(), any())).thenReturn(usernameChain);
         when(usernameChain.exists()).thenReturn(false);
-        when(userService.updateById(any(SysUserEntity.class))).thenReturn(true);
+        when(userService.updateById(any(SysUserEntitySys.class))).thenReturn(true);
 
         service.changeUsername(dto("newname"));
 
-        ArgumentCaptor<SysUserEntity> captor = ArgumentCaptor.forClass(SysUserEntity.class);
+        ArgumentCaptor<SysUserEntitySys> captor = ArgumentCaptor.forClass(SysUserEntitySys.class);
         verify(userService).updateById(captor.capture());
         assertEquals("newname", captor.getValue().getUsername());
         assertEquals(1, captor.getValue().getVersion());
@@ -136,7 +136,7 @@ public class SysProfileChangeUsernameTest {
         when(usernameChain.eq(any(), any())).thenReturn(usernameChain);
         when(usernameChain.ne(any(), any())).thenReturn(usernameChain);
         when(usernameChain.exists()).thenReturn(false);
-        when(userService.updateById(any(SysUserEntity.class))).thenReturn(false);
+        when(userService.updateById(any(SysUserEntitySys.class))).thenReturn(false);
 
         BusinessException e = assertThrows(BusinessException.class, () -> service.changeUsername(dto("newname")));
 

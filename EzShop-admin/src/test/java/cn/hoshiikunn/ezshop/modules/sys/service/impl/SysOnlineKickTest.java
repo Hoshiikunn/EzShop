@@ -3,7 +3,7 @@ package cn.hoshiikunn.ezshop.modules.sys.service.impl;
 import cn.hoshiikunn.ezshop.exception.BusinessException;
 import cn.hoshiikunn.ezshop.modules.security.token.TokenService;
 import cn.hoshiikunn.ezshop.modules.security.user.SecurityUser;
-import cn.hoshiikunn.ezshop.modules.sys.entity.SysUserEntity;
+import cn.hoshiikunn.ezshop.modules.sys.entity.SysUserEntitySys;
 import cn.hoshiikunn.ezshop.modules.sys.service.SysUserService;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
@@ -50,8 +50,8 @@ public class SysOnlineKickTest {
         onlineService = new SysOnlineServiceImpl(tokenService, userService);
     }
 
-    private SysUserEntity target(int superAdmin) {
-        SysUserEntity user = new SysUserEntity();
+    private SysUserEntitySys target(int superAdmin) {
+        SysUserEntitySys user = new SysUserEntitySys();
         user.setId(TARGET_ID);
         user.setUsername("admin");
         user.setIsSuperAdmin(superAdmin);

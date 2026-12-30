@@ -3,8 +3,8 @@ package cn.hoshiikunn.ezshop.modules.sys.service.impl;
 import cn.hoshiikunn.ezshop.exception.BusinessException;
 import cn.hoshiikunn.ezshop.modules.security.limit.LoginLimitProperties;
 import cn.hoshiikunn.ezshop.modules.security.token.TokenService;
-import cn.hoshiikunn.ezshop.modules.sys.dto.profile.LoginDTO;
-import cn.hoshiikunn.ezshop.modules.sys.entity.SysUserEntity;
+import cn.hoshiikunn.ezshop.modules.sys.dto.profile.SysLoginDTO;
+import cn.hoshiikunn.ezshop.modules.sys.entity.SysUserEntitySys;
 import cn.hoshiikunn.ezshop.modules.sys.service.SysLoginLogService;
 import cn.hoshiikunn.ezshop.modules.sys.service.SysMenuService;
 import cn.hoshiikunn.ezshop.modules.sys.service.SysUserService;
@@ -77,8 +77,8 @@ public class SysAuthLoginFailEscalationTest {
                 loginLogService, redisUtils, new LoginLimitProperties());
     }
 
-    private LoginDTO dto(String password) {
-        LoginDTO dto = new LoginDTO();
+    private SysLoginDTO dto(String password) {
+        SysLoginDTO dto = new SysLoginDTO();
         dto.setUsername("admin");
         dto.setPassword(password);
         return dto;
@@ -138,7 +138,7 @@ public class SysAuthLoginFailEscalationTest {
     void disabledNotCounted() {
         try (MockedStatic<IpUtils> ipUtils = mockStatic(IpUtils.class)) {
             ipUtils.when(() -> IpUtils.getClientIp(request)).thenReturn(IP);
-            SysUserEntity user = new SysUserEntity();
+            SysUserEntitySys user = new SysUserEntitySys();
             user.setUsername("admin");
             user.setPassword(BCrypt.hashpw("rightpass"));
             user.setStatus(0);

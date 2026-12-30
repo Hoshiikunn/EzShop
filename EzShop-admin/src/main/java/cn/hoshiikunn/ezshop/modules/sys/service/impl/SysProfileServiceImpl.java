@@ -5,7 +5,7 @@ import cn.hoshiikunn.ezshop.modules.security.token.TokenService;
 import cn.hoshiikunn.ezshop.modules.security.user.SecurityUser;
 import cn.hoshiikunn.ezshop.modules.sys.dto.profile.SysProfilePasswordDTO;
 import cn.hoshiikunn.ezshop.modules.sys.dto.profile.SysProfileUsernameDTO;
-import cn.hoshiikunn.ezshop.modules.sys.entity.SysUserEntity;
+import cn.hoshiikunn.ezshop.modules.sys.entity.SysUserEntitySys;
 import cn.hoshiikunn.ezshop.modules.sys.service.SysProfileService;
 import cn.hoshiikunn.ezshop.modules.sys.service.SysUserRoleService;
 import cn.hoshiikunn.ezshop.modules.sys.service.SysUserService;
@@ -48,7 +48,7 @@ public class SysProfileServiceImpl implements SysProfileService {
 
     @Override
     public SysProfileVO getProfile() {
-        SysUserEntity user = userService.getById(SecurityUser.requireUserId());
+        SysUserEntitySys user = userService.getById(SecurityUser.requireUserId());
         if (user == null) {
             throw new BusinessException(USER_NOT_FOUND);
         }
@@ -79,7 +79,7 @@ public class SysProfileServiceImpl implements SysProfileService {
     public void changePassword(SysProfilePasswordDTO dto) {
         Long userId = SecurityUser.requireUserId();
 
-        SysUserEntity user = userService.getById(userId);
+        SysUserEntitySys user = userService.getById(userId);
         if (user == null) {
             throw new BusinessException(USER_NOT_FOUND);
         }
@@ -94,7 +94,7 @@ public class SysProfileServiceImpl implements SysProfileService {
             throw new BusinessException(USER_PASSWORD_SAME);
         }
 
-        SysUserEntity updateEntity = new SysUserEntity();
+        SysUserEntitySys updateEntity = new SysUserEntitySys();
         updateEntity.setId(user.getId());
         updateEntity.setPassword(BCrypt.hashpw(dto.getNewPassword()));
         updateEntity.setVersion(user.getVersion());
@@ -113,7 +113,7 @@ public class SysProfileServiceImpl implements SysProfileService {
     public void changeUsername(SysProfileUsernameDTO dto) {
         Long userId = SecurityUser.requireUserId();
 
-        SysUserEntity user = userService.getById(userId);
+        SysUserEntitySys user = userService.getById(userId);
         if (user == null) {
             throw new BusinessException(USER_NOT_FOUND);
         }
@@ -125,15 +125,15 @@ public class SysProfileServiceImpl implements SysProfileService {
 
         // 新用户名查重，排除自己
         boolean exists = userService.lambdaQuery()
-                .eq(SysUserEntity::getUsername, dto.getNewUsername())
-                .ne(SysUserEntity::getId, userId)
+                .eq(SysUserEntitySys::getUsername, dto.getNewUsername())
+                .ne(SysUserEntitySys::getId, userId)
                 .exists();
         if (exists) {
             throw new BusinessException(USER_USERNAME_EXISTS);
         }
 
         // 只更新 username，并携带旧 version，触发乐观锁和审计字段填充
-        SysUserEntity updateEntity = new SysUserEntity();
+        SysUserEntitySys updateEntity = new SysUserEntitySys();
         updateEntity.setId(user.getId());
         updateEntity.setUsername(dto.getNewUsername());
         updateEntity.setVersion(user.getVersion());
@@ -148,7 +148,7 @@ public class SysProfileServiceImpl implements SysProfileService {
     public List<String> getPermissions() {
         // 取当前登录的用户实体
         Long userId = SecurityUser.requireUserId();
-        SysUserEntity user = userService.getById(userId);
+        SysUserEntitySys user = userService.getById(userId);
         if (user == null) {
             throw new BusinessException(USER_NOT_FOUND);
         }

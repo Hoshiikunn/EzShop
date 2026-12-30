@@ -3,7 +3,7 @@ package cn.hoshiikunn.ezshop.modules.sys.service.impl;
 import cn.hoshiikunn.ezshop.exception.BusinessException;
 import cn.hoshiikunn.ezshop.modules.sys.dao.SysOssConfigDao;
 import cn.hoshiikunn.ezshop.modules.sys.dto.oss.SysOssConfigUpdateDTO;
-import cn.hoshiikunn.ezshop.modules.sys.entity.SysOssConfigEntity;
+import cn.hoshiikunn.ezshop.modules.sys.entity.SysOssConfigEntitySys;
 import cn.hoshiikunn.ezshop.oss.client.OssStorageClientRegistry;
 import com.baomidou.mybatisplus.core.MybatisConfiguration;
 import com.baomidou.mybatisplus.core.conditions.Wrapper;
@@ -53,22 +53,22 @@ public class SysOssConfigUpdateTest {
     private OssStorageClientRegistry registry;
 
     @Captor
-    private ArgumentCaptor<SysOssConfigEntity> entityCaptor;
+    private ArgumentCaptor<SysOssConfigEntitySys> entityCaptor;
 
     @Captor
-    private ArgumentCaptor<Wrapper<SysOssConfigEntity>> wrapperCaptor;
+    private ArgumentCaptor<Wrapper<SysOssConfigEntitySys>> wrapperCaptor;
 
     private SysOssConfigServiceImpl service;
 
     @BeforeEach
     void setUp() {
         service = new SysOssConfigServiceImpl(stringEncryptor, registry);
-        ReflectionTestUtils.setField(service, "entityClass", SysOssConfigEntity.class);
+        ReflectionTestUtils.setField(service, "entityClass", SysOssConfigEntitySys.class);
         // baseMapper 由 MP 运行时注入，单测中手动塞 mock
         ReflectionTestUtils.setField(service, "baseMapper", dao);
         // lambdaQuery 依赖 MP 实体元数据，纯单测没有启动流程时需手动注册
         TableInfoHelper.initTableInfo(new MapperBuilderAssistant(new MybatisConfiguration(), ""),
-                SysOssConfigEntity.class);
+                SysOssConfigEntitySys.class);
     }
 
     @Test
@@ -95,14 +95,14 @@ public class SysOssConfigUpdateTest {
         assertEquals(OSS_PROVIDER_NOT_SUPPORTED.getCode(), e.getCode());
         assertEquals(OSS_PROVIDER_NOT_SUPPORTED.getMsg(), e.getMsg());
         // 服务商校验前置 未触达数据库
-        verify(dao, never()).update(any(SysOssConfigEntity.class), any());
+        verify(dao, never()).update(any(SysOssConfigEntitySys.class), any());
     }
 
     @Test
     @DisplayName("可清空字段 空白即写入 NULL")
     void shouldClearOptionalFieldsWhenBlank() {
         when(dao.selectById(1L)).thenReturn(config(1L));
-        when(dao.update(any(SysOssConfigEntity.class), any())).thenReturn(1);
+        when(dao.update(any(SysOssConfigEntitySys.class), any())).thenReturn(1);
         SysOssConfigUpdateDTO dto = updateDto();
         dto.setRegion("");
         dto.setPrefix("  ");
@@ -112,8 +112,8 @@ public class SysOssConfigUpdateTest {
         service.updateOssConfig(dto);
 
         verify(dao).update(entityCaptor.capture(), wrapperCaptor.capture());
-        LambdaUpdateWrapper<SysOssConfigEntity> wrapper =
-                (LambdaUpdateWrapper<SysOssConfigEntity>) wrapperCaptor.getValue();
+        LambdaUpdateWrapper<SysOssConfigEntitySys> wrapper =
+                (LambdaUpdateWrapper<SysOssConfigEntitySys>) wrapperCaptor.getValue();
         String sqlSet = wrapper.getSqlSet();
         assertTrue(sqlSet.contains("region"), sqlSet);
         assertTrue(sqlSet.contains("prefix"), sqlSet);
@@ -126,7 +126,7 @@ public class SysOssConfigUpdateTest {
     @DisplayName("可清空字段 有值写入新值")
     void shouldWriteOptionalFieldsWhenPresent() {
         when(dao.selectById(1L)).thenReturn(config(1L));
-        when(dao.update(any(SysOssConfigEntity.class), any())).thenReturn(1);
+        when(dao.update(any(SysOssConfigEntitySys.class), any())).thenReturn(1);
         SysOssConfigUpdateDTO dto = updateDto();
         dto.setRegion("cn-shenzhen");
         dto.setPrefix("ezshop/prod/");
@@ -136,8 +136,8 @@ public class SysOssConfigUpdateTest {
         service.updateOssConfig(dto);
 
         verify(dao).update(entityCaptor.capture(), wrapperCaptor.capture());
-        LambdaUpdateWrapper<SysOssConfigEntity> wrapper =
-                (LambdaUpdateWrapper<SysOssConfigEntity>) wrapperCaptor.getValue();
+        LambdaUpdateWrapper<SysOssConfigEntitySys> wrapper =
+                (LambdaUpdateWrapper<SysOssConfigEntitySys>) wrapperCaptor.getValue();
         Map<String, Object> params = wrapper.getParamNameValuePairs();
         assertTrue(params.containsValue("cn-shenzhen"));
         assertTrue(params.containsValue("ezshop/prod/"));
@@ -149,12 +149,12 @@ public class SysOssConfigUpdateTest {
     @DisplayName("必填字段拷贝到实体 受保护字段不进入更新")
     void shouldCopyRequiredFieldsAndSkipProtectedFields() {
         when(dao.selectById(1L)).thenReturn(config(1L));
-        when(dao.update(any(SysOssConfigEntity.class), any())).thenReturn(1);
+        when(dao.update(any(SysOssConfigEntitySys.class), any())).thenReturn(1);
 
         service.updateOssConfig(updateDto());
 
         verify(dao).update(entityCaptor.capture(), wrapperCaptor.capture());
-        SysOssConfigEntity entity = entityCaptor.getValue();
+        SysOssConfigEntitySys entity = entityCaptor.getValue();
         assertEquals("阿里云-生产", entity.getConfigName());
         assertEquals("aliyun", entity.getProvider());
         assertEquals("https://oss-cn-shenzhen.aliyuncs.com", entity.getEndpoint());
@@ -169,7 +169,7 @@ public class SysOssConfigUpdateTest {
     @DisplayName("更新行数为 0 抛出 OSS配置不存在")
     void shouldThrowWhenNoRowUpdated() {
         when(dao.selectById(1L)).thenReturn(config(1L));
-        when(dao.update(any(SysOssConfigEntity.class), any())).thenReturn(0);
+        when(dao.update(any(SysOssConfigEntitySys.class), any())).thenReturn(0);
 
         BusinessException e = assertThrows(BusinessException.class,
                 () -> service.updateOssConfig(updateDto()));
@@ -181,8 +181,8 @@ public class SysOssConfigUpdateTest {
     /**
      * 构造一条配置实体
      */
-    private SysOssConfigEntity config(Long id) {
-        SysOssConfigEntity config = new SysOssConfigEntity();
+    private SysOssConfigEntitySys config(Long id) {
+        SysOssConfigEntitySys config = new SysOssConfigEntitySys();
         config.setId(id);
         config.setConfigName("阿里云-生产");
         config.setConfigKey("aliyun-prod");

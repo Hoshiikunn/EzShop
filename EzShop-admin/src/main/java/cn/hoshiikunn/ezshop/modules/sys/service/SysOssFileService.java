@@ -4,7 +4,7 @@ import cn.hoshiikunn.ezshop.base.BaseService;
 import cn.hoshiikunn.ezshop.modules.sys.dto.oss.SysOssFilePageDTO;
 import cn.hoshiikunn.ezshop.modules.sys.vo.oss.SysOssFileCleanVO;
 import cn.hoshiikunn.ezshop.modules.sys.vo.oss.SysOssFilePageVO;
-import cn.hoshiikunn.ezshop.oss.entity.OssFileEntity;
+import cn.hoshiikunn.ezshop.oss.entity.OssFileEntitySys;
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 
 import java.util.Set;
@@ -14,7 +14,7 @@ import java.util.Set;
  *
  * @author Hoshiikunn 2026-12-13
  */
-public interface SysOssFileService extends BaseService<OssFileEntity> {
+public interface SysOssFileService extends BaseService<OssFileEntitySys> {
 
     /**
      * 文件记录分页查询
