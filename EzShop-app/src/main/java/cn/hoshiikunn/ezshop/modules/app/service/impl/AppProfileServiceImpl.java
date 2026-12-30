@@ -61,7 +61,7 @@ public class AppProfileServiceImpl implements AppProfileService {
     @Transactional(rollbackFor = Exception.class)
     public void changeNickname(AppMemberNicknameDTO dto) {
         Long memberId = SecurityMember.requireMemberId();
-        String nickname = dto.getNewNickname();
+        String nickname = StrUtil.trim(dto.getNewNickname());
 
         AppMemberEntity member = appMemberService.getById(memberId);
         if (member == null) {
