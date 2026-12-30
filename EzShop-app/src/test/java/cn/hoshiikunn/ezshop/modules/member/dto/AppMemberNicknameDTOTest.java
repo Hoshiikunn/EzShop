@@ -1,7 +1,6 @@
 package cn.hoshiikunn.ezshop.modules.member.dto;
 
 import cn.hoshiikunn.ezshop.modules.app.dto.AppMemberNicknameDTO;
-import cn.hutool.core.util.StrUtil;
 import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
@@ -16,7 +15,7 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 /**
  * 会员昵称参数校验 测试
  * <p>
- * 校验声明在 DTO（@Valid 于控制层生效），trim 规范化在服务层
+ * 生产级宽松口径：字符集放行 emoji/空格/符号，仅黑名单拒控制字符与零宽字符；长度在服务层按码点校验
  *
  * @author Hoshiikunn 2026-12-30
  */
@@ -24,7 +23,7 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 public class AppMemberNicknameDTOTest {
 
     private static final String REQUIRED_MSG = "新昵称为必填项";
-    private static final String RULE_MSG = "昵称需为 2~16 位中文、英文、数字或下划线，不能以下划线开头或结尾、含连续下划线或为纯数字";
+    private static final String BLACKLIST_MSG = "昵称不可含控制字符或零宽字符";
 
     private static Validator validator;
 
@@ -40,33 +39,39 @@ public class AppMemberNicknameDTOTest {
     }
 
     @Test
-    @DisplayName("中文英文数字下划线混合 通过")
-    void shouldPassMixed() {
-        assertValid("小明abc_123");
+    @DisplayName("含 emoji 通过")
+    void shouldPassEmoji() {
+        assertValid("小明😀");
     }
 
     @Test
-    @DisplayName("单个居中下划线 通过")
-    void shouldPassSingleMiddleUnderscore() {
-        assertValid("小_明");
+    @DisplayName("含内部空格 通过")
+    void shouldPassInternalSpace() {
+        assertValid("微信用户 114514");
     }
 
     @Test
-    @DisplayName("恰好 16 字 通过")
-    void shouldPassMaxLength() {
-        assertValid(StrUtil.repeat('a', 16));
+    @DisplayName("含间隔号· 通过")
+    void shouldPassMiddleDot() {
+        assertValid("阿·明");
     }
 
     @Test
-    @DisplayName("首尾半角空格 容忍 由服务层 trim")
+    @DisplayName("纯数字 通过")
+    void shouldPassAllDigits() {
+        assertValid("123456");
+    }
+
+    @Test
+    @DisplayName("下划线开头 通过")
+    void shouldPassLeadingUnderscore() {
+        assertValid("_小明");
+    }
+
+    @Test
+    @DisplayName("首尾空格 容忍 由服务层 trim")
     void shouldTolerateSurroundingSpaces() {
         assertValid(" 小明 ");
-    }
-
-    @Test
-    @DisplayName("首尾全角空格 容忍 由服务层 trim")
-    void shouldTolerateFullWidthSpaces() {
-        assertValid("　小明　");
     }
 
     @Test
@@ -88,81 +93,21 @@ public class AppMemberNicknameDTOTest {
     }
 
     @Test
-    @DisplayName("仅 1 字 拒绝过短")
-    void shouldRejectTooShort() {
-        assertRejected("a", RULE_MSG);
+    @DisplayName("含控制字符 拒绝")
+    void shouldRejectControlChar() {
+        assertRejected("小明\u0000", BLACKLIST_MSG);
     }
 
     @Test
-    @DisplayName("超过 16 字 拒绝过长")
-    void shouldRejectTooLong() {
-        assertRejected(StrUtil.repeat('a', 17), RULE_MSG);
+    @DisplayName("含零宽空格 拒绝")
+    void shouldRejectZeroWidthSpace() {
+        assertRejected("小明\u200B", BLACKLIST_MSG);
     }
 
     @Test
-    @DisplayName("含 emoji 拒绝")
-    void shouldRejectEmoji() {
-        assertRejected("小明😀", RULE_MSG);
-    }
-
-    @Test
-    @DisplayName("含内部空格 拒绝")
-    void shouldRejectInternalSpace() {
-        assertRejected("小 明", RULE_MSG);
-    }
-
-    @Test
-    @DisplayName("含间隔号· 拒绝")
-    void shouldRejectMiddleDot() {
-        assertRejected("阿·明", RULE_MSG);
-    }
-
-    @Test
-    @DisplayName("含全角字符 拒绝")
-    void shouldRejectFullWidthChar() {
-        assertRejected("小明１２３", RULE_MSG);
-    }
-
-    @Test
-    @DisplayName("下划线开头 拒绝")
-    void shouldRejectLeadingUnderscore() {
-        assertRejected("_小明", RULE_MSG);
-    }
-
-    @Test
-    @DisplayName("下划线结尾 拒绝")
-    void shouldRejectTrailingUnderscore() {
-        assertRejected("小明_", RULE_MSG);
-    }
-
-    @Test
-    @DisplayName("连续下划线 拒绝")
-    void shouldRejectConsecutiveUnderscore() {
-        assertRejected("小__明", RULE_MSG);
-    }
-
-    @Test
-    @DisplayName("纯数字 拒绝")
-    void shouldRejectAllDigits() {
-        assertRejected("123456", RULE_MSG);
-    }
-
-    @Test
-    @DisplayName("首尾空格包裹的下划线开头 拒绝")
-    void shouldRejectLeadingUnderscoreWithSpace() {
-        assertRejected(" _小明", RULE_MSG);
-    }
-
-    @Test
-    @DisplayName("首尾空格包裹的下划线结尾 拒绝")
-    void shouldRejectTrailingUnderscoreWithSpace() {
-        assertRejected("小明_ ", RULE_MSG);
-    }
-
-    @Test
-    @DisplayName("首尾空格包裹的纯数字 拒绝")
-    void shouldRejectAllDigitsWithSpace() {
-        assertRejected(" 123 ", RULE_MSG);
+    @DisplayName("含 BOM 拒绝")
+    void shouldRejectBom() {
+        assertRejected("\uFEFF小明", BLACKLIST_MSG);
     }
 
     /**

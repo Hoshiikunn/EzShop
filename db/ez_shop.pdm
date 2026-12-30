@@ -6586,8 +6586,8 @@ LABL 0 新宋体,8,N</a:FontList>
 <a:ModificationDate>1798620077</a:ModificationDate>
 <a:Modifier>Hoshiikunn</a:Modifier>
 <a:Comment>昵称</a:Comment>
-<a:DataType>varchar(16)</a:DataType>
-<a:Length>16</a:Length>
+<a:DataType>varchar(30)</a:DataType>
+<a:Length>30</a:Length>
 </o:Column>
 <o:Column Id="o200">
 <a:ObjectID>02ABB4B1-CA95-410D-BE8C-535420E24AC1</a:ObjectID>

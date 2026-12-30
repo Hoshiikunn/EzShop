@@ -35,6 +35,11 @@ public class AppProfileServiceImpl implements AppProfileService {
     private final AppMemberService appMemberService;
     private final OssUploadService ossUploadService;
 
+    /**
+     * 昵称最大长度
+     */
+    private static final int NICKNAME_MAX_LENGTH = 30;
+
     @Override
     public AppMemberProfileVO getProfile() {
         AppMemberEntity member = appMemberService.getById(SecurityMember.requireMemberId());
@@ -62,6 +67,10 @@ public class AppProfileServiceImpl implements AppProfileService {
     public void changeNickname(AppMemberNicknameDTO dto) {
         Long memberId = SecurityMember.requireMemberId();
         String nickname = StrUtil.trim(dto.getNewNickname());
+        // 长度按码点计 上限 30
+        if (nickname.codePointCount(0, nickname.length()) > NICKNAME_MAX_LENGTH) {
+            throw new BusinessException(BAD_REQUEST, "昵称长度不可超过 30 个字符");
+        }
 
         AppMemberEntity member = appMemberService.getById(memberId);
         if (member == null) {
