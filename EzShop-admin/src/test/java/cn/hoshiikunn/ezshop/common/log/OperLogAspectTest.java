@@ -2,7 +2,7 @@ package cn.hoshiikunn.ezshop.common.log;
 
 import cn.hoshiikunn.ezshop.common.annotation.OperLog;
 import cn.hoshiikunn.ezshop.exception.BusinessException;
-import cn.hoshiikunn.ezshop.modules.sys.entity.SysOperLogEntity;
+import cn.hoshiikunn.ezshop.modules.sys.entity.SysOperLogEntitySys;
 import cn.hoshiikunn.ezshop.modules.sys.service.SysOperLogService;
 import cn.hoshiikunn.ezshop.modules.sys.service.SysUserService;
 import org.aspectj.lang.ProceedingJoinPoint;
@@ -79,7 +79,7 @@ public class OperLogAspectTest {
         Object result = aspect.around(joinPoint, operLog());
 
         assertEquals("ok", result);
-        ArgumentCaptor<SysOperLogEntity> captor = ArgumentCaptor.forClass(SysOperLogEntity.class);
+        ArgumentCaptor<SysOperLogEntitySys> captor = ArgumentCaptor.forClass(SysOperLogEntitySys.class);
         verify(operLogService).save(captor.capture());
         assertEquals(SUCCESS.getValue(), captor.getValue().getStatus());
         assertNull(captor.getValue().getErrorMsg());
@@ -96,9 +96,9 @@ public class OperLogAspectTest {
 
         assertThrows(BusinessException.class, () -> aspect.around(joinPoint, operLog()));
 
-        ArgumentCaptor<SysOperLogEntity> captor = ArgumentCaptor.forClass(SysOperLogEntity.class);
+        ArgumentCaptor<SysOperLogEntitySys> captor = ArgumentCaptor.forClass(SysOperLogEntitySys.class);
         verify(operLogService).save(captor.capture());
-        SysOperLogEntity entity = captor.getValue();
+        SysOperLogEntitySys entity = captor.getValue();
         assertEquals(FAIL.getValue(), entity.getStatus());
         assertEquals("更换头像失败，请联系管理员", entity.getErrorMsg());
         assertEquals("OSS配置已禁用", entity.getRootCause());
@@ -111,7 +111,7 @@ public class OperLogAspectTest {
 
         assertThrows(BusinessException.class, () -> aspect.around(joinPoint, operLog()));
 
-        ArgumentCaptor<SysOperLogEntity> captor = ArgumentCaptor.forClass(SysOperLogEntity.class);
+        ArgumentCaptor<SysOperLogEntitySys> captor = ArgumentCaptor.forClass(SysOperLogEntitySys.class);
         verify(operLogService).save(captor.capture());
         assertEquals("OSS配置已禁用", captor.getValue().getErrorMsg());
         assertNull(captor.getValue().getRootCause());
@@ -124,7 +124,7 @@ public class OperLogAspectTest {
 
         assertThrows(RuntimeException.class, () -> aspect.around(joinPoint, operLog()));
 
-        ArgumentCaptor<SysOperLogEntity> captor = ArgumentCaptor.forClass(SysOperLogEntity.class);
+        ArgumentCaptor<SysOperLogEntitySys> captor = ArgumentCaptor.forClass(SysOperLogEntitySys.class);
         verify(operLogService).save(captor.capture());
         assertEquals("RuntimeException：boom", captor.getValue().getErrorMsg());
         assertNull(captor.getValue().getRootCause());

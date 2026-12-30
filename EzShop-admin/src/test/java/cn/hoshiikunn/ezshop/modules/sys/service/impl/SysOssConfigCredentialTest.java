@@ -3,7 +3,7 @@ package cn.hoshiikunn.ezshop.modules.sys.service.impl;
 import cn.hoshiikunn.ezshop.exception.BusinessException;
 import cn.hoshiikunn.ezshop.modules.sys.dao.SysOssConfigDao;
 import cn.hoshiikunn.ezshop.modules.sys.dto.oss.SysOssConfigCredentialDTO;
-import cn.hoshiikunn.ezshop.modules.sys.entity.SysOssConfigEntity;
+import cn.hoshiikunn.ezshop.modules.sys.entity.SysOssConfigEntitySys;
 import cn.hoshiikunn.ezshop.oss.client.OssStorageClientRegistry;
 import com.baomidou.mybatisplus.core.MybatisConfiguration;
 import com.baomidou.mybatisplus.core.metadata.TableInfoHelper;
@@ -53,19 +53,19 @@ public class SysOssConfigCredentialTest {
     private OssStorageClientRegistry registry;
 
     @Captor
-    private ArgumentCaptor<SysOssConfigEntity> entityCaptor;
+    private ArgumentCaptor<SysOssConfigEntitySys> entityCaptor;
 
     private SysOssConfigServiceImpl service;
 
     @BeforeEach
     void setUp() {
         service = new SysOssConfigServiceImpl(stringEncryptor, registry);
-        ReflectionTestUtils.setField(service, "entityClass", SysOssConfigEntity.class);
+        ReflectionTestUtils.setField(service, "entityClass", SysOssConfigEntitySys.class);
         // baseMapper 由 MP 运行时注入，单测中手动塞 mock
         ReflectionTestUtils.setField(service, "baseMapper", dao);
         // lambdaQuery 依赖 MP 实体元数据，纯单测没有启动流程时需手动注册
         TableInfoHelper.initTableInfo(new MapperBuilderAssistant(new MybatisConfiguration(), ""),
-                SysOssConfigEntity.class);
+                SysOssConfigEntitySys.class);
     }
 
     @Test
@@ -78,7 +78,7 @@ public class SysOssConfigCredentialTest {
 
         assertEquals(OSS_CONFIG_NOT_EXIST.getCode(), e.getCode());
         assertEquals(OSS_CONFIG_NOT_EXIST.getMsg(), e.getMsg());
-        verify(dao, never()).updateById(any(SysOssConfigEntity.class));
+        verify(dao, never()).updateById(any(SysOssConfigEntitySys.class));
     }
 
     @Test
@@ -94,21 +94,21 @@ public class SysOssConfigCredentialTest {
 
         assertEquals(OSS_CREDENTIAL_REQUIRED.getCode(), e.getCode());
         assertEquals(OSS_CREDENTIAL_REQUIRED.getMsg(), e.getMsg());
-        verify(dao, never()).updateById(any(SysOssConfigEntity.class));
+        verify(dao, never()).updateById(any(SysOssConfigEntitySys.class));
     }
 
     @Test
     @DisplayName("仅更换 AccessKey 去空白后入库 SecretKey 沿用原值")
     void shouldUpdateAccessKeyOnlyWhenOnlyAccessKeyPresent() {
         when(dao.selectById(1L)).thenReturn(config(1L));
-        when(dao.updateById(any(SysOssConfigEntity.class))).thenReturn(1);
+        when(dao.updateById(any(SysOssConfigEntitySys.class))).thenReturn(1);
         SysOssConfigCredentialDTO dto = credentialDto();
         dto.setAccessKey(" LTAI5tBr31XcMkcY ");
 
         service.changeOssConfigCredential(dto);
 
         verify(dao).updateById(entityCaptor.capture());
-        SysOssConfigEntity entity = entityCaptor.getValue();
+        SysOssConfigEntitySys entity = entityCaptor.getValue();
         assertEquals(1L, entity.getId());
         assertEquals("LTAI5tBr31XcMkcY", entity.getAccessKey());
         assertNull(entity.getSecretKey());
@@ -118,14 +118,14 @@ public class SysOssConfigCredentialTest {
     @DisplayName("仅更换 SecretKey 去空白后入库 AccessKey 沿用原值")
     void shouldUpdateSecretKeyOnlyWhenOnlySecretKeyPresent() {
         when(dao.selectById(1L)).thenReturn(config(1L));
-        when(dao.updateById(any(SysOssConfigEntity.class))).thenReturn(1);
+        when(dao.updateById(any(SysOssConfigEntitySys.class))).thenReturn(1);
         SysOssConfigCredentialDTO dto = credentialDto();
         dto.setSecretKey(" sk-new-secret-value ");
 
         service.changeOssConfigCredential(dto);
 
         verify(dao).updateById(entityCaptor.capture());
-        SysOssConfigEntity entity = entityCaptor.getValue();
+        SysOssConfigEntitySys entity = entityCaptor.getValue();
         assertEquals(1L, entity.getId());
         assertNull(entity.getAccessKey());
         // SK 密文落库 不等于明文 且可解密回明文
@@ -137,7 +137,7 @@ public class SysOssConfigCredentialTest {
     @DisplayName("两项同时更换 去空白后入库")
     void shouldUpdateBothCredentialsWhenBothPresent() {
         when(dao.selectById(1L)).thenReturn(config(1L));
-        when(dao.updateById(any(SysOssConfigEntity.class))).thenReturn(1);
+        when(dao.updateById(any(SysOssConfigEntitySys.class))).thenReturn(1);
         SysOssConfigCredentialDTO dto = credentialDto();
         dto.setAccessKey(" LTAI5tBr31XcMkcY ");
         dto.setSecretKey(" sk-new-secret-value ");
@@ -145,7 +145,7 @@ public class SysOssConfigCredentialTest {
         service.changeOssConfigCredential(dto);
 
         verify(dao).updateById(entityCaptor.capture());
-        SysOssConfigEntity entity = entityCaptor.getValue();
+        SysOssConfigEntitySys entity = entityCaptor.getValue();
         assertEquals("LTAI5tBr31XcMkcY", entity.getAccessKey());
         // SK 密文落库 不等于明文 且可解密回明文
         assertNotEquals("sk-new-secret-value", entity.getSecretKey());
@@ -156,7 +156,7 @@ public class SysOssConfigCredentialTest {
     @DisplayName("更新行数为 0 抛出 OSS配置不存在")
     void shouldThrowWhenNoRowUpdated() {
         when(dao.selectById(1L)).thenReturn(config(1L));
-        when(dao.updateById(any(SysOssConfigEntity.class))).thenReturn(0);
+        when(dao.updateById(any(SysOssConfigEntitySys.class))).thenReturn(0);
         SysOssConfigCredentialDTO dto = credentialDto();
         dto.setAccessKey("LTAI5tBr31XcMkcY");
 
@@ -182,7 +182,7 @@ public class SysOssConfigCredentialTest {
 
         assertEquals(OSS_CREDENTIAL_MASKED.getCode(), e.getCode());
         assertEquals(OSS_CREDENTIAL_MASKED.getMsg(), e.getMsg());
-        verify(dao, never()).updateById(any(SysOssConfigEntity.class));
+        verify(dao, never()).updateById(any(SysOssConfigEntitySys.class));
     }
 
     @Test
@@ -197,7 +197,7 @@ public class SysOssConfigCredentialTest {
 
         assertEquals(OSS_CREDENTIAL_MASKED.getCode(), e.getCode());
         assertEquals(OSS_CREDENTIAL_MASKED.getMsg(), e.getMsg());
-        verify(dao, never()).updateById(any(SysOssConfigEntity.class));
+        verify(dao, never()).updateById(any(SysOssConfigEntitySys.class));
     }
 
     @Test
@@ -212,11 +212,11 @@ public class SysOssConfigCredentialTest {
 
         assertEquals(OSS_CREDENTIAL_MASKED.getCode(), e.getCode());
         assertEquals(OSS_CREDENTIAL_MASKED.getMsg(), e.getMsg());
-        verify(dao, never()).updateById(any(SysOssConfigEntity.class));
+        verify(dao, never()).updateById(any(SysOssConfigEntitySys.class));
     }
 
-    private SysOssConfigEntity config(Long id) {
-        SysOssConfigEntity config = new SysOssConfigEntity();
+    private SysOssConfigEntitySys config(Long id) {
+        SysOssConfigEntitySys config = new SysOssConfigEntitySys();
         config.setId(id);
         config.setConfigName("阿里云-生产");
         config.setConfigKey("aliyun-prod");

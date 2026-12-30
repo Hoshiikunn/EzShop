@@ -3,7 +3,7 @@ package cn.hoshiikunn.ezshop.modules.sys.service.impl;
 import cn.hoshiikunn.ezshop.exception.BusinessException;
 import cn.hoshiikunn.ezshop.modules.security.token.TokenService;
 import cn.hoshiikunn.ezshop.modules.sys.dao.SysUserDao;
-import cn.hoshiikunn.ezshop.modules.sys.entity.SysUserEntity;
+import cn.hoshiikunn.ezshop.modules.sys.entity.SysUserEntitySys;
 import cn.hoshiikunn.ezshop.modules.sys.service.SysUserRoleService;
 import cn.hoshiikunn.ezshop.oss.OssFileRecorder;
 import cn.hoshiikunn.ezshop.oss.OssUploaderType;
@@ -67,17 +67,17 @@ public class SysUserUpdateAvatarKeyTest {
         // baseMapper 由 MP 运行时注入，单测中手动塞 mock
         ReflectionTestUtils.setField(service, "baseMapper", userDao);
         // lambdaQuery 会解析实体类，运行时依赖真实的 Mapper 代理，单测中直接指定
-        ReflectionTestUtils.setField(service, "entityClass", SysUserEntity.class);
+        ReflectionTestUtils.setField(service, "entityClass", SysUserEntitySys.class);
         // lambdaQuery 依赖 MP 实体元数据，纯单测没有启动流程时需手动注册
         TableInfoHelper.initTableInfo(new MapperBuilderAssistant(new MybatisConfiguration(), ""),
-                SysUserEntity.class);
+                SysUserEntitySys.class);
     }
 
     @Test
     @DisplayName("更换成功 登记新头像 旧头像已登记则标记")
     void shouldRegisterAndMarkOldAvatar() {
         when(userDao.selectById(USER_ID)).thenReturn(user(OLD_OBJECT_KEY));
-        when(userDao.updateById(any(SysUserEntity.class))).thenReturn(1);
+        when(userDao.updateById(any(SysUserEntitySys.class))).thenReturn(1);
         when(ossFileRecorder.markPendingClean(OLD_OBJECT_KEY)).thenReturn(true);
 
         String unmarked = service.updateAvatarKey(USER_ID, NEW_OBJECT_KEY, 3L);
@@ -91,7 +91,7 @@ public class SysUserUpdateAvatarKeyTest {
     @DisplayName("旧头像未登记 返回旧键交调用方直删")
     void shouldReturnOldKeyWhenUnregistered() {
         when(userDao.selectById(USER_ID)).thenReturn(user(OLD_OBJECT_KEY));
-        when(userDao.updateById(any(SysUserEntity.class))).thenReturn(1);
+        when(userDao.updateById(any(SysUserEntitySys.class))).thenReturn(1);
         when(ossFileRecorder.markPendingClean(OLD_OBJECT_KEY)).thenReturn(false);
 
         String unmarked = service.updateAvatarKey(USER_ID, NEW_OBJECT_KEY, 3L);
@@ -104,7 +104,7 @@ public class SysUserUpdateAvatarKeyTest {
     @DisplayName("无旧头像 不标记")
     void shouldSkipMarkWhenOldAbsent() {
         when(userDao.selectById(USER_ID)).thenReturn(user(null));
-        when(userDao.updateById(any(SysUserEntity.class))).thenReturn(1);
+        when(userDao.updateById(any(SysUserEntitySys.class))).thenReturn(1);
 
         String unmarked = service.updateAvatarKey(USER_ID, NEW_OBJECT_KEY, 3L);
 
@@ -117,7 +117,7 @@ public class SysUserUpdateAvatarKeyTest {
     @DisplayName("新旧对象键相同 不标记")
     void shouldSkipMarkWhenSameKey() {
         when(userDao.selectById(USER_ID)).thenReturn(user(OLD_OBJECT_KEY));
-        when(userDao.updateById(any(SysUserEntity.class))).thenReturn(1);
+        when(userDao.updateById(any(SysUserEntitySys.class))).thenReturn(1);
 
         String unmarked = service.updateAvatarKey(USER_ID, OLD_OBJECT_KEY, 3L);
 
@@ -142,7 +142,7 @@ public class SysUserUpdateAvatarKeyTest {
     @DisplayName("乐观锁失败 拒绝 不登记")
     void shouldThrowWhenOptimisticLockFails() {
         when(userDao.selectById(USER_ID)).thenReturn(user(OLD_OBJECT_KEY));
-        when(userDao.updateById(any(SysUserEntity.class))).thenReturn(0);
+        when(userDao.updateById(any(SysUserEntitySys.class))).thenReturn(0);
 
         BusinessException e = assertThrows(BusinessException.class,
                 () -> service.updateAvatarKey(USER_ID, NEW_OBJECT_KEY, 3L));
@@ -155,8 +155,8 @@ public class SysUserUpdateAvatarKeyTest {
     /**
      * 构造一条用户实体
      */
-    private SysUserEntity user(String avatarKey) {
-        SysUserEntity user = new SysUserEntity();
+    private SysUserEntitySys user(String avatarKey) {
+        SysUserEntitySys user = new SysUserEntitySys();
         user.setId(USER_ID);
         user.setUsername("hoshii");
         user.setAvatarKey(avatarKey);

@@ -1,7 +1,7 @@
 package cn.hoshiikunn.ezshop.modules.security.shiro;
 
 import cn.hoshiikunn.ezshop.modules.security.token.TokenService;
-import cn.hoshiikunn.ezshop.modules.sys.entity.SysUserEntity;
+import cn.hoshiikunn.ezshop.modules.sys.entity.SysUserEntitySys;
 import cn.hoshiikunn.ezshop.modules.sys.service.SysUserService;
 import lombok.RequiredArgsConstructor;
 import org.apache.shiro.authc.AuthenticationInfo;
@@ -18,7 +18,7 @@ import java.util.HashSet;
 import java.util.Set;
 
 import static cn.hoshiikunn.ezshop.modules.sys.enums.IsSuperAdminEnum.IS_SUPER_ADMIN;
-import static cn.hoshiikunn.ezshop.modules.sys.enums.SysUserStatusEnum.ENABLE;
+import static cn.hoshiikunn.ezshop.modules.sys.enums.UserStatusEnum.ENABLE;
 
 /**
  * 校验核心
@@ -72,7 +72,7 @@ public class JwtRealm extends AuthorizingRealm {
         // 获取主身份
         Long userId = (Long) principals.getPrimaryPrincipal();
         // TODO: 每次请求都会查 SQL 获取用户信息，可将 isSuperAdmin 字段放入 JWT 中以省略该 SQL
-        SysUserEntity user = userService.getById(userId);
+        SysUserEntitySys user = userService.getById(userId);
         if (!isActiveUser(user)) {
             // 不授予角色和权限
             return info;
@@ -100,7 +100,7 @@ public class JwtRealm extends AuthorizingRealm {
      * @return 用户存在且为启用状态 -> {@code true} <p>
      * 否则 -> {@code false}
      */
-    private boolean isActiveUser(SysUserEntity user) {
+    private boolean isActiveUser(SysUserEntitySys user) {
         return user != null
                 && ENABLE.getValue().equals(user.getStatus());
     }

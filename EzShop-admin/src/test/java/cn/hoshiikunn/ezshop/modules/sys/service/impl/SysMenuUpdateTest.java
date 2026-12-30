@@ -3,7 +3,7 @@ package cn.hoshiikunn.ezshop.modules.sys.service.impl;
 import cn.hoshiikunn.ezshop.exception.BusinessException;
 import cn.hoshiikunn.ezshop.modules.sys.dao.SysMenuDao;
 import cn.hoshiikunn.ezshop.modules.sys.dto.menu.SysMenuDTO;
-import cn.hoshiikunn.ezshop.modules.sys.entity.SysMenuEntity;
+import cn.hoshiikunn.ezshop.modules.sys.entity.SysMenuEntitySys;
 import cn.hoshiikunn.ezshop.modules.sys.service.SysRoleMenuService;
 import cn.hoshiikunn.ezshop.modules.sys.validator.MenuValidator;
 import cn.hoshiikunn.ezshop.modules.sys.validator.MenuValidatorRegistry;
@@ -65,10 +65,10 @@ public class SysMenuUpdateTest {
         // baseMapper 由 MP 运行时注入，单测中手动塞 mock
         ReflectionTestUtils.setField(service, "baseMapper", dao);
         // lambdaQuery 会解析实体类，运行时依赖真实的 Mapper 代理，单测中直接指定
-        ReflectionTestUtils.setField(service, "entityClass", SysMenuEntity.class);
+        ReflectionTestUtils.setField(service, "entityClass", SysMenuEntitySys.class);
         // lambdaQuery 依赖 MP 实体元数据，纯单测没有启动流程时需手动注册
         TableInfoHelper.initTableInfo(new MapperBuilderAssistant(new MybatisConfiguration(), ""),
-                SysMenuEntity.class);
+                SysMenuEntitySys.class);
         when(validatorRegistry.getValidator(anyString())).thenReturn(validator);
     }
 
@@ -76,7 +76,7 @@ public class SysMenuUpdateTest {
     @DisplayName("修改成功 删除全量菜单缓存")
     void shouldDeleteCacheWhenUpdateSuccess() {
         when(dao.selectById(MENU_ID)).thenReturn(oldMenu());
-        when(dao.updateById(any(SysMenuEntity.class))).thenReturn(1);
+        when(dao.updateById(any(SysMenuEntitySys.class))).thenReturn(1);
 
         service.updateMenu(dto());
 
@@ -87,7 +87,7 @@ public class SysMenuUpdateTest {
     @DisplayName("更新影响 0 行 拒绝 不清缓存")
     void shouldThrowWhenUpdateAffectsZeroRows() {
         when(dao.selectById(MENU_ID)).thenReturn(oldMenu());
-        when(dao.updateById(any(SysMenuEntity.class))).thenReturn(0);
+        when(dao.updateById(any(SysMenuEntitySys.class))).thenReturn(0);
 
         BusinessException e = assertThrows(BusinessException.class, () -> service.updateMenu(dto()));
 
@@ -99,8 +99,8 @@ public class SysMenuUpdateTest {
     /**
      * 构造一条旧菜单实体
      */
-    private SysMenuEntity oldMenu() {
-        SysMenuEntity menu = new SysMenuEntity();
+    private SysMenuEntitySys oldMenu() {
+        SysMenuEntitySys menu = new SysMenuEntitySys();
         menu.setId(MENU_ID);
         menu.setPid(100L);
         menu.setMenuName("旧名称");

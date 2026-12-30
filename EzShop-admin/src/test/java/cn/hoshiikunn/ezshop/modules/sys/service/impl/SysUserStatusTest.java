@@ -5,7 +5,7 @@ import cn.hoshiikunn.ezshop.modules.security.token.TokenService;
 import cn.hoshiikunn.ezshop.modules.security.user.SecurityUser;
 import cn.hoshiikunn.ezshop.modules.sys.dao.SysUserDao;
 import cn.hoshiikunn.ezshop.modules.sys.dto.user.SysUserStatusDTO;
-import cn.hoshiikunn.ezshop.modules.sys.entity.SysUserEntity;
+import cn.hoshiikunn.ezshop.modules.sys.entity.SysUserEntitySys;
 import cn.hoshiikunn.ezshop.modules.sys.service.SysUserRoleService;
 import cn.hoshiikunn.ezshop.oss.OssFileRecorder;
 import cn.hoshiikunn.ezshop.oss.OssUploadService;
@@ -67,17 +67,17 @@ public class SysUserStatusTest {
         // baseMapper 由 MP 运行时注入，单测中手动塞 mock
         ReflectionTestUtils.setField(service, "baseMapper", userDao);
         // lambdaQuery 会解析实体类，运行时依赖真实的 Mapper 代理，单测中直接指定
-        ReflectionTestUtils.setField(service, "entityClass", SysUserEntity.class);
+        ReflectionTestUtils.setField(service, "entityClass", SysUserEntitySys.class);
         // lambdaQuery 依赖 MP 实体元数据，纯单测没有启动流程时需手动注册
         TableInfoHelper.initTableInfo(new MapperBuilderAssistant(new MybatisConfiguration(), ""),
-                SysUserEntity.class);
+                SysUserEntitySys.class);
     }
 
     @Test
     @DisplayName("禁用成功 踢令牌")
     void shouldRemoveTokenWhenDisableSuccess() {
         when(userDao.selectById(USER_ID)).thenReturn(user(1));
-        when(userDao.updateById(any(SysUserEntity.class))).thenReturn(1);
+        when(userDao.updateById(any(SysUserEntitySys.class))).thenReturn(1);
 
         try (MockedStatic<SecurityUser> security = mockStatic(SecurityUser.class)) {
             security.when(SecurityUser::requireUserId).thenReturn(OPERATOR_ID);
@@ -91,7 +91,7 @@ public class SysUserStatusTest {
     @DisplayName("启用成功 不踢令牌")
     void shouldNotRemoveTokenWhenEnableSuccess() {
         when(userDao.selectById(USER_ID)).thenReturn(user(0));
-        when(userDao.updateById(any(SysUserEntity.class))).thenReturn(1);
+        when(userDao.updateById(any(SysUserEntitySys.class))).thenReturn(1);
 
         service.changeUserStatus(dto(1));
 
@@ -102,7 +102,7 @@ public class SysUserStatusTest {
     @DisplayName("乐观锁失败 拒绝 不踢令牌")
     void shouldThrowWhenOptimisticLockFails() {
         when(userDao.selectById(USER_ID)).thenReturn(user(1));
-        when(userDao.updateById(any(SysUserEntity.class))).thenReturn(0);
+        when(userDao.updateById(any(SysUserEntitySys.class))).thenReturn(0);
 
         BusinessException e;
         try (MockedStatic<SecurityUser> security = mockStatic(SecurityUser.class)) {
@@ -118,8 +118,8 @@ public class SysUserStatusTest {
     /**
      * 构造一条用户实体
      */
-    private SysUserEntity user(Integer status) {
-        SysUserEntity user = new SysUserEntity();
+    private SysUserEntitySys user(Integer status) {
+        SysUserEntitySys user = new SysUserEntitySys();
         user.setId(USER_ID);
         user.setUsername("user1");
         user.setStatus(status);

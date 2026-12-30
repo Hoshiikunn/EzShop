@@ -1,6 +1,6 @@
 package cn.hoshiikunn.ezshop.modules.sys.controller;
 
-import cn.hoshiikunn.ezshop.modules.sys.dto.profile.LoginDTO;
+import cn.hoshiikunn.ezshop.modules.sys.dto.profile.SysLoginDTO;
 import cn.hoshiikunn.ezshop.modules.sys.service.SysAuthService;
 import cn.hoshiikunn.ezshop.modules.sys.vo.profile.LoginTokenVO;
 import cn.hoshiikunn.ezshop.modules.sys.vo.menu.SysMenuTreeVO;
@@ -29,7 +29,7 @@ public class SysAuthController {
 
     @PostMapping("/login")
     @Operation(summary = "登录")
-    public Result<LoginTokenVO> login(@Valid @RequestBody LoginDTO dto, HttpServletRequest request) {
+    public Result<LoginTokenVO> login(@Valid @RequestBody SysLoginDTO dto, HttpServletRequest request) {
         LoginTokenVO loginToken = authService.login(request, dto);
 
         return Result.ok(loginToken, "登录成功");

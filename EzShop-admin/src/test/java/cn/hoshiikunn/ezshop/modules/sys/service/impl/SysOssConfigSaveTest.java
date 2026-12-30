@@ -3,7 +3,7 @@ package cn.hoshiikunn.ezshop.modules.sys.service.impl;
 import cn.hoshiikunn.ezshop.exception.BusinessException;
 import cn.hoshiikunn.ezshop.modules.sys.dao.SysOssConfigDao;
 import cn.hoshiikunn.ezshop.modules.sys.dto.oss.SysOssConfigAddDTO;
-import cn.hoshiikunn.ezshop.modules.sys.entity.SysOssConfigEntity;
+import cn.hoshiikunn.ezshop.modules.sys.entity.SysOssConfigEntitySys;
 import cn.hoshiikunn.ezshop.oss.client.OssStorageClientRegistry;
 import com.baomidou.mybatisplus.core.MybatisConfiguration;
 import com.baomidou.mybatisplus.core.metadata.TableInfoHelper;
@@ -58,19 +58,19 @@ public class SysOssConfigSaveTest {
     private OssStorageClientRegistry registry;
 
     @Captor
-    private ArgumentCaptor<SysOssConfigEntity> entityCaptor;
+    private ArgumentCaptor<SysOssConfigEntitySys> entityCaptor;
 
     private SysOssConfigServiceImpl service;
 
     @BeforeEach
     void setUp() {
         service = new SysOssConfigServiceImpl(stringEncryptor, registry);
-        ReflectionTestUtils.setField(service, "entityClass", SysOssConfigEntity.class);
+        ReflectionTestUtils.setField(service, "entityClass", SysOssConfigEntitySys.class);
         // baseMapper 由 MP 运行时注入，单测中手动塞 mock
         ReflectionTestUtils.setField(service, "baseMapper", dao);
         // lambdaQuery 依赖 MP 实体元数据，纯单测没有启动流程时需手动注册
         TableInfoHelper.initTableInfo(new MapperBuilderAssistant(new MybatisConfiguration(), ""),
-                SysOssConfigEntity.class);
+                SysOssConfigEntitySys.class);
     }
 
     @Test
@@ -97,7 +97,7 @@ public class SysOssConfigSaveTest {
         assertEquals(OSS_PROVIDER_NOT_SUPPORTED.getCode(), e.getCode());
         assertEquals(OSS_PROVIDER_NOT_SUPPORTED.getMsg(), e.getMsg());
         // 服务商校验前置 未触达数据库
-        verify(dao, never()).insert(any(SysOssConfigEntity.class));
+        verify(dao, never()).insert(any(SysOssConfigEntitySys.class));
     }
 
     @Test
@@ -123,7 +123,7 @@ public class SysOssConfigSaveTest {
     @DisplayName("并发撞唯一键 转业务异常")
     void shouldTranslateDuplicateKeyExceptionWhenConfigKeyConflicts() {
         when(dao.selectCount(any())).thenReturn(0L);
-        doThrow(new DuplicateKeyException("uk_config_key")).when(dao).insert(any(SysOssConfigEntity.class));
+        doThrow(new DuplicateKeyException("uk_config_key")).when(dao).insert(any(SysOssConfigEntitySys.class));
 
         BusinessException e = assertThrows(BusinessException.class,
                 () -> service.addOssConfig(configDto()));
@@ -139,7 +139,7 @@ public class SysOssConfigSaveTest {
         service.addOssConfig(configDto());
 
         verify(dao).insert(entityCaptor.capture());
-        SysOssConfigEntity entity = entityCaptor.getValue();
+        SysOssConfigEntitySys entity = entityCaptor.getValue();
         assertEquals("阿里云-生产", entity.getConfigName());
         assertEquals("aliyun-prod", entity.getConfigKey());
         assertEquals("aliyun", entity.getProvider());
@@ -184,7 +184,7 @@ public class SysOssConfigSaveTest {
 
         assertEquals(OSS_CREDENTIAL_MASKED.getCode(), e.getCode());
         assertEquals(OSS_CREDENTIAL_MASKED.getMsg(), e.getMsg());
-        verify(dao, never()).insert(any(SysOssConfigEntity.class));
+        verify(dao, never()).insert(any(SysOssConfigEntitySys.class));
     }
 
     private SysOssConfigAddDTO configDto() {

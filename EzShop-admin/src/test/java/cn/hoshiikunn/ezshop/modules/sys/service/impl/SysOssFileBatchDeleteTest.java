@@ -7,7 +7,7 @@ import cn.hoshiikunn.ezshop.oss.OssConfigProvider;
 import cn.hoshiikunn.ezshop.oss.OssUploadService;
 import cn.hoshiikunn.ezshop.oss.client.OssStorageClientRegistry;
 import cn.hoshiikunn.ezshop.oss.dao.OssFileDao;
-import cn.hoshiikunn.ezshop.oss.entity.OssFileEntity;
+import cn.hoshiikunn.ezshop.oss.entity.OssFileEntitySys;
 import com.baomidou.mybatisplus.core.MybatisConfiguration;
 import com.baomidou.mybatisplus.core.conditions.Wrapper;
 import com.baomidou.mybatisplus.core.conditions.update.LambdaUpdateWrapper;
@@ -66,7 +66,7 @@ public class SysOssFileBatchDeleteTest {
     private OssFileDao dao;
 
     @Captor
-    private ArgumentCaptor<Wrapper<OssFileEntity>> wrapperCaptor;
+    private ArgumentCaptor<Wrapper<OssFileEntitySys>> wrapperCaptor;
 
     private SysOssFileServiceImpl service;
 
@@ -77,10 +77,10 @@ public class SysOssFileBatchDeleteTest {
         // baseMapper 由 MP 运行时注入，单测中手动塞 mock
         ReflectionTestUtils.setField(service, "baseMapper", dao);
         // lambdaQuery 会解析实体类，运行时依赖真实的 Mapper 代理，单测中直接指定
-        ReflectionTestUtils.setField(service, "entityClass", OssFileEntity.class);
+        ReflectionTestUtils.setField(service, "entityClass", OssFileEntitySys.class);
         // lambda wrapper 依赖 MP 实体元数据，纯单测没有启动流程时需手动注册
         TableInfoHelper.initTableInfo(new MapperBuilderAssistant(new MybatisConfiguration(), ""),
-                OssFileEntity.class);
+                OssFileEntitySys.class);
     }
 
     @Test
@@ -122,8 +122,8 @@ public class SysOssFileBatchDeleteTest {
         service.batchDeleteFiles(ids);
 
         verify(dao).update(isNull(), wrapperCaptor.capture());
-        LambdaUpdateWrapper<OssFileEntity> wrapper =
-                (LambdaUpdateWrapper<OssFileEntity>) wrapperCaptor.getValue();
+        LambdaUpdateWrapper<OssFileEntitySys> wrapper =
+                (LambdaUpdateWrapper<OssFileEntitySys>) wrapperCaptor.getValue();
         assertNull(wrapper.getEntity(), "wrapper-only 更新不触发审计字段填充");
         String sqlSet = wrapper.getSqlSet();
         assertTrue(sqlSet.contains("status"), sqlSet);
@@ -162,8 +162,8 @@ public class SysOssFileBatchDeleteTest {
     /**
      * 构造一条文件记录
      */
-    private OssFileEntity file(Long id, Integer status) {
-        OssFileEntity file = new OssFileEntity();
+    private OssFileEntitySys file(Long id, Integer status) {
+        OssFileEntitySys file = new OssFileEntitySys();
         file.setId(id);
         file.setStatus(status);
         return file;

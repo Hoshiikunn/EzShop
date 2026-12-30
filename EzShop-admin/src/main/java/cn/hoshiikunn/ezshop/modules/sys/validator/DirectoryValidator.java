@@ -2,7 +2,7 @@ package cn.hoshiikunn.ezshop.modules.sys.validator;
 
 import cn.hoshiikunn.ezshop.exception.BusinessException;
 import cn.hoshiikunn.ezshop.modules.sys.dto.menu.SysMenuDTO;
-import cn.hoshiikunn.ezshop.modules.sys.entity.SysMenuEntity;
+import cn.hoshiikunn.ezshop.modules.sys.entity.SysMenuEntitySys;
 import cn.hutool.core.util.StrUtil;
 import org.springframework.stereotype.Component;
 
@@ -39,7 +39,7 @@ public class DirectoryValidator implements MenuValidator {
     }
 
     @Override
-    public void validateOnUpdate(SysMenuDTO dto, SysMenuEntity oldEntity, SysMenuEntity newParent) {
+    public void validateOnUpdate(SysMenuDTO dto, SysMenuEntitySys oldEntity, SysMenuEntitySys newParent) {
         // 目录必须挂根，不可修改父菜单
         if (dto.getPid() != 0L) {
             throw new BusinessException(MENU_TYPE_MISMATCH);

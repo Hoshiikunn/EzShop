@@ -2,7 +2,7 @@ package cn.hoshiikunn.ezshop.modules.sys.service.impl;
 
 import cn.hoshiikunn.ezshop.exception.BusinessException;
 import cn.hoshiikunn.ezshop.modules.sys.dao.SysOssConfigDao;
-import cn.hoshiikunn.ezshop.modules.sys.entity.SysOssConfigEntity;
+import cn.hoshiikunn.ezshop.modules.sys.entity.SysOssConfigEntitySys;
 import cn.hoshiikunn.ezshop.oss.client.OssStorageClientRegistry;
 import com.baomidou.mybatisplus.core.MybatisConfiguration;
 import com.baomidou.mybatisplus.core.metadata.TableInfoHelper;
@@ -55,12 +55,12 @@ public class SysOssConfigDeleteTest {
     @BeforeEach
     void setUp() {
         service = new SysOssConfigServiceImpl(stringEncryptor, registry);
-        ReflectionTestUtils.setField(service, "entityClass", SysOssConfigEntity.class);
+        ReflectionTestUtils.setField(service, "entityClass", SysOssConfigEntitySys.class);
         // baseMapper 由 MP 运行时注入，单测中手动塞 mock
         ReflectionTestUtils.setField(service, "baseMapper", dao);
         // lambdaQuery 依赖 MP 实体元数据，纯单测没有启动流程时需手动注册
         TableInfoHelper.initTableInfo(new MapperBuilderAssistant(new MybatisConfiguration(), ""),
-                SysOssConfigEntity.class);
+                SysOssConfigEntitySys.class);
     }
 
     @Test
@@ -114,8 +114,8 @@ public class SysOssConfigDeleteTest {
     /**
      * 构造一条配置实体
      */
-    private SysOssConfigEntity config(Long id, int status) {
-        SysOssConfigEntity config = new SysOssConfigEntity();
+    private SysOssConfigEntitySys config(Long id, int status) {
+        SysOssConfigEntitySys config = new SysOssConfigEntitySys();
         config.setId(id);
         config.setConfigName("阿里云-生产");
         config.setConfigKey("aliyun-prod");

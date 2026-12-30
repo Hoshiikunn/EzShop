@@ -3,7 +3,7 @@ package cn.hoshiikunn.ezshop.modules.sys.service.impl;
 import cn.hoshiikunn.ezshop.exception.BusinessException;
 import cn.hoshiikunn.ezshop.modules.sys.dao.SysRoleDao;
 import cn.hoshiikunn.ezshop.modules.sys.dto.role.SysRoleStatusDTO;
-import cn.hoshiikunn.ezshop.modules.sys.entity.SysRoleEntity;
+import cn.hoshiikunn.ezshop.modules.sys.entity.SysRoleEntitySys;
 import cn.hoshiikunn.ezshop.modules.sys.service.SysRoleMenuService;
 import cn.hoshiikunn.ezshop.modules.sys.service.SysUserRoleService;
 import com.baomidou.mybatisplus.core.MybatisConfiguration;
@@ -55,7 +55,7 @@ public class SysRoleStatusTest {
         service = new SysRoleServiceImpl(roleMenuService, userRoleService);
         ReflectionTestUtils.setField(service, "baseMapper", roleDao);
         TableInfoHelper.initTableInfo(new MapperBuilderAssistant(new MybatisConfiguration(), ""),
-                SysRoleEntity.class);
+                SysRoleEntitySys.class);
     }
 
     private SysRoleStatusDTO dto(int status) {
@@ -65,8 +65,8 @@ public class SysRoleStatusTest {
         return dto;
     }
 
-    private SysRoleEntity existing(int status) {
-        SysRoleEntity role = new SysRoleEntity();
+    private SysRoleEntitySys existing(int status) {
+        SysRoleEntitySys role = new SysRoleEntitySys();
         role.setId(ROLE_ID);
         role.setStatus(status);
         return role;

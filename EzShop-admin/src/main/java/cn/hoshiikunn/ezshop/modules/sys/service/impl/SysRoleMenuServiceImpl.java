@@ -4,7 +4,7 @@ import cn.hoshiikunn.ezshop.base.BaseServiceImpl;
 import cn.hoshiikunn.ezshop.exception.BusinessException;
 import cn.hoshiikunn.ezshop.modules.sys.dao.SysMenuDao;
 import cn.hoshiikunn.ezshop.modules.sys.dao.SysRoleMenuDao;
-import cn.hoshiikunn.ezshop.modules.sys.entity.SysMenuEntity;
+import cn.hoshiikunn.ezshop.modules.sys.entity.SysMenuEntitySys;
 import cn.hoshiikunn.ezshop.modules.sys.entity.SysRoleMenuEntity;
 import cn.hoshiikunn.ezshop.modules.sys.service.SysRoleMenuService;
 import lombok.RequiredArgsConstructor;
@@ -43,7 +43,7 @@ public class SysRoleMenuServiceImpl extends BaseServiceImpl<SysRoleMenuDao, SysR
         }
 
         // 检查菜单是否可绑定
-        List<SysMenuEntity> menus = menuDao.selectByIds(menuIds);
+        List<SysMenuEntitySys> menus = menuDao.selectByIds(menuIds);
         if (menus.size() != menuIds.size()) {
             throw new BusinessException(MENU_NOT_FOUND, "菜单不存在或不可绑定");
         }

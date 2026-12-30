@@ -2,7 +2,7 @@ package cn.hoshiikunn.ezshop.modules.sys.service;
 
 import cn.hoshiikunn.ezshop.base.BaseService;
 import cn.hoshiikunn.ezshop.modules.sys.dto.log.SysOperLogPageDTO;
-import cn.hoshiikunn.ezshop.modules.sys.entity.SysOperLogEntity;
+import cn.hoshiikunn.ezshop.modules.sys.entity.SysOperLogEntitySys;
 import cn.hoshiikunn.ezshop.modules.sys.vo.log.SysOperLogPageVO;
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 
@@ -13,7 +13,7 @@ import java.util.Set;
  *
  * @author Hoshiikunn 2026-11-27
  */
-public interface SysOperLogService extends BaseService<SysOperLogEntity> {
+public interface SysOperLogService extends BaseService<SysOperLogEntitySys> {
 
     /**
      * 操作日志分页查询

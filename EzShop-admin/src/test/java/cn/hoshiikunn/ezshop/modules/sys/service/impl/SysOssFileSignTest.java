@@ -7,7 +7,7 @@ import cn.hoshiikunn.ezshop.oss.OssConfigProvider;
 import cn.hoshiikunn.ezshop.oss.OssUploadService;
 import cn.hoshiikunn.ezshop.oss.client.OssStorageClientRegistry;
 import cn.hoshiikunn.ezshop.oss.dao.OssFileDao;
-import cn.hoshiikunn.ezshop.oss.entity.OssFileEntity;
+import cn.hoshiikunn.ezshop.oss.entity.OssFileEntitySys;
 import com.baomidou.mybatisplus.core.MybatisConfiguration;
 import com.baomidou.mybatisplus.core.metadata.TableInfoHelper;
 import org.apache.ibatis.builder.MapperBuilderAssistant;
@@ -80,10 +80,10 @@ public class SysOssFileSignTest {
         // baseMapper 由 MP 运行时注入，单测中手动塞 mock
         ReflectionTestUtils.setField(service, "baseMapper", dao);
         // lambdaQuery 会解析实体类，运行时依赖真实的 Mapper 代理，单测中直接指定
-        ReflectionTestUtils.setField(service, "entityClass", OssFileEntity.class);
+        ReflectionTestUtils.setField(service, "entityClass", OssFileEntitySys.class);
         // lambdaQuery 依赖 MP 实体元数据，纯单测没有启动流程时需手动注册
         TableInfoHelper.initTableInfo(new MapperBuilderAssistant(new MybatisConfiguration(), ""),
-                OssFileEntity.class);
+                OssFileEntitySys.class);
     }
 
     @Test
@@ -136,8 +136,8 @@ public class SysOssFileSignTest {
     /**
      * 构造一条文件记录
      */
-    private OssFileEntity file(Integer status) {
-        OssFileEntity file = new OssFileEntity();
+    private OssFileEntitySys file(Integer status) {
+        OssFileEntitySys file = new OssFileEntitySys();
         file.setId(1L);
         file.setConfigKey(CONFIG_KEY);
         file.setObjectKey(OBJECT_KEY);

@@ -1,6 +1,6 @@
 package cn.hoshiikunn.ezshop.common.handler;
 
-import cn.hoshiikunn.ezshop.modules.app.security.member.SecurityMember;
+import cn.hoshiikunn.ezshop.modules.security.member.SecurityMember;
 import com.baomidou.mybatisplus.core.handlers.MetaObjectHandler;
 import org.apache.ibatis.reflection.MetaObject;
 import org.springframework.stereotype.Component;

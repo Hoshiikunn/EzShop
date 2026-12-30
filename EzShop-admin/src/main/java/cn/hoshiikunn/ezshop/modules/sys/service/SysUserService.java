@@ -4,7 +4,7 @@ import cn.hoshiikunn.ezshop.base.BaseService;
 import cn.hoshiikunn.ezshop.modules.sys.dto.user.SysUserDTO;
 import cn.hoshiikunn.ezshop.modules.sys.dto.user.SysUserPageDTO;
 import cn.hoshiikunn.ezshop.modules.sys.dto.user.SysUserStatusDTO;
-import cn.hoshiikunn.ezshop.modules.sys.entity.SysUserEntity;
+import cn.hoshiikunn.ezshop.modules.sys.entity.SysUserEntitySys;
 import cn.hoshiikunn.ezshop.modules.sys.vo.user.SysUserInfoVO;
 import cn.hoshiikunn.ezshop.modules.sys.vo.user.SysUserInitVO;
 import cn.hoshiikunn.ezshop.modules.sys.vo.user.SysUserPageVO;
@@ -20,7 +20,7 @@ import java.util.Set;
  *
  * @author Hoshiikunn 2026-10-19
  */
-public interface SysUserService extends BaseService<SysUserEntity> {
+public interface SysUserService extends BaseService<SysUserEntitySys> {
 
     /**
      * 根据用户名获取用户实体
@@ -28,7 +28,7 @@ public interface SysUserService extends BaseService<SysUserEntity> {
      * @param username 用户名
      * @return 系统用户实体
      */
-    SysUserEntity getUserEntityByUsername(String username);
+    SysUserEntitySys getUserEntityByUsername(String username);
 
     /**
      * 更新最后登录时间

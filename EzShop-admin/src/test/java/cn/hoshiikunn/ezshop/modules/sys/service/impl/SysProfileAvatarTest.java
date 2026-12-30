@@ -3,7 +3,7 @@ package cn.hoshiikunn.ezshop.modules.sys.service.impl;
 import cn.hoshiikunn.ezshop.exception.BusinessException;
 import cn.hoshiikunn.ezshop.modules.security.token.TokenService;
 import cn.hoshiikunn.ezshop.modules.security.user.SecurityUser;
-import cn.hoshiikunn.ezshop.modules.sys.entity.SysUserEntity;
+import cn.hoshiikunn.ezshop.modules.sys.entity.SysUserEntitySys;
 import cn.hoshiikunn.ezshop.modules.sys.service.SysUserRoleService;
 import cn.hoshiikunn.ezshop.modules.sys.service.SysUserService;
 import cn.hoshiikunn.ezshop.modules.sys.vo.profile.SysProfileVO;
@@ -323,8 +323,8 @@ public class SysProfileAvatarTest {
     /**
      * 构造一条用户实体
      */
-    private SysUserEntity user(String avatarKey) {
-        SysUserEntity user = new SysUserEntity();
+    private SysUserEntitySys user(String avatarKey) {
+        SysUserEntitySys user = new SysUserEntitySys();
         user.setId(USER_ID);
         user.setUsername("hoshii");
         user.setAvatarKey(avatarKey);

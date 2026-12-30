@@ -1,7 +1,7 @@
 package cn.hoshiikunn.ezshop.oss;
 
 import cn.hoshiikunn.ezshop.oss.dao.OssFileDao;
-import cn.hoshiikunn.ezshop.oss.entity.OssFileEntity;
+import cn.hoshiikunn.ezshop.oss.entity.OssFileEntitySys;
 import cn.hutool.core.text.StrPool;
 import cn.hutool.core.util.StrUtil;
 import com.baomidou.mybatisplus.core.toolkit.Wrappers;
@@ -33,7 +33,7 @@ public class OssFileRecorder {
      * @param uploaderType 上传者类型
      */
     public void registerUsed(OssSceneEnum scene, String objectKey, long size, OssUploaderType uploaderType) {
-        OssFileEntity entity = new OssFileEntity();
+        OssFileEntitySys entity = new OssFileEntitySys();
         entity.setConfigKey(scene.getConfigKey());
         entity.setScene(scene.name());
         entity.setObjectKey(objectKey);
@@ -54,10 +54,10 @@ public class OssFileRecorder {
      */
     public boolean markPendingClean(String objectKey) {
         // 仅已使用的记录会被标记
-        int updated = ossFileDao.update(null, Wrappers.<OssFileEntity>lambdaUpdate()
-                .eq(OssFileEntity::getObjectKey, objectKey)
-                .eq(OssFileEntity::getStatus, USED.getValue())
-                .set(OssFileEntity::getStatus, PENDING_CLEAN.getValue()));
+        int updated = ossFileDao.update(null, Wrappers.<OssFileEntitySys>lambdaUpdate()
+                .eq(OssFileEntitySys::getObjectKey, objectKey)
+                .eq(OssFileEntitySys::getStatus, USED.getValue())
+                .set(OssFileEntitySys::getStatus, PENDING_CLEAN.getValue()));
         return updated > 0;
     }
 
@@ -70,9 +70,9 @@ public class OssFileRecorder {
         if (objectKeys == null || objectKeys.isEmpty()) {
             return;
         }
-        ossFileDao.update(null, Wrappers.<OssFileEntity>lambdaUpdate()
-                .in(OssFileEntity::getObjectKey, objectKeys)
-                .eq(OssFileEntity::getStatus, USED.getValue())
-                .set(OssFileEntity::getStatus, PENDING_CLEAN.getValue()));
+        ossFileDao.update(null, Wrappers.<OssFileEntitySys>lambdaUpdate()
+                .in(OssFileEntitySys::getObjectKey, objectKeys)
+                .eq(OssFileEntitySys::getStatus, USED.getValue())
+                .set(OssFileEntitySys::getStatus, PENDING_CLEAN.getValue()));
     }
 }

@@ -1,7 +1,7 @@
 package cn.hoshiikunn.ezshop.modules.sys.service.impl;
 
 import cn.hoshiikunn.ezshop.modules.sys.dao.SysOssConfigDao;
-import cn.hoshiikunn.ezshop.modules.sys.entity.SysOssConfigEntity;
+import cn.hoshiikunn.ezshop.modules.sys.entity.SysOssConfigEntitySys;
 import cn.hoshiikunn.ezshop.modules.sys.vo.oss.SysOssConfigListVO;
 import cn.hoshiikunn.ezshop.oss.client.OssStorageClientRegistry;
 import com.baomidou.mybatisplus.core.MybatisConfiguration;
@@ -62,19 +62,19 @@ public class SysOssConfigListTest {
     private OssStorageClientRegistry registry;
 
     @Captor
-    private ArgumentCaptor<Wrapper<SysOssConfigEntity>> wrapperCaptor;
+    private ArgumentCaptor<Wrapper<SysOssConfigEntitySys>> wrapperCaptor;
 
     private SysOssConfigServiceImpl service;
 
     @BeforeEach
     void setUp() {
         service = new SysOssConfigServiceImpl(stringEncryptor, registry);
-        ReflectionTestUtils.setField(service, "entityClass", SysOssConfigEntity.class);
+        ReflectionTestUtils.setField(service, "entityClass", SysOssConfigEntitySys.class);
         // baseMapper 由 MP 运行时注入，单测中手动塞 mock
         ReflectionTestUtils.setField(service, "baseMapper", dao);
         // lambdaQuery 依赖 MP 实体元数据，纯单测没有启动流程时需手动注册
         TableInfoHelper.initTableInfo(new MapperBuilderAssistant(new MybatisConfiguration(), ""),
-                SysOssConfigEntity.class);
+                SysOssConfigEntitySys.class);
     }
 
     @Test
@@ -108,7 +108,7 @@ public class SysOssConfigListTest {
     void shouldMapDisplayFieldsWhenListingConfigs() {
         Date createTime = new Date();
         Date updateTime = new Date();
-        SysOssConfigEntity config = config(1L, "aliyun-prod", ENABLED);
+        SysOssConfigEntitySys config = config(1L, "aliyun-prod", ENABLED);
         config.setRegion("cn-shenzhen");
         config.setPrefix("ezshop/prod/");
         config.setDomain("https://static.example.com");
@@ -168,8 +168,8 @@ public class SysOssConfigListTest {
     /**
      * 构造一条配置实体
      */
-    private SysOssConfigEntity config(Long id, String configKey, int status) {
-        SysOssConfigEntity config = new SysOssConfigEntity();
+    private SysOssConfigEntitySys config(Long id, String configKey, int status) {
+        SysOssConfigEntitySys config = new SysOssConfigEntitySys();
         config.setId(id);
         config.setConfigName("阿里云-生产");
         config.setConfigKey(configKey);

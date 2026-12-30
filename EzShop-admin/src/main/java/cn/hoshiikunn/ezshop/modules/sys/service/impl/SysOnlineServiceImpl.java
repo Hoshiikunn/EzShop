@@ -3,7 +3,7 @@ package cn.hoshiikunn.ezshop.modules.sys.service.impl;
 import cn.hoshiikunn.ezshop.exception.BusinessException;
 import cn.hoshiikunn.ezshop.modules.security.token.TokenService;
 import cn.hoshiikunn.ezshop.modules.security.user.SecurityUser;
-import cn.hoshiikunn.ezshop.modules.sys.entity.SysUserEntity;
+import cn.hoshiikunn.ezshop.modules.sys.entity.SysUserEntitySys;
 import cn.hoshiikunn.ezshop.modules.sys.service.SysOnlineService;
 import cn.hoshiikunn.ezshop.modules.sys.service.SysUserService;
 import cn.hoshiikunn.ezshop.modules.sys.vo.online.SysOnlineUserVO;
@@ -52,7 +52,7 @@ public class SysOnlineServiceImpl implements SysOnlineService {
         if (SecurityUser.requireUserId().equals(userId)) {
             throw new BusinessException(ONLINE_SELF_KICK_FORBIDDEN);
         }
-        SysUserEntity user = userService.getById(userId);
+        SysUserEntitySys user = userService.getById(userId);
         // 用户不存在即无会话 静默幂等
         if (user == null) {
             return;
@@ -70,7 +70,7 @@ public class SysOnlineServiceImpl implements SysOnlineService {
      * @param user 用户实体
      * @return 在线会话 VO
      */
-    private SysOnlineUserVO toVO(SysUserEntity user) {
+    private SysOnlineUserVO toVO(SysUserEntitySys user) {
         SysOnlineUserVO vo = BeanUtil.toBean(user, SysOnlineUserVO.class);
         // 实体 id 与 VO userId 异名 BeanUtil 不拷 手工回填
         vo.setUserId(user.getId());

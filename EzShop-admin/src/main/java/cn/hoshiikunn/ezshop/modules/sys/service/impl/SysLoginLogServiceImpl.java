@@ -3,7 +3,7 @@ package cn.hoshiikunn.ezshop.modules.sys.service.impl;
 import cn.hoshiikunn.ezshop.base.BaseServiceImpl;
 import cn.hoshiikunn.ezshop.modules.sys.dao.SysLoginLogDao;
 import cn.hoshiikunn.ezshop.modules.sys.dto.log.SysLoginLogPageDTO;
-import cn.hoshiikunn.ezshop.modules.sys.entity.SysLoginLogEntity;
+import cn.hoshiikunn.ezshop.modules.sys.entity.SysLoginLogEntitySys;
 import cn.hoshiikunn.ezshop.modules.sys.enums.LoginStatusEnum;
 import cn.hoshiikunn.ezshop.modules.sys.service.SysLoginLogService;
 import cn.hoshiikunn.ezshop.modules.sys.vo.log.SysLoginLogPageVO;
@@ -27,7 +27,7 @@ import java.util.Set;
  */
 @Service
 @RequiredArgsConstructor
-public class SysLoginLogServiceImpl extends BaseServiceImpl<SysLoginLogDao, SysLoginLogEntity>
+public class SysLoginLogServiceImpl extends BaseServiceImpl<SysLoginLogDao, SysLoginLogEntitySys>
         implements SysLoginLogService {
 
     /**
@@ -47,7 +47,7 @@ public class SysLoginLogServiceImpl extends BaseServiceImpl<SysLoginLogDao, SysL
         String ip = IpUtils.getClientIp(request);
         String userAgent = request.getHeader("User-Agent");
 
-        SysLoginLogEntity entity = new SysLoginLogEntity();
+        SysLoginLogEntitySys entity = new SysLoginLogEntitySys();
         entity.setUsername(username);
         entity.setIp(ip);
         entity.setLoginLocation(AddressUtils.getRealAddress(ip));
@@ -62,17 +62,17 @@ public class SysLoginLogServiceImpl extends BaseServiceImpl<SysLoginLogDao, SysL
     @Override
     public Page<SysLoginLogPageVO> pageLoginLog(SysLoginLogPageDTO dto) {
         // 构建分页实体
-        Page<SysLoginLogEntity> page = new Page<>(dto.getCurrent(), dto.getSize());
+        Page<SysLoginLogEntitySys> page = new Page<>(dto.getCurrent(), dto.getSize());
 
         // 分页查询并转换 VO
-        Page<SysLoginLogEntity> result = this.page(page, this.lambdaQuery()
-                .like(StrUtil.isNotBlank(dto.getUsername()), SysLoginLogEntity::getUsername, dto.getUsername())
-                .like(StrUtil.isNotBlank(dto.getIp()), SysLoginLogEntity::getIp, dto.getIp())
-                .eq(dto.getStatus() != null, SysLoginLogEntity::getStatus, dto.getStatus())
-                .ge(dto.getCreateTimeBegin() != null, SysLoginLogEntity::getCreateTime, dto.getCreateTimeBegin())
-                .le(dto.getCreateTimeEnd() != null, SysLoginLogEntity::getCreateTime, dto.getCreateTimeEnd())
-                .orderByDesc(SysLoginLogEntity::getCreateTime)
-                .orderByDesc(SysLoginLogEntity::getId)
+        Page<SysLoginLogEntitySys> result = this.page(page, this.lambdaQuery()
+                .like(StrUtil.isNotBlank(dto.getUsername()), SysLoginLogEntitySys::getUsername, dto.getUsername())
+                .like(StrUtil.isNotBlank(dto.getIp()), SysLoginLogEntitySys::getIp, dto.getIp())
+                .eq(dto.getStatus() != null, SysLoginLogEntitySys::getStatus, dto.getStatus())
+                .ge(dto.getCreateTimeBegin() != null, SysLoginLogEntitySys::getCreateTime, dto.getCreateTimeBegin())
+                .le(dto.getCreateTimeEnd() != null, SysLoginLogEntitySys::getCreateTime, dto.getCreateTimeEnd())
+                .orderByDesc(SysLoginLogEntitySys::getCreateTime)
+                .orderByDesc(SysLoginLogEntitySys::getId)
                 .getWrapper());
 
         return (Page<SysLoginLogPageVO>) result.convert(log -> BeanUtil.toBean(log, SysLoginLogPageVO.class));

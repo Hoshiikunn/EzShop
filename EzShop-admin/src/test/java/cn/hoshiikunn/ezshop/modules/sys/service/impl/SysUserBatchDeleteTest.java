@@ -4,7 +4,7 @@ import cn.hoshiikunn.ezshop.exception.BusinessException;
 import cn.hoshiikunn.ezshop.modules.security.token.TokenService;
 import cn.hoshiikunn.ezshop.modules.security.user.SecurityUser;
 import cn.hoshiikunn.ezshop.modules.sys.dao.SysUserDao;
-import cn.hoshiikunn.ezshop.modules.sys.entity.SysUserEntity;
+import cn.hoshiikunn.ezshop.modules.sys.entity.SysUserEntitySys;
 import cn.hoshiikunn.ezshop.modules.sys.service.SysUserRoleService;
 import cn.hoshiikunn.ezshop.oss.OssFileRecorder;
 import cn.hoshiikunn.ezshop.oss.OssUploadService;
@@ -175,8 +175,8 @@ public class SysUserBatchDeleteTest {
     /**
      * 构造带头像的普通用户
      */
-    private SysUserEntity user(Long id, String avatarKey) {
-        SysUserEntity user = user(id);
+    private SysUserEntitySys user(Long id, String avatarKey) {
+        SysUserEntitySys user = user(id);
         user.setAvatarKey(avatarKey);
         return user;
     }
@@ -184,8 +184,8 @@ public class SysUserBatchDeleteTest {
     /**
      * 构造普通用户
      */
-    private SysUserEntity user(Long id) {
-        SysUserEntity user = new SysUserEntity();
+    private SysUserEntitySys user(Long id) {
+        SysUserEntitySys user = new SysUserEntitySys();
         user.setId(id);
         user.setUsername("user" + id);
         user.setIsSuperAdmin(NOT_SUPER_ADMIN.getValue());
@@ -195,8 +195,8 @@ public class SysUserBatchDeleteTest {
     /**
      * 构造超级管理员
      */
-    private SysUserEntity superAdmin(Long id) {
-        SysUserEntity user = user(id);
+    private SysUserEntitySys superAdmin(Long id) {
+        SysUserEntitySys user = user(id);
         user.setIsSuperAdmin(IS_SUPER_ADMIN.getValue());
         return user;
     }

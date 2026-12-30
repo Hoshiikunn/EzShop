@@ -1,7 +1,7 @@
 package cn.hoshiikunn.ezshop.modules.sys.service.impl;
 
 import cn.hoshiikunn.ezshop.modules.sys.dao.SysLoginLogDao;
-import cn.hoshiikunn.ezshop.modules.sys.entity.SysLoginLogEntity;
+import cn.hoshiikunn.ezshop.modules.sys.entity.SysLoginLogEntitySys;
 import cn.hoshiikunn.ezshop.utils.AddressUtils;
 import cn.hoshiikunn.ezshop.utils.IpUtils;
 import org.junit.jupiter.api.BeforeEach;
@@ -65,9 +65,9 @@ public class SysLoginLogRecordTest {
 
             service.recordLogin("admin", request, SUCCESS, "登录成功");
 
-            ArgumentCaptor<SysLoginLogEntity> captor = ArgumentCaptor.forClass(SysLoginLogEntity.class);
+            ArgumentCaptor<SysLoginLogEntitySys> captor = ArgumentCaptor.forClass(SysLoginLogEntitySys.class);
             verify(loginLogDao).insert(captor.capture());
-            SysLoginLogEntity saved = captor.getValue();
+            SysLoginLogEntitySys saved = captor.getValue();
             assertEquals("admin", saved.getUsername());
             assertEquals(IP, saved.getIp());
             assertEquals("内网IP", saved.getLoginLocation());
@@ -89,7 +89,7 @@ public class SysLoginLogRecordTest {
 
             service.recordLogin("admin", request, SUCCESS, "登录成功");
 
-            ArgumentCaptor<SysLoginLogEntity> captor = ArgumentCaptor.forClass(SysLoginLogEntity.class);
+            ArgumentCaptor<SysLoginLogEntitySys> captor = ArgumentCaptor.forClass(SysLoginLogEntitySys.class);
             verify(loginLogDao).insert(captor.capture());
             assertEquals("未知", captor.getValue().getOs());
             assertEquals("未知", captor.getValue().getBrowser());

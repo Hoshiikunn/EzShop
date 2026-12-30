@@ -1,7 +1,7 @@
 package cn.hoshiikunn.ezshop.modules.sys.service.impl;
 
 import cn.hoshiikunn.ezshop.modules.security.token.TokenService;
-import cn.hoshiikunn.ezshop.modules.sys.entity.SysUserEntity;
+import cn.hoshiikunn.ezshop.modules.sys.entity.SysUserEntitySys;
 import cn.hoshiikunn.ezshop.modules.sys.service.SysUserService;
 import cn.hoshiikunn.ezshop.modules.sys.vo.online.SysOnlineUserVO;
 import org.junit.jupiter.api.BeforeEach;
@@ -47,8 +47,8 @@ public class SysOnlineListTest {
         onlineService = new SysOnlineServiceImpl(tokenService, userService);
     }
 
-    private SysUserEntity user(Long id, String username, Date lastLoginTime) {
-        SysUserEntity user = new SysUserEntity();
+    private SysUserEntitySys user(Long id, String username, Date lastLoginTime) {
+        SysUserEntitySys user = new SysUserEntitySys();
         user.setId(id);
         user.setUsername(username);
         user.setRealName("姓名" + id);

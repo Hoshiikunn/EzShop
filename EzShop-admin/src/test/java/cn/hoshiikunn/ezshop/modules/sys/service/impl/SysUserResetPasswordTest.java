@@ -4,7 +4,7 @@ import cn.hoshiikunn.ezshop.exception.BusinessException;
 import cn.hoshiikunn.ezshop.modules.security.token.TokenService;
 import cn.hoshiikunn.ezshop.modules.security.user.SecurityUser;
 import cn.hoshiikunn.ezshop.modules.sys.dao.SysUserDao;
-import cn.hoshiikunn.ezshop.modules.sys.entity.SysUserEntity;
+import cn.hoshiikunn.ezshop.modules.sys.entity.SysUserEntitySys;
 import cn.hoshiikunn.ezshop.modules.sys.service.SysUserRoleService;
 import cn.hoshiikunn.ezshop.modules.sys.vo.user.SysUserResetPasswordVO;
 import cn.hoshiikunn.ezshop.oss.OssFileRecorder;
@@ -77,8 +77,8 @@ public class SysUserResetPasswordTest {
         securityUserMock.close();
     }
 
-    private SysUserEntity target(int superAdmin) {
-        SysUserEntity user = new SysUserEntity();
+    private SysUserEntitySys target(int superAdmin) {
+        SysUserEntitySys user = new SysUserEntitySys();
         user.setId(TARGET_ID);
         user.setUsername("admin");
         user.setIsSuperAdmin(superAdmin);
@@ -118,13 +118,13 @@ public class SysUserResetPasswordTest {
     @DisplayName("成功 返回6位新密码并使旧令牌失效")
     void successReturnsPasswordAndKicksToken() {
         when(userDao.selectById(TARGET_ID)).thenReturn(target(0));
-        when(userDao.updateById(any(SysUserEntity.class))).thenReturn(1);
+        when(userDao.updateById(any(SysUserEntitySys.class))).thenReturn(1);
 
         SysUserResetPasswordVO vo = service.resetPassword(TARGET_ID);
 
         assertEquals("admin", vo.getUsername());
         assertEquals(6, vo.getResetPassword().length());
-        ArgumentCaptor<SysUserEntity> captor = ArgumentCaptor.forClass(SysUserEntity.class);
+        ArgumentCaptor<SysUserEntitySys> captor = ArgumentCaptor.forClass(SysUserEntitySys.class);
         verify(userDao).updateById(captor.capture());
         assertTrue(BCrypt.checkpw(vo.getResetPassword(), captor.getValue().getPassword()));
         assertEquals(1, captor.getValue().getVersion());
@@ -135,7 +135,7 @@ public class SysUserResetPasswordTest {
     @DisplayName("乐观锁失败 拒绝")
     void optimisticLockFailureRejected() {
         when(userDao.selectById(TARGET_ID)).thenReturn(target(0));
-        when(userDao.updateById(any(SysUserEntity.class))).thenReturn(0);
+        when(userDao.updateById(any(SysUserEntitySys.class))).thenReturn(0);
 
         BusinessException e = assertThrows(BusinessException.class, () -> service.resetPassword(TARGET_ID));
 

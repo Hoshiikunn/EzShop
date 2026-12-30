@@ -8,8 +8,8 @@ import cn.hoshiikunn.ezshop.modules.sys.dao.SysUserDao;
 import cn.hoshiikunn.ezshop.modules.sys.dto.user.SysUserDTO;
 import cn.hoshiikunn.ezshop.modules.sys.dto.user.SysUserPageDTO;
 import cn.hoshiikunn.ezshop.modules.sys.dto.user.SysUserStatusDTO;
-import cn.hoshiikunn.ezshop.modules.sys.entity.SysRoleEntity;
-import cn.hoshiikunn.ezshop.modules.sys.entity.SysUserEntity;
+import cn.hoshiikunn.ezshop.modules.sys.entity.SysRoleEntitySys;
+import cn.hoshiikunn.ezshop.modules.sys.entity.SysUserEntitySys;
 import cn.hoshiikunn.ezshop.modules.sys.service.SysUserRoleService;
 import cn.hoshiikunn.ezshop.modules.sys.service.SysUserService;
 import cn.hoshiikunn.ezshop.modules.sys.vo.role.SysRoleBriefVO;
@@ -37,8 +37,8 @@ import static cn.hoshiikunn.ezshop.common.result.AdminResultCode.*;
 import static cn.hoshiikunn.ezshop.modules.sys.enums.DeleteFlagEnum.DELETED;
 import static cn.hoshiikunn.ezshop.modules.sys.enums.IsSuperAdminEnum.IS_SUPER_ADMIN;
 import static cn.hoshiikunn.ezshop.modules.sys.enums.IsSuperAdminEnum.NOT_SUPER_ADMIN;
-import static cn.hoshiikunn.ezshop.modules.sys.enums.SysUserStatusEnum.DISABLE;
-import static cn.hoshiikunn.ezshop.modules.sys.enums.SysUserStatusEnum.ENABLE;
+import static cn.hoshiikunn.ezshop.modules.sys.enums.UserStatusEnum.DISABLE;
+import static cn.hoshiikunn.ezshop.modules.sys.enums.UserStatusEnum.ENABLE;
 import static cn.hoshiikunn.ezshop.oss.OssSceneEnum.AVATAR;
 
 /**
@@ -49,7 +49,7 @@ import static cn.hoshiikunn.ezshop.oss.OssSceneEnum.AVATAR;
 @Slf4j
 @Service
 @RequiredArgsConstructor
-public class SysUserServiceImpl extends BaseServiceImpl<SysUserDao, SysUserEntity> implements SysUserService {
+public class SysUserServiceImpl extends BaseServiceImpl<SysUserDao, SysUserEntitySys> implements SysUserService {
 
     private final TokenService tokenService;
     private final SysUserRoleService userRoleService;
@@ -66,41 +66,41 @@ public class SysUserServiceImpl extends BaseServiceImpl<SysUserDao, SysUserEntit
     private static final int MAX_BATCH_DELETE_SIZE = 100;
 
     @Override
-    public SysUserEntity getUserEntityByUsername(String username) {
+    public SysUserEntitySys getUserEntityByUsername(String username) {
         return this.lambdaQuery()
-                .eq(SysUserEntity::getUsername, username)
+                .eq(SysUserEntitySys::getUsername, username)
                 .one();
     }
 
     @Override
     public void updateLastLoginInfo(String ip, Long userId) {
         this.lambdaUpdate()
-                .eq(SysUserEntity::getId, userId)
-                .set(SysUserEntity::getLastLoginIp, ip)
-                .set(SysUserEntity::getLastLoginTime, new Date())
+                .eq(SysUserEntitySys::getId, userId)
+                .set(SysUserEntitySys::getLastLoginIp, ip)
+                .set(SysUserEntitySys::getLastLoginTime, new Date())
                 .update();
     }
 
     @Override
     public Page<SysUserPageVO> pageUsers(SysUserPageDTO dto) {
         // 非超管无法查看超管账号
-        SysUserEntity viewer = this.getById(SecurityUser.requireUserId());
+        SysUserEntitySys viewer = this.getById(SecurityUser.requireUserId());
         boolean viewerIsSuper = viewer != null
                 && IS_SUPER_ADMIN.getValue().equals(viewer.getIsSuperAdmin());
 
         // 构建分页实体
-        Page<SysUserEntity> page = new Page<>(dto.getCurrent(), dto.getSize());
-        Page<SysUserEntity> result = this.page(page, this.lambdaQuery()
-                .eq(dto.getId() != null, SysUserEntity::getId, dto.getId())
-                .like(StrUtil.isNotBlank(dto.getUsername()), SysUserEntity::getUsername, dto.getUsername())
-                .like(StrUtil.isNotBlank(dto.getRealName()), SysUserEntity::getRealName, dto.getRealName())
-                .eq(StrUtil.isNotBlank(dto.getMobile()), SysUserEntity::getMobile, dto.getMobile())
-                .eq(dto.getGender() != null, SysUserEntity::getGender, dto.getGender())
-                .eq(dto.getStatus() != null, SysUserEntity::getStatus, dto.getStatus())
-                .ne(!viewerIsSuper, SysUserEntity::getIsSuperAdmin, IS_SUPER_ADMIN.getValue())
-                .ge(dto.getCreateTimeBegin() != null, SysUserEntity::getCreateTime, dto.getCreateTimeBegin())
-                .le(dto.getCreateTimeEnd() != null, SysUserEntity::getCreateTime, dto.getCreateTimeEnd())
-                .orderByDesc(SysUserEntity::getCreateTime)
+        Page<SysUserEntitySys> page = new Page<>(dto.getCurrent(), dto.getSize());
+        Page<SysUserEntitySys> result = this.page(page, this.lambdaQuery()
+                .eq(dto.getId() != null, SysUserEntitySys::getId, dto.getId())
+                .like(StrUtil.isNotBlank(dto.getUsername()), SysUserEntitySys::getUsername, dto.getUsername())
+                .like(StrUtil.isNotBlank(dto.getRealName()), SysUserEntitySys::getRealName, dto.getRealName())
+                .eq(StrUtil.isNotBlank(dto.getMobile()), SysUserEntitySys::getMobile, dto.getMobile())
+                .eq(dto.getGender() != null, SysUserEntitySys::getGender, dto.getGender())
+                .eq(dto.getStatus() != null, SysUserEntitySys::getStatus, dto.getStatus())
+                .ne(!viewerIsSuper, SysUserEntitySys::getIsSuperAdmin, IS_SUPER_ADMIN.getValue())
+                .ge(dto.getCreateTimeBegin() != null, SysUserEntitySys::getCreateTime, dto.getCreateTimeBegin())
+                .le(dto.getCreateTimeEnd() != null, SysUserEntitySys::getCreateTime, dto.getCreateTimeEnd())
+                .orderByDesc(SysUserEntitySys::getCreateTime)
                 .getWrapper());
 
         return (Page<SysUserPageVO>) result.convert(user -> {
@@ -112,13 +112,13 @@ public class SysUserServiceImpl extends BaseServiceImpl<SysUserDao, SysUserEntit
 
     @Override
     public SysUserInfoVO getUserInfo(Long id) {
-        SysUserEntity userEntity = this.getById(id);
+        SysUserEntitySys userEntity = this.getById(id);
         if (userEntity == null) {
             throw new BusinessException(USER_NOT_FOUND);
         }
 
         // 非超管不可查看超管详情
-        SysUserEntity viewer = this.getById(SecurityUser.requireUserId());
+        SysUserEntitySys viewer = this.getById(SecurityUser.requireUserId());
         boolean viewerIsSuper = viewer != null
                 && IS_SUPER_ADMIN.getValue().equals(viewer.getIsSuperAdmin());
         if (!viewerIsSuper && IS_SUPER_ADMIN.getValue().equals(userEntity.getIsSuperAdmin())) {
@@ -129,7 +129,7 @@ public class SysUserServiceImpl extends BaseServiceImpl<SysUserDao, SysUserEntit
         // 头像现签短期访问链接
         info.setAvatarKey(signAvatar(userEntity.getAvatarKey()));
         // 填充已绑定角色
-        List<SysRoleEntity> roles = userRoleService.getRolesByUserId(id);
+        List<SysRoleEntitySys> roles = userRoleService.getRolesByUserId(id);
         info.setRoles(roles.stream()
                 .map(role -> BeanUtil.toBean(role, SysRoleBriefVO.class))
                 .collect(Collectors.toList()));
@@ -143,7 +143,7 @@ public class SysUserServiceImpl extends BaseServiceImpl<SysUserDao, SysUserEntit
         // 检查唯一性
         checkUnique(dto);
         // DTO转实体
-        SysUserEntity userEntity = BeanUtil.toBean(dto, SysUserEntity.class);
+        SysUserEntitySys userEntity = BeanUtil.toBean(dto, SysUserEntitySys.class);
         // 处理空串 统一为null
         userEntity.setMobile(StrUtil.blankToDefault(userEntity.getMobile(), null));
         userEntity.setEmail(StrUtil.blankToDefault(userEntity.getEmail(), null));
@@ -168,13 +168,13 @@ public class SysUserServiceImpl extends BaseServiceImpl<SysUserDao, SysUserEntit
     @Transactional(rollbackFor = Exception.class)
     public void updateUser(SysUserDTO dto) {
         // 检查被修改的用户是否存在
-        SysUserEntity userEntity = this.getById(dto.getId());
+        SysUserEntitySys userEntity = this.getById(dto.getId());
         if (userEntity == null) {
             throw new BusinessException(USER_NOT_FOUND, "被修改的用户不存在");
         }
 
         // 非超管不可修改超管账号
-        SysUserEntity operator = this.getById(SecurityUser.requireUserId());
+        SysUserEntitySys operator = this.getById(SecurityUser.requireUserId());
         boolean operatorIsSuper = operator != null
                 && IS_SUPER_ADMIN.getValue().equals(operator.getIsSuperAdmin());
         if (!operatorIsSuper && IS_SUPER_ADMIN.getValue().equals(userEntity.getIsSuperAdmin())) {
@@ -185,7 +185,7 @@ public class SysUserServiceImpl extends BaseServiceImpl<SysUserDao, SysUserEntit
         checkUnique(dto);
 
         // 组装修改内容
-        SysUserEntity updateEntity = new SysUserEntity();
+        SysUserEntitySys updateEntity = new SysUserEntitySys();
         updateEntity.setId(userEntity.getId());
         updateEntity.setVersion(userEntity.getVersion());
         updateEntity.setUsername(dto.getUsername());
@@ -215,7 +215,7 @@ public class SysUserServiceImpl extends BaseServiceImpl<SysUserDao, SysUserEntit
             throw new BusinessException(USER_IDS_SIZE_EXCEEDED);
         }
         // 数量比对
-        List<SysUserEntity> userEntityList = this.listByIds(ids);
+        List<SysUserEntitySys> userEntityList = this.listByIds(ids);
         if (userEntityList.size() != ids.size()) {
             throw new BusinessException(USER_NOT_FOUND, "部分用户不存在或已被删除，请刷新后重试");
         }
@@ -232,9 +232,9 @@ public class SysUserServiceImpl extends BaseServiceImpl<SysUserDao, SysUserEntit
 
         // 墓碑重命名，逻辑删，记录删除时间
         Date deleteTime = new Date();
-        List<SysUserEntity> tombstones = userEntityList.stream()
+        List<SysUserEntitySys> tombstones = userEntityList.stream()
                 .map(user -> {
-                    SysUserEntity item = new SysUserEntity();
+                    SysUserEntitySys item = new SysUserEntitySys();
                     item.setId(user.getId());
                     item.setUsername(buildTombstone(user.getUsername(), user.getId()));
                     item.setMobile(buildTombstone(user.getMobile(), user.getId()));
@@ -252,7 +252,7 @@ public class SysUserServiceImpl extends BaseServiceImpl<SysUserDao, SysUserEntit
 
         // 被删除用户的头像标记为待清理 由定时任务删除
         ossFileRecorder.markPendingClean(userEntityList.stream()
-                .map(SysUserEntity::getAvatarKey)
+                .map(SysUserEntitySys::getAvatarKey)
                 .filter(StrUtil::isNotBlank)
                 .collect(Collectors.toSet()));
 
@@ -265,7 +265,7 @@ public class SysUserServiceImpl extends BaseServiceImpl<SysUserDao, SysUserEntit
     @Override
     public void changeUserStatus(SysUserStatusDTO dto) {
         // 存在性检查
-        SysUserEntity userEntity = this.getById(dto.getId());
+        SysUserEntitySys userEntity = this.getById(dto.getId());
         if (userEntity == null) {
             throw new BusinessException(USER_NOT_FOUND, "被变更的用户不存在");
         }
@@ -286,7 +286,7 @@ public class SysUserServiceImpl extends BaseServiceImpl<SysUserDao, SysUserEntit
             throw new BusinessException(USER_SELF_DISABLE_FORBIDDEN);
         }
 
-        SysUserEntity updateEntity = new SysUserEntity();
+        SysUserEntitySys updateEntity = new SysUserEntitySys();
         updateEntity.setId(userEntity.getId());
         updateEntity.setStatus(dto.getStatus());
         updateEntity.setVersion(userEntity.getVersion());
@@ -322,7 +322,7 @@ public class SysUserServiceImpl extends BaseServiceImpl<SysUserDao, SysUserEntit
             throw new BusinessException(USER_SELF_RESET_PASSWORD_FORBIDDEN);
         }
         // 目标用户必须存在且未被逻辑删除
-        SysUserEntity targetUser = this.getById(id);
+        SysUserEntitySys targetUser = this.getById(id);
         if (targetUser == null) {
             throw new BusinessException(USER_NOT_FOUND);
         }
@@ -334,7 +334,7 @@ public class SysUserServiceImpl extends BaseServiceImpl<SysUserDao, SysUserEntit
         // 生成随机密码
         String rawPassword = RandomUtil.randomString(RESET_PASSWORD_LENGTH);
         // 构造更新的字段，触发乐观锁和审计字段填充
-        SysUserEntity updateEntity = new SysUserEntity();
+        SysUserEntitySys updateEntity = new SysUserEntitySys();
         updateEntity.setId(targetUser.getId());
         updateEntity.setPassword(BCrypt.hashpw(rawPassword));
         updateEntity.setVersion(targetUser.getVersion());
@@ -360,17 +360,17 @@ public class SysUserServiceImpl extends BaseServiceImpl<SysUserDao, SysUserEntit
         }
 
         return this.listByIds(userIds).stream()
-                .collect(Collectors.toMap(SysUserEntity::getId, SysUserEntity::getUsername));
+                .collect(Collectors.toMap(SysUserEntitySys::getId, SysUserEntitySys::getUsername));
     }
 
     @Override
     @Transactional(rollbackFor = Exception.class)
     public String updateAvatarKey(Long userId, String objectKey, long size) {
-        SysUserEntity user = this.getById(userId);
+        SysUserEntitySys user = this.getById(userId);
         if (user == null) {
             throw new BusinessException(USER_NOT_FOUND);
         }
-        SysUserEntity updateEntity = new SysUserEntity();
+        SysUserEntitySys updateEntity = new SysUserEntitySys();
         updateEntity.setId(userId);
         updateEntity.setAvatarKey(objectKey);
         updateEntity.setVersion(user.getVersion());
@@ -402,8 +402,8 @@ public class SysUserServiceImpl extends BaseServiceImpl<SysUserDao, SysUserEntit
         boolean isUpdate = dto.getId() != null;
 
         boolean usernameExists = this.lambdaQuery()
-                .eq(SysUserEntity::getUsername, dto.getUsername())
-                .ne(isUpdate, SysUserEntity::getId, dto.getId())
+                .eq(SysUserEntitySys::getUsername, dto.getUsername())
+                .ne(isUpdate, SysUserEntitySys::getId, dto.getId())
                 .exists();
         if (usernameExists) {
             throw new BusinessException(USER_USERNAME_EXISTS);
@@ -412,8 +412,8 @@ public class SysUserServiceImpl extends BaseServiceImpl<SysUserDao, SysUserEntit
         // mobile、email 是可选字段，传了才查重
         if (StrUtil.isNotBlank(dto.getMobile())) {
             boolean mobileExists = this.lambdaQuery()
-                    .eq(SysUserEntity::getMobile, dto.getMobile())
-                    .ne(isUpdate, SysUserEntity::getId, dto.getId())
+                    .eq(SysUserEntitySys::getMobile, dto.getMobile())
+                    .ne(isUpdate, SysUserEntitySys::getId, dto.getId())
                     .exists();
             if (mobileExists) {
                 throw new BusinessException(USER_MOBILE_EXISTS);
@@ -422,8 +422,8 @@ public class SysUserServiceImpl extends BaseServiceImpl<SysUserDao, SysUserEntit
 
         if (StrUtil.isNotBlank(dto.getEmail())) {
             boolean emailExists = this.lambdaQuery()
-                    .eq(SysUserEntity::getEmail, dto.getEmail())
-                    .ne(isUpdate, SysUserEntity::getId, dto.getId())
+                    .eq(SysUserEntitySys::getEmail, dto.getEmail())
+                    .ne(isUpdate, SysUserEntitySys::getId, dto.getId())
                     .exists();
             if (emailExists) {
                 throw new BusinessException(USER_EMAIL_EXISTS);

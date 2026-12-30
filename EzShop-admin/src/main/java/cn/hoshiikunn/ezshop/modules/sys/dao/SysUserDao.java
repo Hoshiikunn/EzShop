@@ -1,6 +1,6 @@
 package cn.hoshiikunn.ezshop.modules.sys.dao;
 
-import cn.hoshiikunn.ezshop.modules.sys.entity.SysUserEntity;
+import cn.hoshiikunn.ezshop.modules.sys.entity.SysUserEntitySys;
 import com.baomidou.mybatisplus.core.mapper.BaseMapper;
 import org.apache.ibatis.annotations.Mapper;
 import org.apache.ibatis.annotations.Param;
@@ -14,7 +14,7 @@ import java.util.Set;
  * @author Hoshiikunn 2026-10-19
  */
 @Mapper
-public interface SysUserDao extends BaseMapper<SysUserEntity> {
+public interface SysUserDao extends BaseMapper<SysUserEntitySys> {
 
     /**
      * 查询用户持有的角色键集合
@@ -32,6 +32,6 @@ public interface SysUserDao extends BaseMapper<SysUserEntity> {
      * @param tombstones 用户墓碑参数，必须包含用户ID
      * @return 实际更新数量
      */
-    int updateBatchTombstones(@Param("tombstones") List<SysUserEntity> tombstones,
+    int updateBatchTombstones(@Param("tombstones") List<SysUserEntitySys> tombstones,
                               @Param("updater") Long updater);
 }

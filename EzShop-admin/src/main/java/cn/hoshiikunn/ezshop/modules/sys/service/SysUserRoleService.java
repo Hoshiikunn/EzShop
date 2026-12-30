@@ -2,7 +2,7 @@ package cn.hoshiikunn.ezshop.modules.sys.service;
 
 
 import cn.hoshiikunn.ezshop.base.BaseService;
-import cn.hoshiikunn.ezshop.modules.sys.entity.SysRoleEntity;
+import cn.hoshiikunn.ezshop.modules.sys.entity.SysRoleEntitySys;
 import cn.hoshiikunn.ezshop.modules.sys.entity.SysUserRoleEntity;
 
 import java.util.List;
@@ -51,7 +51,7 @@ public interface SysUserRoleService extends BaseService<SysUserRoleEntity> {
      * @param userId 用户ID
      * @return 角色列表
      */
-    List<SysRoleEntity> getRolesByUserId(Long userId);
+    List<SysRoleEntitySys> getRolesByUserId(Long userId);
 
     /**
      * 获取用户绑定的启用角色名称

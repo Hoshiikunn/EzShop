@@ -1,7 +1,7 @@
 package cn.hoshiikunn.ezshop.oss;
 
 import cn.hoshiikunn.ezshop.oss.dao.OssFileDao;
-import cn.hoshiikunn.ezshop.oss.entity.OssFileEntity;
+import cn.hoshiikunn.ezshop.oss.entity.OssFileEntitySys;
 import com.baomidou.mybatisplus.core.MybatisConfiguration;
 import com.baomidou.mybatisplus.core.conditions.Wrapper;
 import com.baomidou.mybatisplus.core.conditions.update.LambdaUpdateWrapper;
@@ -49,7 +49,7 @@ public class OssFileRecorderTest {
     private OssFileDao ossFileDao;
 
     @Captor
-    private ArgumentCaptor<Wrapper<OssFileEntity>> wrapperCaptor;
+    private ArgumentCaptor<Wrapper<OssFileEntitySys>> wrapperCaptor;
 
     private OssFileRecorder recorder;
 
@@ -58,7 +58,7 @@ public class OssFileRecorderTest {
         recorder = new OssFileRecorder(ossFileDao);
         // lambdaQuery 依赖 MP 实体元数据，纯单测没有启动流程时需手动注册
         TableInfoHelper.initTableInfo(new MapperBuilderAssistant(new MybatisConfiguration(), ""),
-                OssFileEntity.class);
+                OssFileEntitySys.class);
     }
 
     @Test
@@ -66,9 +66,9 @@ public class OssFileRecorderTest {
     void shouldRegisterAsUsedWithSceneInfo() {
         recorder.registerUsed(OssSceneEnum.AVATAR, OBJECT_KEY, 2048L, OssUploaderType.ADMIN);
 
-        ArgumentCaptor<OssFileEntity> entityCaptor = ArgumentCaptor.forClass(OssFileEntity.class);
+        ArgumentCaptor<OssFileEntitySys> entityCaptor = ArgumentCaptor.forClass(OssFileEntitySys.class);
         verify(ossFileDao).insert(entityCaptor.capture());
-        OssFileEntity entity = entityCaptor.getValue();
+        OssFileEntitySys entity = entityCaptor.getValue();
         assertEquals(OssSceneEnum.AVATAR.getConfigKey(), entity.getConfigKey());
         assertEquals(OssSceneEnum.AVATAR.name(), entity.getScene());
         assertEquals(OBJECT_KEY, entity.getObjectKey());
@@ -85,7 +85,7 @@ public class OssFileRecorderTest {
     void shouldRegisterWithMemberUploaderType() {
         recorder.registerUsed(OssSceneEnum.AVATAR, OBJECT_KEY, 2048L, OssUploaderType.MEMBER);
 
-        ArgumentCaptor<OssFileEntity> entityCaptor = ArgumentCaptor.forClass(OssFileEntity.class);
+        ArgumentCaptor<OssFileEntitySys> entityCaptor = ArgumentCaptor.forClass(OssFileEntitySys.class);
         verify(ossFileDao).insert(entityCaptor.capture());
         assertEquals(OssUploaderType.MEMBER.getValue(), entityCaptor.getValue().getUploaderType());
     }
@@ -98,8 +98,8 @@ public class OssFileRecorderTest {
         assertTrue(recorder.markPendingClean(OBJECT_KEY));
 
         verify(ossFileDao).update(isNull(), wrapperCaptor.capture());
-        LambdaUpdateWrapper<OssFileEntity> wrapper =
-                (LambdaUpdateWrapper<OssFileEntity>) wrapperCaptor.getValue();
+        LambdaUpdateWrapper<OssFileEntitySys> wrapper =
+                (LambdaUpdateWrapper<OssFileEntitySys>) wrapperCaptor.getValue();
         // 只更新状态列
         assertTrue(wrapper.getSqlSet().contains("status"), wrapper.getSqlSet());
         assertFalse(wrapper.getSqlSet().contains("update_time"), wrapper.getSqlSet());
@@ -135,8 +135,8 @@ public class OssFileRecorderTest {
         recorder.markPendingClean(new HashSet<>(Arrays.asList("admin/avatar/a.jpg", "admin/avatar/b.jpg")));
 
         verify(ossFileDao).update(isNull(), wrapperCaptor.capture());
-        LambdaUpdateWrapper<OssFileEntity> wrapper =
-                (LambdaUpdateWrapper<OssFileEntity>) wrapperCaptor.getValue();
+        LambdaUpdateWrapper<OssFileEntitySys> wrapper =
+                (LambdaUpdateWrapper<OssFileEntitySys>) wrapperCaptor.getValue();
         // 生成条件片段后 条件中的参数才会登记
         assertTrue(wrapper.getSqlSegment().contains("object_key"), wrapper.getSqlSegment());
         Map<String, Object> params = wrapper.getParamNameValuePairs();

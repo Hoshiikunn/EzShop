@@ -3,7 +3,7 @@ package cn.hoshiikunn.ezshop.modules.sys.service.impl;
 import cn.hoshiikunn.ezshop.exception.BusinessException;
 import cn.hoshiikunn.ezshop.modules.sys.dao.SysRoleDao;
 import cn.hoshiikunn.ezshop.modules.sys.dao.SysUserRoleDao;
-import cn.hoshiikunn.ezshop.modules.sys.entity.SysRoleEntity;
+import cn.hoshiikunn.ezshop.modules.sys.entity.SysRoleEntitySys;
 import cn.hoshiikunn.ezshop.modules.sys.entity.SysUserRoleEntity;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
@@ -60,8 +60,8 @@ public class SysUserRoleSaveOrUpdateTest {
         ReflectionTestUtils.setField(service, "baseMapper", userRoleDao);
     }
 
-    private SysRoleEntity role(Long id, int status) {
-        SysRoleEntity role = new SysRoleEntity();
+    private SysRoleEntitySys role(Long id, int status) {
+        SysRoleEntitySys role = new SysRoleEntitySys();
         role.setId(id);
         role.setStatus(status);
         return role;

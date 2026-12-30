@@ -3,7 +3,7 @@ package cn.hoshiikunn.ezshop.modules.sys.service.impl;
 import cn.hoshiikunn.ezshop.base.BaseServiceImpl;
 import cn.hoshiikunn.ezshop.modules.sys.dao.SysOperLogDao;
 import cn.hoshiikunn.ezshop.modules.sys.dto.log.SysOperLogPageDTO;
-import cn.hoshiikunn.ezshop.modules.sys.entity.SysOperLogEntity;
+import cn.hoshiikunn.ezshop.modules.sys.entity.SysOperLogEntitySys;
 import cn.hoshiikunn.ezshop.modules.sys.service.SysOperLogService;
 import cn.hoshiikunn.ezshop.modules.sys.service.SysUserService;
 import cn.hoshiikunn.ezshop.modules.sys.vo.log.SysOperLogPageVO;
@@ -25,7 +25,7 @@ import java.util.stream.Collectors;
  */
 @Service
 @RequiredArgsConstructor
-public class SysOperLogServiceImpl extends BaseServiceImpl<SysOperLogDao, SysOperLogEntity>
+public class SysOperLogServiceImpl extends BaseServiceImpl<SysOperLogDao, SysOperLogEntitySys>
         implements SysOperLogService {
 
     private final SysUserService userService;
@@ -33,25 +33,25 @@ public class SysOperLogServiceImpl extends BaseServiceImpl<SysOperLogDao, SysOpe
     @Override
     public Page<SysOperLogPageVO> pageOperLog(SysOperLogPageDTO dto) {
         // 构建分页实体
-        Page<SysOperLogEntity> page = new Page<>(dto.getCurrent(), dto.getSize());
+        Page<SysOperLogEntitySys> page = new Page<>(dto.getCurrent(), dto.getSize());
 
         // 分页查询并转换 VO
-        Page<SysOperLogEntity> result = this.page(page, this.lambdaQuery()
-                .like(StrUtil.isNotBlank(dto.getModule()), SysOperLogEntity::getModule, dto.getModule())
-                .like(StrUtil.isNotBlank(dto.getOperation()), SysOperLogEntity::getOperation, dto.getOperation())
-                .like(StrUtil.isNotBlank(dto.getUsername()), SysOperLogEntity::getUsername, dto.getUsername())
-                .like(StrUtil.isNotBlank(dto.getIp()), SysOperLogEntity::getIp, dto.getIp())
-                .eq(dto.getStatus() != null, SysOperLogEntity::getStatus, dto.getStatus())
-                .ge(dto.getCreateTimeBegin() != null, SysOperLogEntity::getCreateTime, dto.getCreateTimeBegin())
-                .le(dto.getCreateTimeEnd() != null, SysOperLogEntity::getCreateTime, dto.getCreateTimeEnd())
-                .orderByDesc(SysOperLogEntity::getCreateTime)
-                .orderByDesc(SysOperLogEntity::getId)
+        Page<SysOperLogEntitySys> result = this.page(page, this.lambdaQuery()
+                .like(StrUtil.isNotBlank(dto.getModule()), SysOperLogEntitySys::getModule, dto.getModule())
+                .like(StrUtil.isNotBlank(dto.getOperation()), SysOperLogEntitySys::getOperation, dto.getOperation())
+                .like(StrUtil.isNotBlank(dto.getUsername()), SysOperLogEntitySys::getUsername, dto.getUsername())
+                .like(StrUtil.isNotBlank(dto.getIp()), SysOperLogEntitySys::getIp, dto.getIp())
+                .eq(dto.getStatus() != null, SysOperLogEntitySys::getStatus, dto.getStatus())
+                .ge(dto.getCreateTimeBegin() != null, SysOperLogEntitySys::getCreateTime, dto.getCreateTimeBegin())
+                .le(dto.getCreateTimeEnd() != null, SysOperLogEntitySys::getCreateTime, dto.getCreateTimeEnd())
+                .orderByDesc(SysOperLogEntitySys::getCreateTime)
+                .orderByDesc(SysOperLogEntitySys::getId)
                 .getWrapper());
 
         // 翻译操作人当前用户名
         Map<Long, String> usernameMap = userService.getUsernameMapByIds(
                 result.getRecords().stream()
-                        .map(SysOperLogEntity::getUserId)
+                        .map(SysOperLogEntitySys::getUserId)
                         .filter(Objects::nonNull)
                         .distinct()
                         .collect(Collectors.toList()));

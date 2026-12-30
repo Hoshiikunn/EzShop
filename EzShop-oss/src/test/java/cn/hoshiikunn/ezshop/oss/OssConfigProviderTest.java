@@ -2,7 +2,7 @@ package cn.hoshiikunn.ezshop.oss;
 
 import cn.hoshiikunn.ezshop.exception.BusinessException;
 import cn.hoshiikunn.ezshop.oss.dao.OssConfigDao;
-import cn.hoshiikunn.ezshop.oss.entity.OssConfigEntity;
+import cn.hoshiikunn.ezshop.oss.entity.OssConfigEntitySys;
 import com.baomidou.mybatisplus.core.MybatisConfiguration;
 import com.baomidou.mybatisplus.core.metadata.TableInfoHelper;
 import org.apache.ibatis.builder.MapperBuilderAssistant;
@@ -47,14 +47,14 @@ public class OssConfigProviderTest {
     @BeforeEach
     void setUp() {
         provider = new OssConfigProviderImpl(stringEncryptor);
-        ReflectionTestUtils.setField(provider, "entityClass", OssConfigEntity.class);
+        ReflectionTestUtils.setField(provider, "entityClass", OssConfigEntitySys.class);
         ReflectionTestUtils.setField(provider, "baseMapper", dao);
         TableInfoHelper.initTableInfo(new MapperBuilderAssistant(new MybatisConfiguration(), ""),
-                OssConfigEntity.class);
+                OssConfigEntitySys.class);
     }
 
-    private OssConfigEntity entity(int status) {
-        OssConfigEntity entity = new OssConfigEntity();
+    private OssConfigEntitySys entity(int status) {
+        OssConfigEntitySys entity = new OssConfigEntitySys();
         entity.setConfigKey("internal");
         entity.setProvider("aliyun");
         entity.setEndpoint("https://oss-cn-chengdu.aliyuncs.com");
@@ -92,7 +92,7 @@ public class OssConfigProviderTest {
     @Test
     @DisplayName("获取启用配置 返回客户端配置 SK解密")
     void shouldReturnClientConfigWithDecryptedSecret() {
-        OssConfigEntity entity = entity(1);
+        OssConfigEntitySys entity = entity(1);
         when(dao.selectOne(any())).thenReturn(entity);
 
         OssClientConfig config = provider.getEnabledConfig("internal");

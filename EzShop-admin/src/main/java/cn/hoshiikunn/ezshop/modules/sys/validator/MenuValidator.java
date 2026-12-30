@@ -1,7 +1,7 @@
 package cn.hoshiikunn.ezshop.modules.sys.validator;
 
 import cn.hoshiikunn.ezshop.modules.sys.dto.menu.SysMenuDTO;
-import cn.hoshiikunn.ezshop.modules.sys.entity.SysMenuEntity;
+import cn.hoshiikunn.ezshop.modules.sys.entity.SysMenuEntitySys;
 
 /**
  * 菜单校验器策略接口
@@ -30,7 +30,7 @@ public interface MenuValidator {
      * @param dto    菜单参数
      * @param parent 父菜单实体，根节点时为 {@code null}
      */
-    default void validateOnCreate(SysMenuDTO dto, SysMenuEntity parent) {
+    default void validateOnCreate(SysMenuDTO dto, SysMenuEntitySys parent) {
     }
 
     /**
@@ -40,6 +40,6 @@ public interface MenuValidator {
      * @param oldEntity 原菜单实体
      * @param newParent 新父菜单实体，未修改父ID时为 {@code null}
      */
-    default void validateOnUpdate(SysMenuDTO dto, SysMenuEntity oldEntity, SysMenuEntity newParent) {
+    default void validateOnUpdate(SysMenuDTO dto, SysMenuEntitySys oldEntity, SysMenuEntitySys newParent) {
     }
 }

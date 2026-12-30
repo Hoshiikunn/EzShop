@@ -4,7 +4,7 @@ import cn.hoshiikunn.ezshop.base.BaseServiceImpl;
 import cn.hoshiikunn.ezshop.exception.BusinessException;
 import cn.hoshiikunn.ezshop.modules.sys.dao.SysRoleDao;
 import cn.hoshiikunn.ezshop.modules.sys.dao.SysUserRoleDao;
-import cn.hoshiikunn.ezshop.modules.sys.entity.SysRoleEntity;
+import cn.hoshiikunn.ezshop.modules.sys.entity.SysRoleEntitySys;
 import cn.hoshiikunn.ezshop.modules.sys.entity.SysUserRoleEntity;
 import cn.hoshiikunn.ezshop.modules.sys.service.SysUserRoleService;
 import lombok.RequiredArgsConstructor;
@@ -69,7 +69,7 @@ public class SysUserRoleServiceImpl extends BaseServiceImpl<SysUserRoleDao, SysU
         }
 
         // 检查角色是否可绑定
-        List<SysRoleEntity> roles = roleDao.selectByIds(roleIds).stream()
+        List<SysRoleEntitySys> roles = roleDao.selectByIds(roleIds).stream()
                 .filter(role -> ENABLE.getValue().equals(role.getStatus()))
                 .collect(Collectors.toList());
         if (roles.size() != roleIds.size()) {
@@ -103,7 +103,7 @@ public class SysUserRoleServiceImpl extends BaseServiceImpl<SysUserRoleDao, SysU
     }
 
     @Override
-    public List<SysRoleEntity> getRolesByUserId(Long userId) {
+    public List<SysRoleEntitySys> getRolesByUserId(Long userId) {
         if (userId == null) {
             return Collections.emptyList();
         }

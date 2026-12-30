@@ -3,7 +3,7 @@ package cn.hoshiikunn.ezshop.modules.sys.service.impl;
 import cn.hoshiikunn.ezshop.exception.BusinessException;
 import cn.hoshiikunn.ezshop.modules.sys.dao.SysMenuDao;
 import cn.hoshiikunn.ezshop.modules.sys.dto.menu.SysMenuDTO;
-import cn.hoshiikunn.ezshop.modules.sys.entity.SysMenuEntity;
+import cn.hoshiikunn.ezshop.modules.sys.entity.SysMenuEntitySys;
 import cn.hoshiikunn.ezshop.modules.sys.service.SysRoleMenuService;
 import cn.hoshiikunn.ezshop.modules.sys.validator.MenuValidator;
 import cn.hoshiikunn.ezshop.modules.sys.validator.MenuValidatorRegistry;
@@ -60,9 +60,9 @@ public class SysMenuAddTest {
     void setUp() {
         service = new SysMenuServiceImpl(validatorRegistry, roleMenuService, redisUtils);
         ReflectionTestUtils.setField(service, "baseMapper", menuDao);
-        ReflectionTestUtils.setField(service, "entityClass", SysMenuEntity.class);
+        ReflectionTestUtils.setField(service, "entityClass", SysMenuEntitySys.class);
         TableInfoHelper.initTableInfo(new MapperBuilderAssistant(new MybatisConfiguration(), ""),
-                SysMenuEntity.class);
+                SysMenuEntitySys.class);
     }
 
     private SysMenuDTO dto(Long pid, String type) {
@@ -74,8 +74,8 @@ public class SysMenuAddTest {
         return dto;
     }
 
-    private SysMenuEntity parent(String type) {
-        SysMenuEntity parent = new SysMenuEntity();
+    private SysMenuEntitySys parent(String type) {
+        SysMenuEntitySys parent = new SysMenuEntitySys();
         parent.setId(10L);
         parent.setMenuType(type);
         return parent;
@@ -125,12 +125,12 @@ public class SysMenuAddTest {
     void rootDirectorySuccess() {
         when(validatorRegistry.getValidator("M")).thenReturn(validator);
         when(menuDao.selectCount(any())).thenReturn(0L);
-        when(menuDao.insert(any(SysMenuEntity.class))).thenReturn(1);
+        when(menuDao.insert(any(SysMenuEntitySys.class))).thenReturn(1);
 
         service.addMenu(dto(0L, "M"));
 
         verify(validator).validateFields(any(SysMenuDTO.class));
-        verify(menuDao).insert(any(SysMenuEntity.class));
+        verify(menuDao).insert(any(SysMenuEntitySys.class));
         verify(redisUtils).delete(CACHE_KEY);
     }
 
@@ -140,12 +140,12 @@ public class SysMenuAddTest {
         when(menuDao.selectById(10L)).thenReturn(parent("M"));
         when(validatorRegistry.getValidator("C")).thenReturn(validator);
         when(menuDao.selectCount(any())).thenReturn(0L);
-        when(menuDao.insert(any(SysMenuEntity.class))).thenReturn(1);
+        when(menuDao.insert(any(SysMenuEntitySys.class))).thenReturn(1);
 
         service.addMenu(dto(10L, "C"));
 
         verify(validator).validateFields(any(SysMenuDTO.class));
-        verify(validator).validateOnCreate(any(SysMenuDTO.class), any(SysMenuEntity.class));
+        verify(validator).validateOnCreate(any(SysMenuDTO.class), any(SysMenuEntitySys.class));
         verify(redisUtils).delete(CACHE_KEY);
     }
 }

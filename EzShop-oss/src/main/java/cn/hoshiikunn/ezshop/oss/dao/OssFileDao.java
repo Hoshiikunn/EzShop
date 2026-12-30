@@ -1,6 +1,6 @@
 package cn.hoshiikunn.ezshop.oss.dao;
 
-import cn.hoshiikunn.ezshop.oss.entity.OssFileEntity;
+import cn.hoshiikunn.ezshop.oss.entity.OssFileEntitySys;
 import com.baomidou.mybatisplus.core.mapper.BaseMapper;
 import org.apache.ibatis.annotations.Mapper;
 
@@ -10,5 +10,5 @@ import org.apache.ibatis.annotations.Mapper;
  * @author Hoshiikunn 2026-11-08
  */
 @Mapper
-public interface OssFileDao extends BaseMapper<OssFileEntity> {
+public interface OssFileDao extends BaseMapper<OssFileEntitySys> {
 }

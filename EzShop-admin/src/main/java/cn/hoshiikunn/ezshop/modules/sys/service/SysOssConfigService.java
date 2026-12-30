@@ -5,7 +5,7 @@ import cn.hoshiikunn.ezshop.modules.sys.dto.oss.SysOssConfigAddDTO;
 import cn.hoshiikunn.ezshop.modules.sys.dto.oss.SysOssConfigCredentialDTO;
 import cn.hoshiikunn.ezshop.modules.sys.dto.oss.SysOssConfigStatusDTO;
 import cn.hoshiikunn.ezshop.modules.sys.dto.oss.SysOssConfigUpdateDTO;
-import cn.hoshiikunn.ezshop.modules.sys.entity.SysOssConfigEntity;
+import cn.hoshiikunn.ezshop.modules.sys.entity.SysOssConfigEntitySys;
 import cn.hoshiikunn.ezshop.modules.sys.vo.oss.SysOssConfigInfoVO;
 import cn.hoshiikunn.ezshop.modules.sys.vo.oss.SysOssConfigListVO;
 
@@ -16,7 +16,7 @@ import java.util.List;
  *
  * @author Hoshiikunn 2026-12-02
  */
-public interface SysOssConfigService extends BaseService<SysOssConfigEntity> {
+public interface SysOssConfigService extends BaseService<SysOssConfigEntitySys> {
 
     /**
      * 获取OSS配置列表

@@ -3,7 +3,7 @@ package cn.hoshiikunn.ezshop.modules.sys.service.impl;
 import cn.hoshiikunn.ezshop.exception.BusinessException;
 import cn.hoshiikunn.ezshop.modules.sys.dao.SysMenuDao;
 import cn.hoshiikunn.ezshop.modules.sys.dao.SysRoleMenuDao;
-import cn.hoshiikunn.ezshop.modules.sys.entity.SysMenuEntity;
+import cn.hoshiikunn.ezshop.modules.sys.entity.SysMenuEntitySys;
 import cn.hoshiikunn.ezshop.modules.sys.entity.SysRoleMenuEntity;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
@@ -60,8 +60,8 @@ public class SysRoleMenuSaveOrUpdateTest {
         ReflectionTestUtils.setField(service, "baseMapper", roleMenuDao);
     }
 
-    private SysMenuEntity menu(Long id) {
-        SysMenuEntity menu = new SysMenuEntity();
+    private SysMenuEntitySys menu(Long id) {
+        SysMenuEntitySys menu = new SysMenuEntitySys();
         menu.setId(id);
         return menu;
     }

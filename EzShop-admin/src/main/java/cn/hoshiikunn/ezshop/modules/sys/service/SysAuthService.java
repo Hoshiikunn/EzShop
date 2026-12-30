@@ -1,6 +1,6 @@
 package cn.hoshiikunn.ezshop.modules.sys.service;
 
-import cn.hoshiikunn.ezshop.modules.sys.dto.profile.LoginDTO;
+import cn.hoshiikunn.ezshop.modules.sys.dto.profile.SysLoginDTO;
 import cn.hoshiikunn.ezshop.modules.sys.vo.profile.LoginTokenVO;
 import cn.hoshiikunn.ezshop.modules.sys.vo.menu.SysMenuTreeVO;
 
@@ -21,7 +21,7 @@ public interface SysAuthService {
      * @param dto     账号密码登录参数
      * @return 登录令牌
      */
-    LoginTokenVO login(HttpServletRequest request, LoginDTO dto);
+    LoginTokenVO login(HttpServletRequest request, SysLoginDTO dto);
 
     /**
      * 登出

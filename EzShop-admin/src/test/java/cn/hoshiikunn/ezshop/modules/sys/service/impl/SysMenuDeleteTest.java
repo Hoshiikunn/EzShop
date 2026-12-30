@@ -2,7 +2,7 @@ package cn.hoshiikunn.ezshop.modules.sys.service.impl;
 
 import cn.hoshiikunn.ezshop.exception.BusinessException;
 import cn.hoshiikunn.ezshop.modules.sys.dao.SysMenuDao;
-import cn.hoshiikunn.ezshop.modules.sys.entity.SysMenuEntity;
+import cn.hoshiikunn.ezshop.modules.sys.entity.SysMenuEntitySys;
 import cn.hoshiikunn.ezshop.modules.sys.service.SysRoleMenuService;
 import cn.hoshiikunn.ezshop.modules.sys.validator.MenuValidatorRegistry;
 import cn.hoshiikunn.ezshop.redis.RedisUtils;
@@ -58,13 +58,13 @@ public class SysMenuDeleteTest {
     void setUp() {
         service = new SysMenuServiceImpl(validatorRegistry, roleMenuService, redisUtils);
         ReflectionTestUtils.setField(service, "baseMapper", menuDao);
-        ReflectionTestUtils.setField(service, "entityClass", SysMenuEntity.class);
+        ReflectionTestUtils.setField(service, "entityClass", SysMenuEntitySys.class);
         TableInfoHelper.initTableInfo(new MapperBuilderAssistant(new MybatisConfiguration(), ""),
-                SysMenuEntity.class);
+                SysMenuEntitySys.class);
     }
 
-    private SysMenuEntity existing() {
-        SysMenuEntity menu = new SysMenuEntity();
+    private SysMenuEntitySys existing() {
+        SysMenuEntitySys menu = new SysMenuEntitySys();
         menu.setId(MENU_ID);
         menu.setMenuType("F");
         return menu;

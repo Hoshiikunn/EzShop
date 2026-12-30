@@ -10,7 +10,7 @@ import cn.hoshiikunn.ezshop.oss.OssUploadService;
 import cn.hoshiikunn.ezshop.oss.client.OssStorageClient;
 import cn.hoshiikunn.ezshop.oss.client.OssStorageClientRegistry;
 import cn.hoshiikunn.ezshop.oss.dao.OssFileDao;
-import cn.hoshiikunn.ezshop.oss.entity.OssFileEntity;
+import cn.hoshiikunn.ezshop.oss.entity.OssFileEntitySys;
 import com.baomidou.mybatisplus.core.MybatisConfiguration;
 import com.baomidou.mybatisplus.core.metadata.TableInfoHelper;
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
@@ -79,10 +79,10 @@ public class SysOssFileCleanTest {
         // baseMapper 由 MP 运行时注入，单测中手动塞 mock
         ReflectionTestUtils.setField(service, "baseMapper", dao);
         // lambdaQuery 会解析实体类，运行时依赖真实的 Mapper 代理，单测中直接指定
-        ReflectionTestUtils.setField(service, "entityClass", OssFileEntity.class);
+        ReflectionTestUtils.setField(service, "entityClass", OssFileEntitySys.class);
         // lambdaQuery 依赖 MP 实体元数据，纯单测没有启动流程时需手动注册
         TableInfoHelper.initTableInfo(new MapperBuilderAssistant(new MybatisConfiguration(), ""),
-                OssFileEntity.class);
+                OssFileEntitySys.class);
     }
 
     @Test
@@ -209,8 +209,8 @@ public class SysOssFileCleanTest {
     /**
      * 构造一条待清理的文件记录
      */
-    private OssFileEntity file(Long id, String objectKey) {
-        OssFileEntity file = new OssFileEntity();
+    private OssFileEntitySys file(Long id, String objectKey) {
+        OssFileEntitySys file = new OssFileEntitySys();
         file.setId(id);
         file.setConfigKey(CONFIG_KEY);
         file.setObjectKey(objectKey);
@@ -222,8 +222,8 @@ public class SysOssFileCleanTest {
      * 构造一页查询结果
      */
     @SafeVarargs
-    private static Page<OssFileEntity> page(OssFileEntity... files) {
-        Page<OssFileEntity> page = new Page<>(1, 500, false);
+    private static Page<OssFileEntitySys> page(OssFileEntitySys... files) {
+        Page<OssFileEntitySys> page = new Page<>(1, 500, false);
         page.setRecords(Arrays.asList(files));
         return page;
     }

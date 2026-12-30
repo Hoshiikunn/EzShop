@@ -5,7 +5,7 @@ import cn.hoshiikunn.ezshop.modules.security.token.TokenService;
 import cn.hoshiikunn.ezshop.modules.security.user.SecurityUser;
 import cn.hoshiikunn.ezshop.modules.sys.dao.SysUserDao;
 import cn.hoshiikunn.ezshop.modules.sys.dto.user.SysUserDTO;
-import cn.hoshiikunn.ezshop.modules.sys.entity.SysUserEntity;
+import cn.hoshiikunn.ezshop.modules.sys.entity.SysUserEntitySys;
 import cn.hoshiikunn.ezshop.modules.sys.service.SysUserRoleService;
 import cn.hoshiikunn.ezshop.oss.OssFileRecorder;
 import cn.hoshiikunn.ezshop.oss.OssUploadService;
@@ -72,10 +72,10 @@ public class SysUserUpdateTest {
         // baseMapper 由 MP 运行时注入，单测中手动塞 mock
         ReflectionTestUtils.setField(service, "baseMapper", userDao);
         // lambdaQuery 会解析实体类，运行时依赖真实的 Mapper 代理，单测中直接指定
-        ReflectionTestUtils.setField(service, "entityClass", SysUserEntity.class);
+        ReflectionTestUtils.setField(service, "entityClass", SysUserEntitySys.class);
         // lambdaQuery 依赖 MP 实体元数据，纯单测没有启动流程时需手动注册
         TableInfoHelper.initTableInfo(new MapperBuilderAssistant(new MybatisConfiguration(), ""),
-                SysUserEntity.class);
+                SysUserEntitySys.class);
         // 守卫依赖当前登录人 静态 mock 在 setUp 开启 用例内按需打桩
         securityUserMock = mockStatic(SecurityUser.class);
     }
@@ -107,7 +107,7 @@ public class SysUserUpdateTest {
 
         assertEquals(USER_SUPER_ADMIN_UPDATE_FORBIDDEN.getCode(), e.getCode());
         assertEquals("禁止修改超级管理员", e.getMsg());
-        verify(userDao, never()).updateById(any(SysUserEntity.class));
+        verify(userDao, never()).updateById(any(SysUserEntitySys.class));
         verifyNoInteractions(ossFileRecorder);
     }
 
@@ -129,7 +129,7 @@ public class SysUserUpdateTest {
         stubOperator(IS_SUPER_ADMIN.getValue());
         when(userDao.selectById(USER_ID)).thenReturn(superUser());
         when(userDao.selectCount(any())).thenReturn(0L);
-        when(userDao.updateById(any(SysUserEntity.class))).thenReturn(1);
+        when(userDao.updateById(any(SysUserEntitySys.class))).thenReturn(1);
 
         service.updateUser(dto());
     }
@@ -139,7 +139,7 @@ public class SysUserUpdateTest {
      */
     private void stubOperator(Integer superFlag) {
         securityUserMock.when(SecurityUser::requireUserId).thenReturn(OPERATOR_ID);
-        SysUserEntity operator = new SysUserEntity();
+        SysUserEntitySys operator = new SysUserEntitySys();
         operator.setId(OPERATOR_ID);
         operator.setIsSuperAdmin(superFlag);
         when(userDao.selectById(OPERATOR_ID)).thenReturn(operator);
@@ -148,8 +148,8 @@ public class SysUserUpdateTest {
     /**
      * 构造一个超管目标用户
      */
-    private SysUserEntity superUser() {
-        SysUserEntity user = new SysUserEntity();
+    private SysUserEntitySys superUser() {
+        SysUserEntitySys user = new SysUserEntitySys();
         user.setId(USER_ID);
         user.setUsername("admin");
         user.setIsSuperAdmin(IS_SUPER_ADMIN.getValue());

@@ -3,7 +3,7 @@ package cn.hoshiikunn.ezshop.modules.sys.service.impl;
 import cn.hoshiikunn.ezshop.exception.BusinessException;
 import cn.hoshiikunn.ezshop.modules.sys.dao.SysRoleDao;
 import cn.hoshiikunn.ezshop.modules.sys.dto.role.SysRoleDTO;
-import cn.hoshiikunn.ezshop.modules.sys.entity.SysRoleEntity;
+import cn.hoshiikunn.ezshop.modules.sys.entity.SysRoleEntitySys;
 import cn.hoshiikunn.ezshop.modules.sys.service.SysRoleMenuService;
 import cn.hoshiikunn.ezshop.modules.sys.service.SysUserRoleService;
 import org.junit.jupiter.api.BeforeEach;
@@ -55,8 +55,8 @@ public class SysRoleUpdateTest {
         ReflectionTestUtils.setField(service, "baseMapper", roleDao);
     }
 
-    private SysRoleEntity existing() {
-        SysRoleEntity role = new SysRoleEntity();
+    private SysRoleEntitySys existing() {
+        SysRoleEntitySys role = new SysRoleEntitySys();
         role.setId(ROLE_ID);
         role.setRoleKey("operator");
         role.setStatus(1);
@@ -100,11 +100,11 @@ public class SysRoleUpdateTest {
     @DisplayName("成功 更新基础信息并全量替换菜单")
     void successUpdatesAndRebindsMenus() {
         when(roleDao.selectById(ROLE_ID)).thenReturn(existing());
-        when(roleDao.updateById(any(SysRoleEntity.class))).thenReturn(1);
+        when(roleDao.updateById(any(SysRoleEntitySys.class))).thenReturn(1);
 
         service.updateRole(dto());
 
-        ArgumentCaptor<SysRoleEntity> captor = ArgumentCaptor.forClass(SysRoleEntity.class);
+        ArgumentCaptor<SysRoleEntitySys> captor = ArgumentCaptor.forClass(SysRoleEntitySys.class);
         verify(roleDao).updateById(captor.capture());
         assertEquals("运营改", captor.getValue().getRoleName());
         assertEquals(2, captor.getValue().getSort());
@@ -117,7 +117,7 @@ public class SysRoleUpdateTest {
     @DisplayName("并发删除 更新未生效拒绝")
     void concurrentDeleteRejected() {
         when(roleDao.selectById(ROLE_ID)).thenReturn(existing());
-        when(roleDao.updateById(any(SysRoleEntity.class))).thenReturn(0);
+        when(roleDao.updateById(any(SysRoleEntitySys.class))).thenReturn(0);
 
         BusinessException e = assertThrows(BusinessException.class, () -> service.updateRole(dto()));
 

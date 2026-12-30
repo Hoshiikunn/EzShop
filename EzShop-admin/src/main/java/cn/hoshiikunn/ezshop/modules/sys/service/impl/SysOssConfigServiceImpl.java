@@ -7,7 +7,7 @@ import cn.hoshiikunn.ezshop.modules.sys.dto.oss.SysOssConfigAddDTO;
 import cn.hoshiikunn.ezshop.modules.sys.dto.oss.SysOssConfigCredentialDTO;
 import cn.hoshiikunn.ezshop.modules.sys.dto.oss.SysOssConfigStatusDTO;
 import cn.hoshiikunn.ezshop.modules.sys.dto.oss.SysOssConfigUpdateDTO;
-import cn.hoshiikunn.ezshop.modules.sys.entity.SysOssConfigEntity;
+import cn.hoshiikunn.ezshop.modules.sys.entity.SysOssConfigEntitySys;
 import cn.hoshiikunn.ezshop.modules.sys.service.SysOssConfigService;
 import cn.hoshiikunn.ezshop.modules.sys.vo.oss.SysOssConfigInfoVO;
 import cn.hoshiikunn.ezshop.modules.sys.vo.oss.SysOssConfigListVO;
@@ -36,7 +36,7 @@ import static cn.hoshiikunn.ezshop.oss.result.OssResultCode.*;
  */
 @Service
 @RequiredArgsConstructor
-public class SysOssConfigServiceImpl extends BaseServiceImpl<SysOssConfigDao, SysOssConfigEntity>
+public class SysOssConfigServiceImpl extends BaseServiceImpl<SysOssConfigDao, SysOssConfigEntitySys>
         implements SysOssConfigService {
 
     private final StringEncryptor stringEncryptor;
@@ -58,9 +58,9 @@ public class SysOssConfigServiceImpl extends BaseServiceImpl<SysOssConfigDao, Sy
     @Override
     public List<SysOssConfigListVO> getOssConfigList() {
         // 查询全量配置 启用优先 最近更新优先
-        List<SysOssConfigEntity> configs = this.lambdaQuery()
-                .orderByDesc(SysOssConfigEntity::getStatus)
-                .orderByDesc(SysOssConfigEntity::getUpdateTime)
+        List<SysOssConfigEntitySys> configs = this.lambdaQuery()
+                .orderByDesc(SysOssConfigEntitySys::getStatus)
+                .orderByDesc(SysOssConfigEntitySys::getUpdateTime)
                 .list();
 
         // 实体转换 VO
@@ -70,7 +70,7 @@ public class SysOssConfigServiceImpl extends BaseServiceImpl<SysOssConfigDao, Sy
     @Override
     public SysOssConfigInfoVO getOssConfigInfo(Long id) {
         // 检查配置存在性
-        SysOssConfigEntity config = this.getById(id);
+        SysOssConfigEntitySys config = this.getById(id);
         if (config == null) {
             throw new BusinessException(OSS_CONFIG_NOT_EXIST);
         }
@@ -93,14 +93,14 @@ public class SysOssConfigServiceImpl extends BaseServiceImpl<SysOssConfigDao, Sy
 
         // 检查配置键唯一性
         boolean keyExists = this.lambdaQuery()
-                .eq(SysOssConfigEntity::getConfigKey, dto.getConfigKey())
+                .eq(SysOssConfigEntitySys::getConfigKey, dto.getConfigKey())
                 .exists();
         if (keyExists) {
             throw new BusinessException(OSS_CONFIG_KEY_EXISTS);
         }
 
         // DTO转实体
-        SysOssConfigEntity entity = BeanUtil.toBean(dto, SysOssConfigEntity.class);
+        SysOssConfigEntitySys entity = BeanUtil.toBean(dto, SysOssConfigEntitySys.class);
         // 去除左右空格
         entity.setAccessKey(StrUtil.trim(entity.getAccessKey()));
         entity.setSecretKey(StrUtil.trim(entity.getSecretKey()));
@@ -137,23 +137,23 @@ public class SysOssConfigServiceImpl extends BaseServiceImpl<SysOssConfigDao, Sy
         }
 
         // 检查配置存在性
-        SysOssConfigEntity config = this.getById(dto.getId());
+        SysOssConfigEntitySys config = this.getById(dto.getId());
         if (config == null) {
             throw new BusinessException(OSS_CONFIG_NOT_EXIST, "被修改的OSS配置不存在");
         }
 
-        SysOssConfigEntity updateEntity = new SysOssConfigEntity();
+        SysOssConfigEntitySys updateEntity = new SysOssConfigEntitySys();
         updateEntity.setConfigName(dto.getConfigName());
         updateEntity.setProvider(dto.getProvider());
         updateEntity.setEndpoint(dto.getEndpoint());
         updateEntity.setBucketName(dto.getBucketName());
 
-        boolean updated = this.update(updateEntity, Wrappers.<SysOssConfigEntity>lambdaUpdate()
-                .eq(SysOssConfigEntity::getId, dto.getId())
-                .set(SysOssConfigEntity::getRegion, StrUtil.blankToDefault(dto.getRegion(), null))
-                .set(SysOssConfigEntity::getPrefix, StrUtil.blankToDefault(dto.getPrefix(), null))
-                .set(SysOssConfigEntity::getDomain, StrUtil.blankToDefault(dto.getDomain(), null))
-                .set(SysOssConfigEntity::getRemark, StrUtil.blankToDefault(dto.getRemark(), null)));
+        boolean updated = this.update(updateEntity, Wrappers.<SysOssConfigEntitySys>lambdaUpdate()
+                .eq(SysOssConfigEntitySys::getId, dto.getId())
+                .set(SysOssConfigEntitySys::getRegion, StrUtil.blankToDefault(dto.getRegion(), null))
+                .set(SysOssConfigEntitySys::getPrefix, StrUtil.blankToDefault(dto.getPrefix(), null))
+                .set(SysOssConfigEntitySys::getDomain, StrUtil.blankToDefault(dto.getDomain(), null))
+                .set(SysOssConfigEntitySys::getRemark, StrUtil.blankToDefault(dto.getRemark(), null)));
 
         // 更新行数为 0 说明配置已被并发删除
         if (!updated) {
@@ -164,7 +164,7 @@ public class SysOssConfigServiceImpl extends BaseServiceImpl<SysOssConfigDao, Sy
     @Override
     public void changeOssConfigCredential(SysOssConfigCredentialDTO dto) {
         // 检查配置存在性
-        SysOssConfigEntity config = this.getById(dto.getId());
+        SysOssConfigEntitySys config = this.getById(dto.getId());
         if (config == null) {
             throw new BusinessException(OSS_CONFIG_NOT_EXIST);
         }
@@ -182,7 +182,7 @@ public class SysOssConfigServiceImpl extends BaseServiceImpl<SysOssConfigDao, Sy
         }
 
         // 组装要更换的凭证列
-        SysOssConfigEntity updateEntity = new SysOssConfigEntity();
+        SysOssConfigEntitySys updateEntity = new SysOssConfigEntitySys();
         updateEntity.setId(config.getId());
         if (StrUtil.isNotBlank(accessKey)) {
             updateEntity.setAccessKey(accessKey);
@@ -202,7 +202,7 @@ public class SysOssConfigServiceImpl extends BaseServiceImpl<SysOssConfigDao, Sy
     @Override
     public void deleteOssConfig(Long id) {
         // 检查配置存在性
-        SysOssConfigEntity config = this.getById(id);
+        SysOssConfigEntitySys config = this.getById(id);
         if (config == null) {
             throw new BusinessException(OSS_CONFIG_NOT_EXIST, "被删除的OSS配置不存在");
         }
@@ -216,7 +216,7 @@ public class SysOssConfigServiceImpl extends BaseServiceImpl<SysOssConfigDao, Sy
     @Override
     public void changeOssConfigStatus(SysOssConfigStatusDTO dto) {
         // 检查配置存在性
-        SysOssConfigEntity config = this.getById(dto.getId());
+        SysOssConfigEntitySys config = this.getById(dto.getId());
         if (config == null) {
             throw new BusinessException(OSS_CONFIG_NOT_EXIST, "被变更的OSS配置不存在");
         }
@@ -228,15 +228,15 @@ public class SysOssConfigServiceImpl extends BaseServiceImpl<SysOssConfigDao, Sy
 
         // 变更状态
         this.lambdaUpdate()
-                .eq(SysOssConfigEntity::getId, config.getId())
-                .set(SysOssConfigEntity::getStatus, dto.getStatus())
+                .eq(SysOssConfigEntitySys::getId, config.getId())
+                .set(SysOssConfigEntitySys::getStatus, dto.getStatus())
                 .update();
     }
 
     @Override
     public void checkConnectivity(Long id) {
         // 检查配置存在性
-        SysOssConfigEntity config = this.getById(id);
+        SysOssConfigEntitySys config = this.getById(id);
         if (config == null) {
             throw new BusinessException(OSS_CONFIG_NOT_EXIST, "被测试的OSS配置不存在");
         }
@@ -277,7 +277,7 @@ public class SysOssConfigServiceImpl extends BaseServiceImpl<SysOssConfigDao, Sy
      * @param config 配置实体
      * @return 客户端配置
      */
-    private OssClientConfig toClientConfig(SysOssConfigEntity config) {
+    private OssClientConfig toClientConfig(SysOssConfigEntitySys config) {
         OssClientConfig clientConfig = BeanUtil.toBean(config, OssClientConfig.class);
         clientConfig.setSecretKey(stringEncryptor.decrypt(config.getSecretKey()));
         return clientConfig;
