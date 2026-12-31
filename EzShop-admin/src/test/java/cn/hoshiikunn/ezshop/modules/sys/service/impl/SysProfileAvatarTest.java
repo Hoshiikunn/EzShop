@@ -45,8 +45,8 @@ import static org.mockito.Mockito.*;
 public class SysProfileAvatarTest {
 
     private static final Long USER_ID = 1L;
-    private static final String OLD_OBJECT_KEY = "admin/avatar/2026/12/09/old.jpg";
-    private static final String NEW_OBJECT_KEY = "admin/avatar/2026/12/10/new.jpg";
+    private static final String OLD_OBJECT_KEY = "admin/user/avatar/2026/12/09/old.jpg";
+    private static final String NEW_OBJECT_KEY = "admin/user/avatar/2026/12/10/new.jpg";
     private static final String SIGNED_URL = "https://hoshiikunn-ezshop-dev.oss-cn-chengdu.aliyuncs.com/" + NEW_OBJECT_KEY + "?Signature=abc";
 
     @Mock
@@ -118,8 +118,24 @@ public class SysProfileAvatarTest {
     }
 
     @Test
+    @DisplayName("更换头像 用户不存在 拒绝且不上传")
+    void shouldRejectWhenUserMissing() {
+        when(userService.getById(USER_ID)).thenReturn(null);
+
+        BusinessException e;
+        try (MockedStatic<SecurityUser> security = mockStatic(SecurityUser.class)) {
+            security.when(SecurityUser::requireUserId).thenReturn(USER_ID);
+            e = assertThrows(BusinessException.class, () -> service.changeAvatar(avatarFile()));
+        }
+
+        assertEquals(USER_NOT_FOUND.getCode(), e.getCode());
+        verify(ossUploadService, never()).upload(any(MultipartFile.class), any(OssSceneEnum.class));
+    }
+
+    @Test
     @DisplayName("更换头像 未登记旧头像 事务外直接删除")
     void shouldDeleteUnmarkedOldKeyOutsideTransaction() {
+        when(userService.getById(USER_ID)).thenReturn(user(OLD_OBJECT_KEY));
         when(ossUploadService.upload(any(MultipartFile.class), eq(ADMIN_AVATAR)))
                 .thenReturn(new OssUploadResult(NEW_OBJECT_KEY, SIGNED_URL));
         when(userService.updateAvatarKey(USER_ID, NEW_OBJECT_KEY, 3L)).thenReturn(OLD_OBJECT_KEY);
@@ -137,6 +153,7 @@ public class SysProfileAvatarTest {
     @Test
     @DisplayName("更换头像 无未登记旧头像 跳过清理")
     void shouldSkipCleanupWhenNoUnmarkedOldKey() {
+        when(userService.getById(USER_ID)).thenReturn(user(OLD_OBJECT_KEY));
         when(ossUploadService.upload(any(MultipartFile.class), eq(ADMIN_AVATAR)))
                 .thenReturn(new OssUploadResult(NEW_OBJECT_KEY, SIGNED_URL));
         when(userService.updateAvatarKey(USER_ID, NEW_OBJECT_KEY, 3L)).thenReturn(null);
@@ -152,6 +169,7 @@ public class SysProfileAvatarTest {
     @Test
     @DisplayName("旧头像清理失败 不影响本次更换")
     void shouldTolerateCleanupFailure() {
+        when(userService.getById(USER_ID)).thenReturn(user(OLD_OBJECT_KEY));
         when(ossUploadService.upload(any(MultipartFile.class), eq(ADMIN_AVATAR)))
                 .thenReturn(new OssUploadResult(NEW_OBJECT_KEY, SIGNED_URL));
         when(userService.updateAvatarKey(USER_ID, NEW_OBJECT_KEY, 3L)).thenReturn(OLD_OBJECT_KEY);
@@ -169,6 +187,7 @@ public class SysProfileAvatarTest {
     @Test
     @DisplayName("更换头像 落库失败 回收新上传的文件")
     void shouldRecycleNewAvatarWhenUpdateFails() {
+        when(userService.getById(USER_ID)).thenReturn(user(OLD_OBJECT_KEY));
         when(ossUploadService.upload(any(MultipartFile.class), eq(ADMIN_AVATAR)))
                 .thenReturn(new OssUploadResult(NEW_OBJECT_KEY, SIGNED_URL));
         when(userService.updateAvatarKey(USER_ID, NEW_OBJECT_KEY, 3L))
@@ -188,6 +207,7 @@ public class SysProfileAvatarTest {
     @Test
     @DisplayName("更换头像 回收文件失败 仍返回原有的失败提示")
     void shouldKeepOriginalErrorWhenRecycleFails() {
+        when(userService.getById(USER_ID)).thenReturn(user(OLD_OBJECT_KEY));
         when(ossUploadService.upload(any(MultipartFile.class), eq(ADMIN_AVATAR)))
                 .thenReturn(new OssUploadResult(NEW_OBJECT_KEY, SIGNED_URL));
         when(userService.updateAvatarKey(USER_ID, NEW_OBJECT_KEY, 3L))
@@ -206,8 +226,9 @@ public class SysProfileAvatarTest {
     }
 
     @Test
-    @DisplayName("更换头像 用户不存在 回收新上传的文件")
-    void shouldRecycleNewAvatarWhenUserMissing() {
+    @DisplayName("更换头像 落库报用户不存在 回收新上传的文件")
+    void shouldRecycleNewAvatarWhenUpdateReportsUserMissing() {
+        when(userService.getById(USER_ID)).thenReturn(user(OLD_OBJECT_KEY));
         when(ossUploadService.upload(any(MultipartFile.class), eq(ADMIN_AVATAR)))
                 .thenReturn(new OssUploadResult(NEW_OBJECT_KEY, SIGNED_URL));
         when(userService.updateAvatarKey(USER_ID, NEW_OBJECT_KEY, 3L))
@@ -227,6 +248,7 @@ public class SysProfileAvatarTest {
     @Test
     @DisplayName("更换头像 登记等运行时异常 回收新上传的文件")
     void shouldRecycleNewAvatarWhenDbFails() {
+        when(userService.getById(USER_ID)).thenReturn(user(OLD_OBJECT_KEY));
         when(ossUploadService.upload(any(MultipartFile.class), eq(ADMIN_AVATAR)))
                 .thenReturn(new OssUploadResult(NEW_OBJECT_KEY, SIGNED_URL));
         when(userService.updateAvatarKey(USER_ID, NEW_OBJECT_KEY, 3L))
@@ -245,36 +267,51 @@ public class SysProfileAvatarTest {
     @Test
     @DisplayName("更换头像 配置禁用 转译管理端文案")
     void shouldTranslateDisabledConfigMessage() {
+        when(userService.getById(USER_ID)).thenReturn(user(OLD_OBJECT_KEY));
         when(ossUploadService.upload(any(MultipartFile.class), eq(ADMIN_AVATAR)))
                 .thenThrow(new BusinessException(OSS_CONFIG_DISABLED, "OSS配置已禁用"));
 
-        BusinessException e = assertThrows(BusinessException.class, () -> service.changeAvatar(avatarFile()));
+        BusinessException e;
+        try (MockedStatic<SecurityUser> security = mockStatic(SecurityUser.class)) {
+            security.when(SecurityUser::requireUserId).thenReturn(USER_ID);
+            e = assertThrows(BusinessException.class, () -> service.changeAvatar(avatarFile()));
+        }
 
         assertEquals(OSS_CONFIG_DISABLED.getCode(), e.getCode());
         assertEquals("更换头像失败，请联系管理员", e.getMsg());
         assertEquals("OSS配置已禁用", e.getCause().getMessage());
-        verifyNoInteractions(userService);
+        verify(userService, never()).updateAvatarKey(any(), anyString(), anyLong());
     }
 
     @Test
     @DisplayName("更换头像 大小超限 原样透传")
     void shouldPassthroughSizeExceeded() {
+        when(userService.getById(USER_ID)).thenReturn(user(OLD_OBJECT_KEY));
         when(ossUploadService.upload(any(MultipartFile.class), eq(ADMIN_AVATAR)))
-                .thenThrow(new BusinessException(PAYLOAD_TOO_LARGE, "头像大小不能超过 2MB"));
+                .thenThrow(new BusinessException(PAYLOAD_TOO_LARGE, "系统用户头像大小不能超过 2MB"));
 
-        BusinessException e = assertThrows(BusinessException.class, () -> service.changeAvatar(avatarFile()));
+        BusinessException e;
+        try (MockedStatic<SecurityUser> security = mockStatic(SecurityUser.class)) {
+            security.when(SecurityUser::requireUserId).thenReturn(USER_ID);
+            e = assertThrows(BusinessException.class, () -> service.changeAvatar(avatarFile()));
+        }
 
         assertEquals(PAYLOAD_TOO_LARGE.getCode(), e.getCode());
-        assertEquals("头像大小不能超过 2MB", e.getMsg());
+        assertEquals("系统用户头像大小不能超过 2MB", e.getMsg());
     }
 
     @Test
     @DisplayName("更换头像 运营商未接入 转译管理端文案")
     void shouldTranslateProviderNotSupported() {
+        when(userService.getById(USER_ID)).thenReturn(user(OLD_OBJECT_KEY));
         when(ossUploadService.upload(any(MultipartFile.class), eq(ADMIN_AVATAR)))
                 .thenThrow(new BusinessException(NOT_IMPLEMENTED, "OSS服务商「腾讯云」上传暂未接入"));
 
-        BusinessException e = assertThrows(BusinessException.class, () -> service.changeAvatar(avatarFile()));
+        BusinessException e;
+        try (MockedStatic<SecurityUser> security = mockStatic(SecurityUser.class)) {
+            security.when(SecurityUser::requireUserId).thenReturn(USER_ID);
+            e = assertThrows(BusinessException.class, () -> service.changeAvatar(avatarFile()));
+        }
 
         assertEquals(NOT_IMPLEMENTED.getCode(), e.getCode());
         assertEquals("更换头像失败，请联系管理员", e.getMsg());
@@ -284,10 +321,15 @@ public class SysProfileAvatarTest {
     @Test
     @DisplayName("更换头像 上传失败 转译管理端文案")
     void shouldTranslateUploadFailure() {
+        when(userService.getById(USER_ID)).thenReturn(user(OLD_OBJECT_KEY));
         when(ossUploadService.upload(any(MultipartFile.class), eq(ADMIN_AVATAR)))
                 .thenThrow(new BusinessException(INTERNAL_SERVER_ERROR, "文件上传失败，请稍后重试"));
 
-        BusinessException e = assertThrows(BusinessException.class, () -> service.changeAvatar(avatarFile()));
+        BusinessException e;
+        try (MockedStatic<SecurityUser> security = mockStatic(SecurityUser.class)) {
+            security.when(SecurityUser::requireUserId).thenReturn(USER_ID);
+            e = assertThrows(BusinessException.class, () -> service.changeAvatar(avatarFile()));
+        }
 
         assertEquals(INTERNAL_SERVER_ERROR.getCode(), e.getCode());
         assertEquals("更换头像失败，请联系管理员", e.getMsg());
@@ -297,10 +339,15 @@ public class SysProfileAvatarTest {
     @Test
     @DisplayName("更换头像 配置不存在 转译管理端文案")
     void shouldTranslateConfigMissing() {
+        when(userService.getById(USER_ID)).thenReturn(user(OLD_OBJECT_KEY));
         when(ossUploadService.upload(any(MultipartFile.class), eq(ADMIN_AVATAR)))
                 .thenThrow(new BusinessException(OSS_CONFIG_NOT_EXIST, "OSS配置「internal」不存在"));
 
-        BusinessException e = assertThrows(BusinessException.class, () -> service.changeAvatar(avatarFile()));
+        BusinessException e;
+        try (MockedStatic<SecurityUser> security = mockStatic(SecurityUser.class)) {
+            security.when(SecurityUser::requireUserId).thenReturn(USER_ID);
+            e = assertThrows(BusinessException.class, () -> service.changeAvatar(avatarFile()));
+        }
 
         assertEquals(OSS_CONFIG_NOT_EXIST.getCode(), e.getCode());
         assertEquals("更换头像失败，请联系管理员", e.getMsg());
@@ -310,14 +357,19 @@ public class SysProfileAvatarTest {
     @Test
     @DisplayName("更换头像 其他业务错误 原样透传")
     void shouldPassthroughOtherBusinessException() {
+        when(userService.getById(USER_ID)).thenReturn(user(OLD_OBJECT_KEY));
         when(ossUploadService.upload(any(MultipartFile.class), eq(ADMIN_AVATAR)))
                 .thenThrow(new BusinessException(BAD_REQUEST, "上传文件不能为空"));
 
-        BusinessException e = assertThrows(BusinessException.class, () -> service.changeAvatar(avatarFile()));
+        BusinessException e;
+        try (MockedStatic<SecurityUser> security = mockStatic(SecurityUser.class)) {
+            security.when(SecurityUser::requireUserId).thenReturn(USER_ID);
+            e = assertThrows(BusinessException.class, () -> service.changeAvatar(avatarFile()));
+        }
 
         assertEquals(BAD_REQUEST.getCode(), e.getCode());
         assertEquals("上传文件不能为空", e.getMsg());
-        verifyNoInteractions(userService);
+        verify(userService, never()).updateAvatarKey(any(), anyString(), anyLong());
     }
 
     /**

@@ -36,6 +36,7 @@ public class AppMemberServiceImpl extends BaseServiceImpl<AppMemberDao, AppMembe
     @Override
     @Transactional(rollbackFor = Exception.class)
     public String updateAvatarKey(Long memberId, String objectKey, long size) {
+        // 检查会员是否存在
         AppMemberEntity member = this.getById(memberId);
         if (member == null) {
             throw new BusinessException(MEMBER_NOT_FOUND);
@@ -59,6 +60,7 @@ public class AppMemberServiceImpl extends BaseServiceImpl<AppMemberDao, AppMembe
                 return oldObjectKey;
             }
         }
+
         return null;
     }
 }

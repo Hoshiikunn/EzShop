@@ -167,6 +167,12 @@ public class SysProfileServiceImpl implements SysProfileService {
 
     @Override
     public OssUploadResult changeAvatar(MultipartFile file) {
+        Long userId = SecurityUser.requireUserId();
+        // 检查用户是否存在
+        if (userService.getById(userId) == null) {
+            throw new BusinessException(USER_NOT_FOUND);
+        }
+
         // 上传新头像 配置禁用时按管理端语境转译
         OssUploadResult result;
         try {
@@ -182,8 +188,7 @@ public class SysProfileServiceImpl implements SysProfileService {
         // 落库/登记/标记同事务 失败回收新对象
         String unmarkedOldKey;
         try {
-            unmarkedOldKey = userService.updateAvatarKey(
-                    SecurityUser.requireUserId(), result.getObjectKey(), file.getSize());
+            unmarkedOldKey = userService.updateAvatarKey(userId, result.getObjectKey(), file.getSize());
         } catch (RuntimeException e) {
             deleteQuietly(result.getObjectKey());
             throw e;
