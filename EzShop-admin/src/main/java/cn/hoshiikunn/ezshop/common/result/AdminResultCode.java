@@ -26,6 +26,9 @@ public enum AdminResultCode implements IResultCode {
     LOGIN_RATE_LIMITED(101002, "尝试次数过多，请稍后再试"),
     ONLINE_SELF_KICK_FORBIDDEN(101003, "不能强制下线当前登录账号"),
     ONLINE_SUPER_ADMIN_KICK_FORBIDDEN(101004, "不可强制下线超级管理员"),
+    CAPTCHA_REQUIRED(101005, "请完成安全验证"),
+    CAPTCHA_INVALID(101006, "安全验证失败，请重新验证"),
+    CAPTCHA_GENERATE_FAILED(101007, "验证码生成失败，请稍后重试"),
 
     // ==================== 用户模块 - 102 ====================
     USER_NOT_FOUND(102001, "用户不存在"),

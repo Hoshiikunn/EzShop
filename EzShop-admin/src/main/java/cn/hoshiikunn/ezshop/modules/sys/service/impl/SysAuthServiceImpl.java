@@ -6,6 +6,7 @@ import cn.hoshiikunn.ezshop.modules.security.token.TokenService;
 import cn.hoshiikunn.ezshop.modules.security.user.SecurityUser;
 import cn.hoshiikunn.ezshop.modules.sys.dto.profile.SysLoginDTO;
 import cn.hoshiikunn.ezshop.modules.sys.entity.SysUserEntitySys;
+import cn.hoshiikunn.ezshop.modules.sys.service.SysCaptchaService;
 import cn.hoshiikunn.ezshop.modules.sys.service.SysAuthService;
 import cn.hoshiikunn.ezshop.modules.sys.service.SysLoginLogService;
 import cn.hoshiikunn.ezshop.modules.sys.service.SysMenuService;
@@ -42,6 +43,7 @@ public class SysAuthServiceImpl implements SysAuthService {
     private final TokenService tokenService;
     private final SysMenuService menuService;
     private final SysLoginLogService loginLogService;
+    private final SysCaptchaService captchaService;
     private final RedisUtils redisUtils;
     private final LoginLimitProperties loginLimitProperties;
 
@@ -54,6 +56,9 @@ public class SysAuthServiceImpl implements SysAuthService {
         String username = dto.getUsername();
         String password = dto.getPassword();
         String clientIp = IpUtils.getClientIp(request);
+
+        // 一次性验证码令牌校验
+        captchaService.consumeLoginToken(dto.getCaptchaToken(), clientIp);
 
         // 限流检查
         if (redisUtils.getString(LOGIN_BAN_KEY_PREFIX + clientIp) != null) {

@@ -4,6 +4,7 @@ import cn.hoshiikunn.ezshop.exception.BusinessException;
 import cn.hoshiikunn.ezshop.modules.security.limit.LoginLimitProperties;
 import cn.hoshiikunn.ezshop.modules.security.token.TokenService;
 import cn.hoshiikunn.ezshop.modules.sys.dto.profile.SysLoginDTO;
+import cn.hoshiikunn.ezshop.modules.sys.service.SysCaptchaService;
 import cn.hoshiikunn.ezshop.modules.sys.service.SysLoginLogService;
 import cn.hoshiikunn.ezshop.modules.sys.service.SysMenuService;
 import cn.hoshiikunn.ezshop.modules.sys.service.SysUserService;
@@ -57,6 +58,9 @@ public class SysAuthLoginBanTest {
     private SysLoginLogService loginLogService;
 
     @Mock
+    private SysCaptchaService captchaService;
+
+    @Mock
     private RedisUtils redisUtils;
 
     @Mock
@@ -67,7 +71,7 @@ public class SysAuthLoginBanTest {
     @BeforeEach
     void setUp() {
         authService = new SysAuthServiceImpl(userService, tokenService, menuService,
-                loginLogService, redisUtils, new LoginLimitProperties());
+                loginLogService, captchaService, redisUtils, new LoginLimitProperties());
     }
 
     private SysLoginDTO dto() {
