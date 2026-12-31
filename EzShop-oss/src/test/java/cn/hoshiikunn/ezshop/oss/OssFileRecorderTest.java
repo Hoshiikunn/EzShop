@@ -64,15 +64,15 @@ public class OssFileRecorderTest {
     @Test
     @DisplayName("登记 状态为已使用 并写入场景与后台上传者类型")
     void shouldRegisterAsUsedWithSceneInfo() {
-        recorder.registerUsed(OssSceneEnum.AVATAR, OBJECT_KEY, 2048L, OssUploaderType.ADMIN);
+        recorder.registerUsed(OssSceneEnum.ADMIN_AVATAR, OBJECT_KEY, 2048L, OssUploaderType.ADMIN);
 
         ArgumentCaptor<OssFileEntitySys> entityCaptor = ArgumentCaptor.forClass(OssFileEntitySys.class);
         verify(ossFileDao).insert(entityCaptor.capture());
         OssFileEntitySys entity = entityCaptor.getValue();
-        assertEquals(OssSceneEnum.AVATAR.getConfigKey(), entity.getConfigKey());
-        assertEquals(OssSceneEnum.AVATAR.name(), entity.getScene());
+        assertEquals(OssSceneEnum.ADMIN_AVATAR.getConfigKey(), entity.getConfigKey());
+        assertEquals(OssSceneEnum.ADMIN_AVATAR.name(), entity.getScene());
         assertEquals(OBJECT_KEY, entity.getObjectKey());
-        assertEquals(OssSceneEnum.AVATAR.getMediaType().name(), entity.getMediaType());
+        assertEquals(OssSceneEnum.ADMIN_AVATAR.getMediaType().name(), entity.getMediaType());
         // 扩展名取自对象键
         assertEquals("jpg", entity.getExtension());
         assertEquals(Long.valueOf(2048L), entity.getSize());
@@ -83,7 +83,7 @@ public class OssFileRecorderTest {
     @Test
     @DisplayName("登记 会员上传者类型为前台会员")
     void shouldRegisterWithMemberUploaderType() {
-        recorder.registerUsed(OssSceneEnum.AVATAR, OBJECT_KEY, 2048L, OssUploaderType.MEMBER);
+        recorder.registerUsed(OssSceneEnum.ADMIN_AVATAR, OBJECT_KEY, 2048L, OssUploaderType.MEMBER);
 
         ArgumentCaptor<OssFileEntitySys> entityCaptor = ArgumentCaptor.forClass(OssFileEntitySys.class);
         verify(ossFileDao).insert(entityCaptor.capture());

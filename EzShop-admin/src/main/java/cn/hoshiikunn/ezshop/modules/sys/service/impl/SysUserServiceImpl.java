@@ -39,7 +39,7 @@ import static cn.hoshiikunn.ezshop.modules.sys.enums.IsSuperAdminEnum.IS_SUPER_A
 import static cn.hoshiikunn.ezshop.modules.sys.enums.IsSuperAdminEnum.NOT_SUPER_ADMIN;
 import static cn.hoshiikunn.ezshop.modules.sys.enums.UserStatusEnum.DISABLE;
 import static cn.hoshiikunn.ezshop.modules.sys.enums.UserStatusEnum.ENABLE;
-import static cn.hoshiikunn.ezshop.oss.OssSceneEnum.AVATAR;
+import static cn.hoshiikunn.ezshop.oss.OssSceneEnum.ADMIN_AVATAR;
 
 /**
  * 系统用户业务实现类
@@ -379,7 +379,7 @@ public class SysUserServiceImpl extends BaseServiceImpl<SysUserDao, SysUserEntit
             throw new BusinessException(USER_NOT_FOUND, "头像更换失败，请刷新后重试");
         }
         // 登记新头像
-        ossFileRecorder.registerUsed(AVATAR, objectKey, size, OssUploaderType.ADMIN);
+        ossFileRecorder.registerUsed(ADMIN_AVATAR, objectKey, size, OssUploaderType.ADMIN);
         // 旧头像标记待清理 未登记的历史头像交调用方事务外直删
         String oldObjectKey = user.getAvatarKey();
         if (StrUtil.isNotBlank(oldObjectKey) && !StrUtil.equals(oldObjectKey, objectKey)) {
@@ -454,7 +454,7 @@ public class SysUserServiceImpl extends BaseServiceImpl<SysUserDao, SysUserEntit
             return null;
         }
         try {
-            return ossUploadService.sign(AVATAR, avatarKey);
+            return ossUploadService.sign(ADMIN_AVATAR, avatarKey);
         } catch (Exception e) {
             log.warn("头像签名失败 已降级 objectKey={}", avatarKey, e);
             return null;

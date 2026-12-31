@@ -49,10 +49,10 @@ public class OssDeleteTest {
     @DisplayName("按场景删除对象")
     void shouldDeleteObject() {
         OssClientConfig config = config();
-        when(provider.getConfig(OssSceneEnum.AVATAR.getConfigKey())).thenReturn(config);
+        when(provider.getConfig(OssSceneEnum.ADMIN_AVATAR.getConfigKey())).thenReturn(config);
         when(registry.get(OssProviderEnum.ALIYUN)).thenReturn(client);
 
-        service.delete(OssSceneEnum.AVATAR, OBJECT_KEY);
+        service.delete(OssSceneEnum.ADMIN_AVATAR, OBJECT_KEY);
 
         verify(client).delete(config, OBJECT_KEY);
     }
@@ -62,9 +62,9 @@ public class OssDeleteTest {
     void shouldRejectWhenProviderInvalid() {
         OssClientConfig config = config();
         config.setProvider("foo");
-        when(provider.getConfig(OssSceneEnum.AVATAR.getConfigKey())).thenReturn(config);
+        when(provider.getConfig(OssSceneEnum.ADMIN_AVATAR.getConfigKey())).thenReturn(config);
 
-        BusinessException e = assertThrows(BusinessException.class, () -> service.delete(OssSceneEnum.AVATAR, OBJECT_KEY));
+        BusinessException e = assertThrows(BusinessException.class, () -> service.delete(OssSceneEnum.ADMIN_AVATAR, OBJECT_KEY));
 
         assertEquals(INTERNAL_SERVER_ERROR.getCode(), e.getCode());
         assertEquals("OSS配置服务商取值非法", e.getMsg());
