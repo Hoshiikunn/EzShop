@@ -53,14 +53,14 @@ public class OssSignTest {
     @DisplayName("按场景生成签名 URL")
     void shouldSignObjectKey() {
         OssClientConfig config = config();
-        when(provider.getConfig(OssSceneEnum.AVATAR.getConfigKey())).thenReturn(config);
+        when(provider.getConfig(OssSceneEnum.ADMIN_AVATAR.getConfigKey())).thenReturn(config);
         when(registry.get(OssProviderEnum.ALIYUN)).thenReturn(client);
         when(client.sign(config, OBJECT_KEY, Duration.ofHours(1))).thenReturn(SIGNED_URL);
 
-        String url = service.sign(OssSceneEnum.AVATAR, OBJECT_KEY);
+        String url = service.sign(OssSceneEnum.ADMIN_AVATAR, OBJECT_KEY);
 
         assertEquals(SIGNED_URL, url);
-        verify(provider).getConfig(OssSceneEnum.AVATAR.getConfigKey());
+        verify(provider).getConfig(OssSceneEnum.ADMIN_AVATAR.getConfigKey());
         verify(client).sign(config, OBJECT_KEY, Duration.ofHours(1));
     }
 
@@ -96,9 +96,9 @@ public class OssSignTest {
     void shouldRejectWhenProviderInvalid() {
         OssClientConfig config = config();
         config.setProvider("foo");
-        when(provider.getConfig(OssSceneEnum.AVATAR.getConfigKey())).thenReturn(config);
+        when(provider.getConfig(OssSceneEnum.ADMIN_AVATAR.getConfigKey())).thenReturn(config);
 
-        BusinessException e = assertThrows(BusinessException.class, () -> service.sign(OssSceneEnum.AVATAR, OBJECT_KEY));
+        BusinessException e = assertThrows(BusinessException.class, () -> service.sign(OssSceneEnum.ADMIN_AVATAR, OBJECT_KEY));
 
         assertEquals(INTERNAL_SERVER_ERROR.getCode(), e.getCode());
         assertEquals("OSS配置服务商取值非法", e.getMsg());

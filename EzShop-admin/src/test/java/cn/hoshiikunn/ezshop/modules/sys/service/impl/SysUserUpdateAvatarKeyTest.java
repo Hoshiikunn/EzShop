@@ -22,7 +22,7 @@ import org.mockito.quality.Strictness;
 import org.springframework.test.util.ReflectionTestUtils;
 
 import static cn.hoshiikunn.ezshop.common.result.AdminResultCode.USER_NOT_FOUND;
-import static cn.hoshiikunn.ezshop.oss.OssSceneEnum.AVATAR;
+import static cn.hoshiikunn.ezshop.oss.OssSceneEnum.ADMIN_AVATAR;
 import static cn.hoshiikunn.ezshop.oss.OssUploaderType.ADMIN;
 import static org.junit.jupiter.api.Assertions.*;
 import static org.mockito.ArgumentMatchers.*;
@@ -83,7 +83,7 @@ public class SysUserUpdateAvatarKeyTest {
         String unmarked = service.updateAvatarKey(USER_ID, NEW_OBJECT_KEY, 3L);
 
         assertNull(unmarked);
-        verify(ossFileRecorder).registerUsed(AVATAR, NEW_OBJECT_KEY, 3L, ADMIN);
+        verify(ossFileRecorder).registerUsed(ADMIN_AVATAR, NEW_OBJECT_KEY, 3L, ADMIN);
         verify(ossFileRecorder).markPendingClean(OLD_OBJECT_KEY);
     }
 
@@ -97,7 +97,7 @@ public class SysUserUpdateAvatarKeyTest {
         String unmarked = service.updateAvatarKey(USER_ID, NEW_OBJECT_KEY, 3L);
 
         assertEquals(OLD_OBJECT_KEY, unmarked);
-        verify(ossFileRecorder).registerUsed(AVATAR, NEW_OBJECT_KEY, 3L, ADMIN);
+        verify(ossFileRecorder).registerUsed(ADMIN_AVATAR, NEW_OBJECT_KEY, 3L, ADMIN);
     }
 
     @Test
@@ -109,7 +109,7 @@ public class SysUserUpdateAvatarKeyTest {
         String unmarked = service.updateAvatarKey(USER_ID, NEW_OBJECT_KEY, 3L);
 
         assertNull(unmarked);
-        verify(ossFileRecorder).registerUsed(AVATAR, NEW_OBJECT_KEY, 3L, ADMIN);
+        verify(ossFileRecorder).registerUsed(ADMIN_AVATAR, NEW_OBJECT_KEY, 3L, ADMIN);
         verify(ossFileRecorder, never()).markPendingClean(anyString());
     }
 

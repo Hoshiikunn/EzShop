@@ -36,7 +36,7 @@ import static org.mockito.Mockito.*;
 @MockitoSettings(strictness = Strictness.STRICT_STUBS)
 public class OssUploadTest {
 
-    private static final String SIGNED_URL = "https://hoshiikunn-ezshop-dev.oss-cn-chengdu.aliyuncs.com/admin/avatar/signed.jpg";
+    private static final String SIGNED_URL = "https://hoshiikunn-ezshop-dev.oss-cn-chengdu.aliyuncs.com/admin/user/avatar/signed.jpg";
 
     private static final byte[] JPEG_HEADER = {(byte) 0xFF, (byte) 0xD8, (byte) 0xFF};
 
@@ -71,7 +71,7 @@ public class OssUploadTest {
     void shouldRejectWhenFileEmpty() {
         MultipartFile file = new MockMultipartFile("file", new byte[0]);
 
-        BusinessException e = assertThrows(BusinessException.class, () -> service.upload(file, OssSceneEnum.AVATAR));
+        BusinessException e = assertThrows(BusinessException.class, () -> service.upload(file, OssSceneEnum.ADMIN_AVATAR));
 
         assertEquals(BAD_REQUEST.getCode(), e.getCode());
         assertEquals("上传文件不能为空", e.getMsg());
@@ -83,10 +83,10 @@ public class OssUploadTest {
     void shouldRejectWhenTypeNotSupported() {
         MultipartFile file = new MockMultipartFile("file", "avatar.gif", "image/gif", new byte[10]);
 
-        BusinessException e = assertThrows(BusinessException.class, () -> service.upload(file, OssSceneEnum.AVATAR));
+        BusinessException e = assertThrows(BusinessException.class, () -> service.upload(file, OssSceneEnum.ADMIN_AVATAR));
 
         assertEquals(BAD_REQUEST.getCode(), e.getCode());
-        assertEquals("头像仅支持 jpg、jpeg、png 格式", e.getMsg());
+        assertEquals("后台头像仅支持 jpg、jpeg、png 格式", e.getMsg());
         verifyNoInteractions(provider);
     }
 
@@ -95,10 +95,10 @@ public class OssUploadTest {
     void shouldRejectWhenSizeOverSceneLimit() {
         MultipartFile file = new MockMultipartFile("file", "avatar.jpg", "image/jpeg", new byte[3 * 1024 * 1024]);
 
-        BusinessException e = assertThrows(BusinessException.class, () -> service.upload(file, OssSceneEnum.AVATAR));
+        BusinessException e = assertThrows(BusinessException.class, () -> service.upload(file, OssSceneEnum.ADMIN_AVATAR));
 
         assertEquals(PAYLOAD_TOO_LARGE.getCode(), e.getCode());
-        assertEquals("头像大小不能超过 2MB", e.getMsg());
+        assertEquals("后台头像大小不能超过 2MB", e.getMsg());
     }
 
     @Test
@@ -106,7 +106,7 @@ public class OssUploadTest {
     void shouldRejectWhenSizeOverMediaLimit() {
         MultipartFile file = new MockMultipartFile("file", "avatar.jpg", "image/jpeg", new byte[1536 * 1024]);
 
-        BusinessException e = assertThrows(BusinessException.class, () -> service.upload(file, OssSceneEnum.AVATAR));
+        BusinessException e = assertThrows(BusinessException.class, () -> service.upload(file, OssSceneEnum.ADMIN_AVATAR));
 
         assertEquals(PAYLOAD_TOO_LARGE.getCode(), e.getCode());
         assertEquals("图片大小不能超过 1MB", e.getMsg());
@@ -118,10 +118,10 @@ public class OssUploadTest {
     void shouldRejectWhenProviderInvalid() {
         OssClientConfig config = config();
         config.setProvider("foo");
-        when(provider.getEnabledConfig(OssSceneEnum.AVATAR.getConfigKey())).thenReturn(config);
+        when(provider.getEnabledConfig(OssSceneEnum.ADMIN_AVATAR.getConfigKey())).thenReturn(config);
 
         BusinessException e = assertThrows(BusinessException.class,
-                () -> service.upload(jpegFile(), OssSceneEnum.AVATAR));
+                () -> service.upload(jpegFile(), OssSceneEnum.ADMIN_AVATAR));
 
         assertEquals(INTERNAL_SERVER_ERROR.getCode(), e.getCode());
         assertEquals("OSS配置服务商取值非法", e.getMsg());
@@ -133,12 +133,12 @@ public class OssUploadTest {
     void shouldRejectWhenProviderNotWired() {
         OssClientConfig config = config();
         config.setProvider("qcloud");
-        when(provider.getEnabledConfig(OssSceneEnum.AVATAR.getConfigKey())).thenReturn(config);
+        when(provider.getEnabledConfig(OssSceneEnum.ADMIN_AVATAR.getConfigKey())).thenReturn(config);
         when(registry.get(OssProviderEnum.QCLOUD))
                 .thenThrow(new BusinessException(NOT_IMPLEMENTED, "OSS服务商「qcloud」上传暂未接入"));
 
         BusinessException e = assertThrows(BusinessException.class,
-                () -> service.upload(jpegFile(), OssSceneEnum.AVATAR));
+                () -> service.upload(jpegFile(), OssSceneEnum.ADMIN_AVATAR));
 
         assertEquals(NOT_IMPLEMENTED.getCode(), e.getCode());
         assertEquals("OSS服务商「qcloud」上传暂未接入", e.getMsg());
@@ -149,14 +149,14 @@ public class OssUploadTest {
     @DisplayName("上传成功 返回对象键与签名 URL")
     void shouldUploadAndReturnObjectKeyWithSignedUrl() {
         OssClientConfig config = config();
-        when(provider.getEnabledConfig(OssSceneEnum.AVATAR.getConfigKey())).thenReturn(config);
+        when(provider.getEnabledConfig(OssSceneEnum.ADMIN_AVATAR.getConfigKey())).thenReturn(config);
         when(registry.get(OssProviderEnum.ALIYUN)).thenReturn(client);
         when(client.sign(eq(config), anyString(), eq(Duration.ofHours(1)))).thenReturn(SIGNED_URL);
 
-        OssUploadResult result = service.upload(jpegFile(), OssSceneEnum.AVATAR);
+        OssUploadResult result = service.upload(jpegFile(), OssSceneEnum.ADMIN_AVATAR);
 
         assertTrue(result.getObjectKey().matches(
-                "^ezshop/admin/avatar/\\d{4}/\\d{2}/\\d{2}/[0-9a-f]{32}\\.jpg$"));
+                "^ezshop/admin/user/avatar/\\d{4}/\\d{2}/\\d{2}/[0-9a-f]{32}\\.jpg$"));
         assertEquals(SIGNED_URL, result.getUrl());
         ArgumentCaptor<String> keyCaptor = ArgumentCaptor.forClass(String.class);
         verify(client).upload(eq(config), keyCaptor.capture(), any(InputStream.class), eq(3L), eq("image/jpeg"));
@@ -168,12 +168,12 @@ public class OssUploadTest {
     @DisplayName("客户端声明 Content-Type 伪造 忽略 后端按扩展名指定")
     void shouldIgnoreClientContentType() {
         OssClientConfig config = config();
-        when(provider.getEnabledConfig(OssSceneEnum.AVATAR.getConfigKey())).thenReturn(config);
+        when(provider.getEnabledConfig(OssSceneEnum.ADMIN_AVATAR.getConfigKey())).thenReturn(config);
         when(registry.get(OssProviderEnum.ALIYUN)).thenReturn(client);
         when(client.sign(eq(config), anyString(), eq(Duration.ofHours(1)))).thenReturn(SIGNED_URL);
         MultipartFile spoofed = new MockMultipartFile("file", "avatar.jpg", "text/html", JPEG_HEADER);
 
-        service.upload(spoofed, OssSceneEnum.AVATAR);
+        service.upload(spoofed, OssSceneEnum.ADMIN_AVATAR);
 
         verify(client).upload(eq(config), anyString(), any(InputStream.class), eq(3L), eq("image/jpeg"));
     }
@@ -183,7 +183,7 @@ public class OssUploadTest {
     void shouldRejectWhenMagicMismatch() {
         MultipartFile file = new MockMultipartFile("file", "avatar.jpg", "image/jpeg", PNG_HEADER);
 
-        BusinessException e = assertThrows(BusinessException.class, () -> service.upload(file, OssSceneEnum.AVATAR));
+        BusinessException e = assertThrows(BusinessException.class, () -> service.upload(file, OssSceneEnum.ADMIN_AVATAR));
 
         assertEquals(BAD_REQUEST.getCode(), e.getCode());
         assertEquals("文件内容与扩展名不符", e.getMsg());
@@ -195,7 +195,7 @@ public class OssUploadTest {
     void shouldRejectWhenHeaderTruncated() {
         MultipartFile file = new MockMultipartFile("file", "avatar.jpg", "image/jpeg", new byte[]{(byte) 0xFF});
 
-        BusinessException e = assertThrows(BusinessException.class, () -> service.upload(file, OssSceneEnum.AVATAR));
+        BusinessException e = assertThrows(BusinessException.class, () -> service.upload(file, OssSceneEnum.ADMIN_AVATAR));
 
         assertEquals(BAD_REQUEST.getCode(), e.getCode());
         assertEquals("文件内容与扩展名不符", e.getMsg());
@@ -205,15 +205,15 @@ public class OssUploadTest {
     @DisplayName("真 PNG 头上传成功 按 png 指定 Content-Type")
     void shouldUploadPngWithRealHeader() {
         OssClientConfig config = config();
-        when(provider.getEnabledConfig(OssSceneEnum.AVATAR.getConfigKey())).thenReturn(config);
+        when(provider.getEnabledConfig(OssSceneEnum.ADMIN_AVATAR.getConfigKey())).thenReturn(config);
         when(registry.get(OssProviderEnum.ALIYUN)).thenReturn(client);
         when(client.sign(eq(config), anyString(), eq(Duration.ofHours(1)))).thenReturn(SIGNED_URL);
         MultipartFile file = new MockMultipartFile("file", "avatar.png", "image/png", PNG_HEADER);
 
-        OssUploadResult result = service.upload(file, OssSceneEnum.AVATAR);
+        OssUploadResult result = service.upload(file, OssSceneEnum.ADMIN_AVATAR);
 
         assertTrue(result.getObjectKey().matches(
-                "^ezshop/admin/avatar/\\d{4}/\\d{2}/\\d{2}/[0-9a-f]{32}\\.png$"));
+                "^ezshop/admin/user/avatar/\\d{4}/\\d{2}/\\d{2}/[0-9a-f]{32}\\.png$"));
         verify(client).upload(eq(config), anyString(), any(InputStream.class), eq(8L), eq("image/png"));
     }
 

@@ -27,7 +27,7 @@ import java.util.stream.Collectors;
 
 import static cn.hoshiikunn.ezshop.common.result.AdminResultCode.*;
 import static cn.hoshiikunn.ezshop.modules.sys.enums.IsSuperAdminEnum.IS_SUPER_ADMIN;
-import static cn.hoshiikunn.ezshop.oss.OssSceneEnum.AVATAR;
+import static cn.hoshiikunn.ezshop.oss.OssSceneEnum.ADMIN_AVATAR;
 import static cn.hoshiikunn.ezshop.result.ResultCode.BAD_REQUEST;
 import static cn.hoshiikunn.ezshop.result.ResultCode.PAYLOAD_TOO_LARGE;
 
@@ -57,7 +57,7 @@ public class SysProfileServiceImpl implements SysProfileService {
         // 头像存 objectKey 组装 VO 时现签短期访问链接 失败降级为默认展示
         try {
             if (StrUtil.isNotBlank(user.getAvatarKey())) {
-                vo.setAvatarKey(ossUploadService.sign(AVATAR, user.getAvatarKey()));
+                vo.setAvatarKey(ossUploadService.sign(ADMIN_AVATAR, user.getAvatarKey()));
             }
         } catch (Exception e) {
             log.warn("头像签名失败 已降级返回 userId={} objectKey={}", user.getId(), user.getAvatarKey(), e);
@@ -170,7 +170,7 @@ public class SysProfileServiceImpl implements SysProfileService {
         // 上传新头像 配置禁用时按管理端语境转译
         OssUploadResult result;
         try {
-            result = ossUploadService.upload(file, AVATAR);
+            result = ossUploadService.upload(file, ADMIN_AVATAR);
         } catch (BusinessException e) {
             if (BAD_REQUEST.getCode().equals(e.getCode())
                     || PAYLOAD_TOO_LARGE.getCode().equals(e.getCode())) {
@@ -200,7 +200,7 @@ public class SysProfileServiceImpl implements SysProfileService {
      */
     private void deleteQuietly(String objectKey) {
         try {
-            ossUploadService.delete(AVATAR, objectKey);
+            ossUploadService.delete(ADMIN_AVATAR, objectKey);
         } catch (Exception e) {
             log.warn("OSS 对象删除失败 objectKey={}", objectKey, e);
         }

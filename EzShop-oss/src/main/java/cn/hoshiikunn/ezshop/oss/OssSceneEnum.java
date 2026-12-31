@@ -16,13 +16,12 @@ import java.util.List;
 public enum OssSceneEnum {
 
     /**
-     * 头像
+     * 系统用户头像
      */
-    AVATAR(OssMediaTypeEnum.IMAGE, "internal", "admin/avatar",
-            DataSize.ofMegabytes(2), "头像", "jpg", "jpeg", "png"),
-
+    ADMIN_AVATAR(OssMediaTypeEnum.IMAGE, "internal", "admin/user/avatar",
+            DataSize.ofMegabytes(2), "系统用户头像", "jpg", "jpeg", "png"),
     /**
-     * 会员头像
+     * 前台会员头像
      */
     MEMBER_AVATAR(OssMediaTypeEnum.IMAGE, "internal", "app/member/avatar",
             DataSize.ofMegabytes(2), "会员头像", "jpg", "jpeg", "png");
