@@ -46,6 +46,8 @@ shiro:
   anon-paths:
     # 认证接口 (公开)
     - /admin/auth/login
+    - /admin/auth/captcha/generate
+    - /admin/auth/captcha/check
     # 接口文档
     - /doc.html
     - /webjars/**
@@ -118,6 +120,14 @@ rocketmq:
   producer:
     group: ezshop-admin-producer
     send-message-timeout: 3000
+
+
+# 拼图验证码配置
+captcha:
+  prefix: auth:admin:captcha:challenge
+  init-default-resource: true
+  expire:
+    default: 120000
 
 
 # 凭证加解密口令
