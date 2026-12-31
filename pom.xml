@@ -45,6 +45,7 @@
         <aliyun-sdk-oss.version>3.18.5</aliyun-sdk-oss.version>
         <jacoco.version>0.8.16</jacoco.version>
         <xxl-job.version>2.5.0</xxl-job.version>
+        <rocketmq-spring-boot.version>2.3.6</rocketmq-spring-boot.version>
     </properties>
 
     <dependencyManagement>
@@ -130,6 +131,12 @@
                 <groupId>com.xuxueli</groupId>
                 <artifactId>xxl-job-core</artifactId>
                 <version>${xxl-job.version}</version>
+            </dependency>
+            <!-- RocketMQ 消息中间件 -->
+            <dependency>
+                <groupId>org.apache.rocketmq</groupId>
+                <artifactId>rocketmq-spring-boot-starter</artifactId>
+                <version>${rocketmq-spring-boot.version}</version>
             </dependency>
         </dependencies>
     </dependencyManagement>
