@@ -92,6 +92,12 @@ public class AppProfileServiceImpl implements AppProfileService {
 
     @Override
     public OssUploadResult changeAvatar(MultipartFile file) {
+        Long memberId = SecurityMember.requireMemberId();
+        // 检查会员是否存在
+        if (appMemberService.getById(memberId) == null) {
+            throw new BusinessException(MEMBER_NOT_FOUND);
+        }
+
         // 上传新头像 配置禁用等按会员端语境转译
         OssUploadResult result;
         try {
@@ -107,8 +113,7 @@ public class AppProfileServiceImpl implements AppProfileService {
         // 落库/登记/标记同事务 失败回收新对象
         String unmarkedOldKey;
         try {
-            unmarkedOldKey = appMemberService.updateAvatarKey(
-                    SecurityMember.requireMemberId(), result.getObjectKey(), file.getSize());
+            unmarkedOldKey = appMemberService.updateAvatarKey(memberId, result.getObjectKey(), file.getSize());
         } catch (RuntimeException e) {
             deleteQuietly(result.getObjectKey());
             throw e;
