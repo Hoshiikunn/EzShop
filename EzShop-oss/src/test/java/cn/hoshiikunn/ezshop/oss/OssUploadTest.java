@@ -86,7 +86,7 @@ public class OssUploadTest {
         BusinessException e = assertThrows(BusinessException.class, () -> service.upload(file, OssSceneEnum.ADMIN_AVATAR));
 
         assertEquals(BAD_REQUEST.getCode(), e.getCode());
-        assertEquals("后台头像仅支持 jpg、jpeg、png 格式", e.getMsg());
+        assertEquals("系统用户头像仅支持 jpg、jpeg、png 格式", e.getMsg());
         verifyNoInteractions(provider);
     }
 
@@ -98,7 +98,7 @@ public class OssUploadTest {
         BusinessException e = assertThrows(BusinessException.class, () -> service.upload(file, OssSceneEnum.ADMIN_AVATAR));
 
         assertEquals(PAYLOAD_TOO_LARGE.getCode(), e.getCode());
-        assertEquals("后台头像大小不能超过 2MB", e.getMsg());
+        assertEquals("系统用户头像大小不能超过 2MB", e.getMsg());
     }
 
     @Test
