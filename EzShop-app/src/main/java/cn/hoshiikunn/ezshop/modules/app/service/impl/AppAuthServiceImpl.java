@@ -12,6 +12,7 @@ import cn.hoshiikunn.ezshop.modules.security.member.SecurityMember;
 import cn.hoshiikunn.ezshop.modules.security.token.TokenService;
 import cn.hoshiikunn.ezshop.utils.IpUtils;
 import lombok.RequiredArgsConstructor;
+import org.springframework.dao.DuplicateKeyException;
 import org.springframework.stereotype.Service;
 
 import javax.servlet.http.HttpServletRequest;
@@ -45,7 +46,12 @@ public class AppAuthServiceImpl implements AppAuthService {
             member.setUnionid(session.getUnionid());
             member.setNickname("微信用户");
             member.setStatus(MemberStatusEnum.ENABLE.getValue());
-            appMemberService.save(member);
+            try {
+                appMemberService.save(member);
+            } catch (DuplicateKeyException e) {
+                // 并发首登
+                member = appMemberService.getByOpenid(openid);
+            }
         }
 
         if (MemberStatusEnum.DISABLE.getValue().equals(member.getStatus())) {
