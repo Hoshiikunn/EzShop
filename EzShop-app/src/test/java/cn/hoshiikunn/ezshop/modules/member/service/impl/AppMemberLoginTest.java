@@ -9,6 +9,7 @@ import cn.hoshiikunn.ezshop.modules.app.wechat.WeChatClient;
 import cn.hoshiikunn.ezshop.modules.app.wechat.WeChatSession;
 import cn.hoshiikunn.ezshop.modules.security.token.TokenService;
 import cn.hoshiikunn.ezshop.utils.IpUtils;
+import org.springframework.dao.DuplicateKeyException;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
@@ -27,6 +28,7 @@ import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.Mockito.mockStatic;
 import static org.mockito.Mockito.never;
+import static org.mockito.Mockito.times;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
@@ -106,6 +108,27 @@ public class AppMemberLoginTest {
             verify(appMemberService).save(captor.capture());
             assertEquals(OPENID, captor.getValue().getOpenid());
             assertEquals(1, captor.getValue().getStatus());
+        }
+    }
+
+    @Test
+    @DisplayName("并发首登 撞唯一索引重查后正常登录")
+    void concurrentFirstLoginRecovers() {
+        try (MockedStatic<IpUtils> ipUtils = mockStatic(IpUtils.class)) {
+            ipUtils.when(() -> IpUtils.getClientIp(request)).thenReturn("1.2.3.4");
+            when(weChatClient.code2Session("code")).thenReturn(session());
+            when(appMemberService.getByOpenid(OPENID)).thenReturn(null).thenReturn(member(1));
+            when(appMemberService.save(any(AppMemberEntity.class)))
+                    .thenThrow(new DuplicateKeyException("uk_openid"));
+            when(appTokenService.issueToken(1L)).thenReturn(tokenVO());
+            when(appMemberService.updateById(any(AppMemberEntity.class))).thenReturn(true);
+
+            AppLoginVO vo = service.login("code", request);
+
+            assertEquals("token-xyz", vo.getToken());
+            assertEquals(1L, vo.getMemberId());
+            assertEquals("小明", vo.getNickname());
+            verify(appMemberService, times(2)).getByOpenid(OPENID);
         }
     }
 
