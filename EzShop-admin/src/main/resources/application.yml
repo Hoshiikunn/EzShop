@@ -69,6 +69,10 @@ knife4j:
   setting:
     enableFooter: false
 
+# 后台授权缓存配置
+authz-cache:
+  expire: 10m
+
 # Mybatis-Plus 配置
 mybatis-plus:
   mapper-locations: classpath*:/mapper/**/*.xml

@@ -2,6 +2,7 @@ package cn.hoshiikunn.ezshop.modules.sys.service.impl;
 
 import cn.hoshiikunn.ezshop.base.BaseServiceImpl;
 import cn.hoshiikunn.ezshop.exception.BusinessException;
+import cn.hoshiikunn.ezshop.modules.security.authz.AuthzCacheService;
 import cn.hoshiikunn.ezshop.modules.sys.dao.SysRoleDao;
 import cn.hoshiikunn.ezshop.modules.sys.dao.SysUserRoleDao;
 import cn.hoshiikunn.ezshop.modules.sys.entity.SysRoleEntitySys;
@@ -31,6 +32,7 @@ import static cn.hoshiikunn.ezshop.common.result.AdminResultCode.ROLE_NOT_FOUND;
 public class SysUserRoleServiceImpl extends BaseServiceImpl<SysUserRoleDao, SysUserRoleEntity> implements SysUserRoleService {
 
     private final SysRoleDao roleDao;
+    private final AuthzCacheService authzCacheService;
 
     @Override
     public long countByRoleId(Long roleId) {
@@ -49,9 +51,11 @@ public class SysUserRoleServiceImpl extends BaseServiceImpl<SysUserRoleDao, SysU
             return;
         }
 
+        Set<Long> userIds = getUserIdsByRoleId(roleId);
         this.lambdaUpdate()
                 .eq(SysUserRoleEntity::getRoleId, roleId)
                 .remove();
+        authzCacheService.evict(userIds);
     }
 
     @Override
@@ -89,6 +93,7 @@ public class SysUserRoleServiceImpl extends BaseServiceImpl<SysUserRoleDao, SysU
         // 先删后插
         deleteByUserId(userId);
         this.saveBatch(userRoles);
+        authzCacheService.evict(userId);
     }
 
     @Override
@@ -100,6 +105,7 @@ public class SysUserRoleServiceImpl extends BaseServiceImpl<SysUserRoleDao, SysU
         this.lambdaUpdate()
                 .eq(SysUserRoleEntity::getUserId, id)
                 .remove();
+        authzCacheService.evict(id);
     }
 
     @Override
@@ -128,5 +134,20 @@ public class SysUserRoleServiceImpl extends BaseServiceImpl<SysUserRoleDao, SysU
         this.lambdaUpdate()
                 .in(SysUserRoleEntity::getUserId, userIds)
                 .remove();
+        authzCacheService.evict(userIds);
+    }
+
+    @Override
+    public Set<Long> getUserIdsByRoleId(Long roleId) {
+        if (roleId == null) {
+            return Collections.emptySet();
+        }
+
+        return this.lambdaQuery()
+                .eq(SysUserRoleEntity::getRoleId, roleId)
+                .list()
+                .stream()
+                .map(SysUserRoleEntity::getUserId)
+                .collect(Collectors.toSet());
     }
 }

@@ -2,10 +2,12 @@ package cn.hoshiikunn.ezshop.modules.sys.service.impl;
 
 import cn.hoshiikunn.ezshop.base.BaseServiceImpl;
 import cn.hoshiikunn.ezshop.exception.BusinessException;
+import cn.hoshiikunn.ezshop.modules.security.authz.AuthzCacheService;
 import cn.hoshiikunn.ezshop.modules.sys.dao.SysMenuDao;
 import cn.hoshiikunn.ezshop.modules.sys.dao.SysRoleMenuDao;
 import cn.hoshiikunn.ezshop.modules.sys.entity.SysMenuEntitySys;
 import cn.hoshiikunn.ezshop.modules.sys.entity.SysRoleMenuEntity;
+import cn.hoshiikunn.ezshop.modules.sys.service.SysUserRoleService;
 import cn.hoshiikunn.ezshop.modules.sys.service.SysRoleMenuService;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
@@ -27,6 +29,8 @@ import static cn.hoshiikunn.ezshop.common.result.AdminResultCode.MENU_NOT_FOUND;
 public class SysRoleMenuServiceImpl extends BaseServiceImpl<SysRoleMenuDao, SysRoleMenuEntity> implements SysRoleMenuService {
 
     private final SysMenuDao menuDao;
+    private final SysUserRoleService userRoleService;
+    private final AuthzCacheService authzCacheService;
 
     @Override
     @Transactional(rollbackFor = Exception.class)
@@ -60,13 +64,16 @@ public class SysRoleMenuServiceImpl extends BaseServiceImpl<SysRoleMenuDao, SysR
         // 先删后插
         deleteByRoleId(roleId);
         this.saveBatch(insertList);
+        authzCacheService.evict(userRoleService.getUserIdsByRoleId(roleId));
     }
 
     @Override
     public void deleteByRoleId(Long roleId) {
+        Set<Long> userIds = userRoleService.getUserIdsByRoleId(roleId);
         this.lambdaUpdate()
                 .eq(SysRoleMenuEntity::getRoleId, roleId)
                 .remove();
+        authzCacheService.evict(userIds);
     }
 
     @Override
@@ -84,11 +91,40 @@ public class SysRoleMenuServiceImpl extends BaseServiceImpl<SysRoleMenuDao, SysR
     }
 
     @Override
+    public Set<Long> getUserIdsByMenuId(Long menuId) {
+        if (menuId == null) {
+            return Collections.emptySet();
+        }
+
+        return this.lambdaQuery()
+                .eq(SysRoleMenuEntity::getMenuId, menuId)
+                .list()
+                .stream()
+                .map(SysRoleMenuEntity::getRoleId)
+                .map(userRoleService::getUserIdsByRoleId)
+                .flatMap(Set::stream)
+                .collect(Collectors.toSet());
+    }
+
+    @Override
     @Transactional(rollbackFor = Exception.class)
     public void deleteByMenuId(Long menuId) {
+        Set<Long> roleIds = this.lambdaQuery()
+                .eq(SysRoleMenuEntity::getMenuId, menuId)
+                .list()
+                .stream()
+                .map(SysRoleMenuEntity::getRoleId)
+                .collect(Collectors.toSet());
+
         this.lambdaUpdate()
                 .eq(SysRoleMenuEntity::getMenuId, menuId)
                 .remove();
+
+        Set<Long> userIds = roleIds.stream()
+                .map(userRoleService::getUserIdsByRoleId)
+                .flatMap(Set::stream)
+                .collect(Collectors.toSet());
+        authzCacheService.evict(userIds);
     }
 
     @Override

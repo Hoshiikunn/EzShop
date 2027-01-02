@@ -1,6 +1,7 @@
 package cn.hoshiikunn.ezshop.modules.sys.service.impl;
 
 import cn.hoshiikunn.ezshop.exception.BusinessException;
+import cn.hoshiikunn.ezshop.modules.security.authz.AuthzCacheService;
 import cn.hoshiikunn.ezshop.modules.sys.dao.SysMenuDao;
 import cn.hoshiikunn.ezshop.modules.sys.dto.menu.SysMenuDTO;
 import cn.hoshiikunn.ezshop.modules.sys.entity.SysMenuEntitySys;
@@ -20,6 +21,8 @@ import org.mockito.junit.jupiter.MockitoExtension;
 import org.mockito.junit.jupiter.MockitoSettings;
 import org.mockito.quality.Strictness;
 import org.springframework.test.util.ReflectionTestUtils;
+
+import java.util.Collections;
 
 import static cn.hoshiikunn.ezshop.common.result.AdminResultCode.MENU_NOT_FOUND;
 import static org.junit.jupiter.api.Assertions.assertEquals;
@@ -52,6 +55,9 @@ public class SysMenuUpdateTest {
     private RedisUtils redisUtils;
 
     @Mock
+    private AuthzCacheService authzCacheService;
+
+    @Mock
     private SysMenuDao dao;
 
     @Mock
@@ -61,7 +67,7 @@ public class SysMenuUpdateTest {
 
     @BeforeEach
     void setUp() {
-        service = new SysMenuServiceImpl(validatorRegistry, roleMenuService, redisUtils);
+        service = new SysMenuServiceImpl(validatorRegistry, roleMenuService, redisUtils, authzCacheService);
         // baseMapper 由 MP 运行时注入，单测中手动塞 mock
         ReflectionTestUtils.setField(service, "baseMapper", dao);
         // lambdaQuery 会解析实体类，运行时依赖真实的 Mapper 代理，单测中直接指定
@@ -73,14 +79,32 @@ public class SysMenuUpdateTest {
     }
 
     @Test
-    @DisplayName("修改成功 删除全量菜单缓存")
-    void shouldDeleteCacheWhenUpdateSuccess() {
+    @DisplayName("修改成功 权限未变化 不失效授权快照")
+    void shouldNotEvictAuthzWhenPermsUnchanged() {
         when(dao.selectById(MENU_ID)).thenReturn(oldMenu());
         when(dao.updateById(any(SysMenuEntitySys.class))).thenReturn(1);
 
-        service.updateMenu(dto());
+        SysMenuDTO dto = dto();
+        dto.setPerms("sys:menu:update");
+        service.updateMenu(dto);
 
         verify(redisUtils).delete(MENU_CACHE_KEY);
+        verifyNoInteractions(authzCacheService);
+    }
+
+    @Test
+    @DisplayName("权限标识变化 失效绑定用户授权快照")
+    void shouldEvictBoundUsersWhenPermsChanged() {
+        when(dao.selectById(MENU_ID)).thenReturn(oldMenu());
+        when(dao.updateById(any(SysMenuEntitySys.class))).thenReturn(1);
+        when(roleMenuService.getUserIdsByMenuId(MENU_ID)).thenReturn(Collections.singleton(1L));
+
+        SysMenuDTO dto = dto();
+        dto.setPerms("sys:menu:new");
+        service.updateMenu(dto);
+
+        verify(redisUtils).delete(MENU_CACHE_KEY);
+        verify(authzCacheService).evict(Collections.singleton(1L));
     }
 
     @Test
@@ -94,6 +118,7 @@ public class SysMenuUpdateTest {
         assertEquals(MENU_NOT_FOUND.getCode(), e.getCode());
         assertEquals("被修改的菜单不存在", e.getMsg());
         verify(redisUtils, never()).delete(anyString());
+        verifyNoInteractions(authzCacheService);
     }
 
     /**
@@ -105,6 +130,7 @@ public class SysMenuUpdateTest {
         menu.setPid(100L);
         menu.setMenuName("旧名称");
         menu.setMenuType("C");
+        menu.setPerms("sys:menu:update");
         return menu;
     }
 

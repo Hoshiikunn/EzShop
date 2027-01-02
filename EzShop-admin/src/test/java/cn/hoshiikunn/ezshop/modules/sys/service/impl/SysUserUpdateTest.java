@@ -1,6 +1,7 @@
 package cn.hoshiikunn.ezshop.modules.sys.service.impl;
 
 import cn.hoshiikunn.ezshop.exception.BusinessException;
+import cn.hoshiikunn.ezshop.modules.security.authz.AuthzCacheService;
 import cn.hoshiikunn.ezshop.modules.security.token.TokenService;
 import cn.hoshiikunn.ezshop.modules.security.user.SecurityUser;
 import cn.hoshiikunn.ezshop.modules.sys.dao.SysUserDao;
@@ -51,6 +52,9 @@ public class SysUserUpdateTest {
     private TokenService tokenService;
 
     @Mock
+    private AuthzCacheService authzCacheService;
+
+    @Mock
     private SysUserRoleService userRoleService;
 
     @Mock
@@ -68,7 +72,7 @@ public class SysUserUpdateTest {
 
     @BeforeEach
     void setUp() {
-        service = new SysUserServiceImpl(tokenService, userRoleService, ossUploadService, ossFileRecorder);
+        service = new SysUserServiceImpl(tokenService, authzCacheService, userRoleService, ossUploadService, ossFileRecorder);
         // baseMapper 由 MP 运行时注入，单测中手动塞 mock
         ReflectionTestUtils.setField(service, "baseMapper", userDao);
         // lambdaQuery 会解析实体类，运行时依赖真实的 Mapper 代理，单测中直接指定

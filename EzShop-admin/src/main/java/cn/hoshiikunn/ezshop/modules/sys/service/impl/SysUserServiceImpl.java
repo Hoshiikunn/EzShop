@@ -2,6 +2,7 @@ package cn.hoshiikunn.ezshop.modules.sys.service.impl;
 
 import cn.hoshiikunn.ezshop.base.BaseServiceImpl;
 import cn.hoshiikunn.ezshop.exception.BusinessException;
+import cn.hoshiikunn.ezshop.modules.security.authz.AuthzCacheService;
 import cn.hoshiikunn.ezshop.modules.security.token.TokenService;
 import cn.hoshiikunn.ezshop.modules.security.user.SecurityUser;
 import cn.hoshiikunn.ezshop.modules.sys.dao.SysUserDao;
@@ -52,6 +53,7 @@ import static cn.hoshiikunn.ezshop.oss.OssSceneEnum.ADMIN_AVATAR;
 public class SysUserServiceImpl extends BaseServiceImpl<SysUserDao, SysUserEntitySys> implements SysUserService {
 
     private final TokenService tokenService;
+    private final AuthzCacheService authzCacheService;
     private final SysUserRoleService userRoleService;
     private final OssUploadService ossUploadService;
     private final OssFileRecorder ossFileRecorder;
@@ -260,6 +262,8 @@ public class SysUserServiceImpl extends BaseServiceImpl<SysUserDao, SysUserEntit
         userRoleService.deleteByUserIds(ids);
         // 立即失效被删用户的已签发令牌
         userEntityList.forEach(user -> tokenService.removeToken(user.getId()));
+        // 失效授权快照
+        authzCacheService.evict(ids);
     }
 
     @Override
@@ -296,6 +300,8 @@ public class SysUserServiceImpl extends BaseServiceImpl<SysUserDao, SysUserEntit
             throw new BusinessException(USER_NOT_FOUND, "被修改的用户不存在");
         }
 
+        // 失效授权快照
+        authzCacheService.evict(dto.getId());
         // 只有禁用才踢令牌
         if (disabling) {
             tokenService.removeToken(dto.getId());
@@ -345,6 +351,8 @@ public class SysUserServiceImpl extends BaseServiceImpl<SysUserDao, SysUserEntit
 
         // 重置成功后目标用户旧 Token 立即失效
         tokenService.removeToken(targetUser.getId());
+        // 失效授权快照
+        authzCacheService.evict(targetUser.getId());
 
         SysUserResetPasswordVO vo = new SysUserResetPasswordVO();
         vo.setUsername(targetUser.getUsername());

@@ -1,6 +1,7 @@
 package cn.hoshiikunn.ezshop.modules.sys.service.impl;
 
 import cn.hoshiikunn.ezshop.exception.BusinessException;
+import cn.hoshiikunn.ezshop.modules.security.authz.AuthzCacheService;
 import cn.hoshiikunn.ezshop.modules.sys.dao.SysMenuDao;
 import cn.hoshiikunn.ezshop.modules.sys.dto.menu.SysMenuDTO;
 import cn.hoshiikunn.ezshop.modules.sys.entity.SysMenuEntitySys;
@@ -49,6 +50,9 @@ public class SysMenuAddTest {
     private RedisUtils redisUtils;
 
     @Mock
+    private AuthzCacheService authzCacheService;
+
+    @Mock
     private SysMenuDao menuDao;
 
     @Mock
@@ -58,7 +62,7 @@ public class SysMenuAddTest {
 
     @BeforeEach
     void setUp() {
-        service = new SysMenuServiceImpl(validatorRegistry, roleMenuService, redisUtils);
+        service = new SysMenuServiceImpl(validatorRegistry, roleMenuService, redisUtils, authzCacheService);
         ReflectionTestUtils.setField(service, "baseMapper", menuDao);
         ReflectionTestUtils.setField(service, "entityClass", SysMenuEntitySys.class);
         TableInfoHelper.initTableInfo(new MapperBuilderAssistant(new MybatisConfiguration(), ""),

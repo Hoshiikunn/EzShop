@@ -67,4 +67,12 @@ public interface SysUserRoleService extends BaseService<SysUserRoleEntity> {
      * @param userIds 用户ID集合
      */
     void deleteByUserIds(Set<Long> userIds);
+
+    /**
+     * 查询绑定指定角色的用户ID集合
+     *
+     * @param roleId 角色ID
+     * @return 用户ID集合
+     */
+    Set<Long> getUserIdsByRoleId(Long roleId);
 }
