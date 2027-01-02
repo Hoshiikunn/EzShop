@@ -1,6 +1,7 @@
 package cn.hoshiikunn.ezshop.modules.sys.service.impl;
 
 import cn.hoshiikunn.ezshop.exception.BusinessException;
+import cn.hoshiikunn.ezshop.modules.security.authz.AuthzCacheService;
 import cn.hoshiikunn.ezshop.modules.sys.dao.SysRoleDao;
 import cn.hoshiikunn.ezshop.modules.sys.dto.role.SysRoleStatusDTO;
 import cn.hoshiikunn.ezshop.modules.sys.entity.SysRoleEntitySys;
@@ -18,6 +19,8 @@ import org.mockito.junit.jupiter.MockitoExtension;
 import org.mockito.junit.jupiter.MockitoSettings;
 import org.mockito.quality.Strictness;
 import org.springframework.test.util.ReflectionTestUtils;
+
+import java.util.Collections;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertThrows;
@@ -46,13 +49,16 @@ public class SysRoleStatusTest {
     private SysUserRoleService userRoleService;
 
     @Mock
+    private AuthzCacheService authzCacheService;
+
+    @Mock
     private SysRoleDao roleDao;
 
     private SysRoleServiceImpl service;
 
     @BeforeEach
     void setUp() {
-        service = new SysRoleServiceImpl(roleMenuService, userRoleService);
+        service = new SysRoleServiceImpl(roleMenuService, userRoleService, authzCacheService);
         ReflectionTestUtils.setField(service, "baseMapper", roleDao);
         TableInfoHelper.initTableInfo(new MapperBuilderAssistant(new MybatisConfiguration(), ""),
                 SysRoleEntitySys.class);
@@ -97,9 +103,11 @@ public class SysRoleStatusTest {
     void statusChangeUsesWrapperUpdate() {
         when(roleDao.selectById(ROLE_ID)).thenReturn(existing(1));
         when(roleDao.update(isNull(), any())).thenReturn(1);
+        when(userRoleService.getUserIdsByRoleId(ROLE_ID)).thenReturn(Collections.singleton(1L));
 
         service.changeRoleStatus(dto(0));
 
         verify(roleDao).update(isNull(), any());
+        verify(authzCacheService).evict(Collections.singleton(1L));
     }
 }

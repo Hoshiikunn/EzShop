@@ -36,6 +36,14 @@ public interface SysRoleMenuService extends BaseService<SysRoleMenuEntity> {
     Set<Long> getMenuIdsByRoleId(Long id);
 
     /**
+     * 查询绑定指定菜单的用户ID集合
+     *
+     * @param menuId 菜单ID
+     * @return 用户ID集合
+     */
+    Set<Long> getUserIdsByMenuId(Long menuId);
+
+    /**
      * 根据菜单ID删除角色菜单关系
      *
      * @param menuId 菜单ID

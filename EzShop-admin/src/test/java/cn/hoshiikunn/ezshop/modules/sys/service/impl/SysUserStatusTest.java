@@ -1,6 +1,7 @@
 package cn.hoshiikunn.ezshop.modules.sys.service.impl;
 
 import cn.hoshiikunn.ezshop.exception.BusinessException;
+import cn.hoshiikunn.ezshop.modules.security.authz.AuthzCacheService;
 import cn.hoshiikunn.ezshop.modules.security.token.TokenService;
 import cn.hoshiikunn.ezshop.modules.security.user.SecurityUser;
 import cn.hoshiikunn.ezshop.modules.sys.dao.SysUserDao;
@@ -48,6 +49,9 @@ public class SysUserStatusTest {
     private TokenService tokenService;
 
     @Mock
+    private AuthzCacheService authzCacheService;
+
+    @Mock
     private SysUserRoleService userRoleService;
 
     @Mock
@@ -63,7 +67,7 @@ public class SysUserStatusTest {
 
     @BeforeEach
     void setUp() {
-        service = new SysUserServiceImpl(tokenService, userRoleService, ossUploadService, ossFileRecorder);
+        service = new SysUserServiceImpl(tokenService, authzCacheService, userRoleService, ossUploadService, ossFileRecorder);
         // baseMapper 由 MP 运行时注入，单测中手动塞 mock
         ReflectionTestUtils.setField(service, "baseMapper", userDao);
         // lambdaQuery 会解析实体类，运行时依赖真实的 Mapper 代理，单测中直接指定
@@ -85,6 +89,7 @@ public class SysUserStatusTest {
         }
 
         verify(tokenService).removeToken(USER_ID);
+        verify(authzCacheService).evict(USER_ID);
     }
 
     @Test
@@ -96,6 +101,7 @@ public class SysUserStatusTest {
         service.changeUserStatus(dto(1));
 
         verify(tokenService, never()).removeToken(anyLong());
+        verify(authzCacheService).evict(USER_ID);
     }
 
     @Test
@@ -113,6 +119,7 @@ public class SysUserStatusTest {
         assertEquals(USER_NOT_FOUND.getCode(), e.getCode());
         assertEquals("被修改的用户不存在", e.getMsg());
         verify(tokenService, never()).removeToken(anyLong());
+        verifyNoInteractions(authzCacheService);
     }
 
     /**

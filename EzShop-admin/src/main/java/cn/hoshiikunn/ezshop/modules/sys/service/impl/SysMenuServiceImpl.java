@@ -2,6 +2,7 @@ package cn.hoshiikunn.ezshop.modules.sys.service.impl;
 
 import cn.hoshiikunn.ezshop.base.BaseServiceImpl;
 import cn.hoshiikunn.ezshop.exception.BusinessException;
+import cn.hoshiikunn.ezshop.modules.security.authz.AuthzCacheService;
 import cn.hoshiikunn.ezshop.modules.sys.dao.SysMenuDao;
 import cn.hoshiikunn.ezshop.modules.sys.dto.menu.SysMenuDTO;
 import cn.hoshiikunn.ezshop.modules.sys.entity.SysMenuEntitySys;
@@ -15,6 +16,7 @@ import cn.hoshiikunn.ezshop.modules.sys.vo.menu.SysMenuTreeVO;
 import cn.hoshiikunn.ezshop.redis.RedisUtils;
 import cn.hoshiikunn.ezshop.tree.TreeUtils;
 import cn.hutool.core.bean.BeanUtil;
+import cn.hutool.core.util.StrUtil;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -38,6 +40,7 @@ public class SysMenuServiceImpl extends BaseServiceImpl<SysMenuDao, SysMenuEntit
     private final MenuValidatorRegistry validatorRegistry;
     private final SysRoleMenuService roleMenuService;
     private final RedisUtils redisUtils;
+    private final AuthzCacheService authzCacheService;
 
     /**
      * 菜单缓存键
@@ -160,6 +163,15 @@ public class SysMenuServiceImpl extends BaseServiceImpl<SysMenuDao, SysMenuEntit
 
         // 删除全量菜单缓存
         redisUtils.delete(MENU_CACHE_KEY);
+
+        // 仅权限标识变化会影响授权快照
+        boolean permsChanged = !StrUtil.equals(
+                StrUtil.blankToDefault(oldEntity.getPerms(), null),
+                StrUtil.blankToDefault(dto.getPerms(), null)
+        );
+        if (permsChanged) {
+            authzCacheService.evict(roleMenuService.getUserIdsByMenuId(dto.getId()));
+        }
     }
 
     @Override

@@ -1,6 +1,7 @@
 package cn.hoshiikunn.ezshop.modules.sys.service.impl;
 
 import cn.hoshiikunn.ezshop.exception.BusinessException;
+import cn.hoshiikunn.ezshop.modules.security.authz.AuthzCacheService;
 import cn.hoshiikunn.ezshop.modules.sys.dao.SysRoleDao;
 import cn.hoshiikunn.ezshop.modules.sys.dao.SysUserRoleDao;
 import cn.hoshiikunn.ezshop.modules.sys.entity.SysRoleEntitySys;
@@ -50,13 +51,16 @@ public class SysUserRoleSaveOrUpdateTest {
     private SysRoleDao roleDao;
 
     @Mock
+    private AuthzCacheService authzCacheService;
+
+    @Mock
     private SysUserRoleDao userRoleDao;
 
     private SysUserRoleServiceImpl service;
 
     @BeforeEach
     void setUp() {
-        service = spy(new SysUserRoleServiceImpl(roleDao));
+        service = spy(new SysUserRoleServiceImpl(roleDao, authzCacheService));
         ReflectionTestUtils.setField(service, "baseMapper", userRoleDao);
     }
 
@@ -122,6 +126,7 @@ public class SysUserRoleSaveOrUpdateTest {
         service.saveOrUpdate(USER_ID, new HashSet<>(Arrays.asList(10L, 11L)));
 
         verify(service).deleteByUserId(USER_ID);
+        verify(authzCacheService).evict(USER_ID);
         @SuppressWarnings("unchecked")
         ArgumentCaptor<Collection<SysUserRoleEntity>> captor = ArgumentCaptor.forClass(Collection.class);
         verify(service).saveBatch(captor.capture());

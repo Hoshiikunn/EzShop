@@ -1,6 +1,7 @@
 package cn.hoshiikunn.ezshop.modules.sys.service.impl;
 
 import cn.hoshiikunn.ezshop.exception.BusinessException;
+import cn.hoshiikunn.ezshop.modules.security.authz.AuthzCacheService;
 import cn.hoshiikunn.ezshop.modules.security.token.TokenService;
 import cn.hoshiikunn.ezshop.modules.security.user.SecurityUser;
 import cn.hoshiikunn.ezshop.modules.sys.dao.SysUserDao;
@@ -51,6 +52,8 @@ public class SysUserBatchDeleteTest {
     @Mock
     private TokenService tokenService;
     @Mock
+    private AuthzCacheService authzCacheService;
+    @Mock
     private SysUserRoleService userRoleService;
     @Mock
     private OssUploadService ossUploadService;
@@ -71,7 +74,7 @@ public class SysUserBatchDeleteTest {
     @BeforeEach
     void setUp() {
         // 构造真实实例后转 spy
-        service = spy(new SysUserServiceImpl(tokenService, userRoleService, ossUploadService, ossFileRecorder));
+        service = spy(new SysUserServiceImpl(tokenService, authzCacheService, userRoleService, ossUploadService, ossFileRecorder));
         // baseMapper 由 MP 运行时注入，单测中手动塞 mock
         ReflectionTestUtils.setField(service, "baseMapper", userDao);
         // 静态方法 requireUserId 固定返回操作人ID
@@ -155,6 +158,7 @@ public class SysUserBatchDeleteTest {
         verify(userRoleService).deleteByUserIds(new HashSet<>(Arrays.asList(1L, 2L)));
         verify(tokenService).removeToken(1L);
         verify(tokenService).removeToken(2L);
+        verify(authzCacheService).evict(new HashSet<>(Arrays.asList(1L, 2L)));
     }
 
     @Test

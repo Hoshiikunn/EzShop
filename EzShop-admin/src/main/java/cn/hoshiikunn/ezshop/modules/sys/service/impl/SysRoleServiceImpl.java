@@ -2,6 +2,7 @@ package cn.hoshiikunn.ezshop.modules.sys.service.impl;
 
 import cn.hoshiikunn.ezshop.base.BaseServiceImpl;
 import cn.hoshiikunn.ezshop.exception.BusinessException;
+import cn.hoshiikunn.ezshop.modules.security.authz.AuthzCacheService;
 import cn.hoshiikunn.ezshop.modules.sys.dao.SysRoleDao;
 import cn.hoshiikunn.ezshop.modules.sys.dto.role.SysRoleDTO;
 import cn.hoshiikunn.ezshop.modules.sys.dto.role.SysRolePageDTO;
@@ -38,6 +39,7 @@ public class SysRoleServiceImpl extends BaseServiceImpl<SysRoleDao, SysRoleEntit
 
     private final SysRoleMenuService roleMenuService;
     private final SysUserRoleService userRoleService;
+    private final AuthzCacheService authzCacheService;
 
     @Override
     public Page<SysRolePageVO> pageRole(SysRolePageDTO dto) {
@@ -174,6 +176,9 @@ public class SysRoleServiceImpl extends BaseServiceImpl<SysRoleDao, SysRoleEntit
                 .eq(SysRoleEntitySys::getId, dto.getId())
                 .set(SysRoleEntitySys::getStatus, dto.getStatus())
                 .update();
+
+        // 失效该角色用户的授权快照
+        authzCacheService.evict(userRoleService.getUserIdsByRoleId(dto.getId()));
     }
 
     @Override

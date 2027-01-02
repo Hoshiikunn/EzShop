@@ -1,6 +1,7 @@
 package cn.hoshiikunn.ezshop.modules.sys.service.impl;
 
 import cn.hoshiikunn.ezshop.exception.BusinessException;
+import cn.hoshiikunn.ezshop.modules.security.authz.AuthzCacheService;
 import cn.hoshiikunn.ezshop.modules.security.token.TokenService;
 import cn.hoshiikunn.ezshop.modules.security.user.SecurityUser;
 import cn.hoshiikunn.ezshop.modules.sys.dao.SysUserDao;
@@ -27,7 +28,9 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.ArgumentMatchers.anyLong;
 import static org.mockito.Mockito.mockStatic;
+import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
@@ -49,6 +52,9 @@ public class SysUserResetPasswordTest {
     private TokenService tokenService;
 
     @Mock
+    private AuthzCacheService authzCacheService;
+
+    @Mock
     private SysUserRoleService userRoleService;
 
     @Mock
@@ -66,7 +72,7 @@ public class SysUserResetPasswordTest {
 
     @BeforeEach
     void setUp() {
-        service = new SysUserServiceImpl(tokenService, userRoleService, ossUploadService, ossFileRecorder);
+        service = new SysUserServiceImpl(tokenService, authzCacheService, userRoleService, ossUploadService, ossFileRecorder);
         ReflectionTestUtils.setField(service, "baseMapper", userDao);
         securityUserMock = mockStatic(SecurityUser.class);
         securityUserMock.when(SecurityUser::requireUserId).thenReturn(OPERATOR_ID);
@@ -129,6 +135,7 @@ public class SysUserResetPasswordTest {
         assertTrue(BCrypt.checkpw(vo.getResetPassword(), captor.getValue().getPassword()));
         assertEquals(1, captor.getValue().getVersion());
         verify(tokenService).removeToken(TARGET_ID);
+        verify(authzCacheService).evict(TARGET_ID);
     }
 
     @Test
@@ -141,5 +148,6 @@ public class SysUserResetPasswordTest {
 
         assertEquals(102001, e.getCode());
         assertEquals("密码重置失败，请刷新后重试", e.getMsg());
+        verify(authzCacheService, never()).evict(anyLong());
     }
 }

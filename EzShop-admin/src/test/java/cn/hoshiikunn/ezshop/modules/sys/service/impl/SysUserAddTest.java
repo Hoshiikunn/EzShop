@@ -1,6 +1,7 @@
 package cn.hoshiikunn.ezshop.modules.sys.service.impl;
 
 import cn.hoshiikunn.ezshop.exception.BusinessException;
+import cn.hoshiikunn.ezshop.modules.security.authz.AuthzCacheService;
 import cn.hoshiikunn.ezshop.modules.security.token.TokenService;
 import cn.hoshiikunn.ezshop.modules.sys.dao.SysUserDao;
 import cn.hoshiikunn.ezshop.modules.sys.dto.user.SysUserDTO;
@@ -49,6 +50,9 @@ public class SysUserAddTest {
     private TokenService tokenService;
 
     @Mock
+    private AuthzCacheService authzCacheService;
+
+    @Mock
     private SysUserRoleService userRoleService;
 
     @Mock
@@ -64,7 +68,7 @@ public class SysUserAddTest {
 
     @BeforeEach
     void setUp() {
-        service = new SysUserServiceImpl(tokenService, userRoleService, ossUploadService, ossFileRecorder);
+        service = new SysUserServiceImpl(tokenService, authzCacheService, userRoleService, ossUploadService, ossFileRecorder);
         ReflectionTestUtils.setField(service, "baseMapper", userDao);
         ReflectionTestUtils.setField(service, "entityClass", SysUserEntitySys.class);
         TableInfoHelper.initTableInfo(new MapperBuilderAssistant(new MybatisConfiguration(), ""),

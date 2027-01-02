@@ -1,10 +1,12 @@
 package cn.hoshiikunn.ezshop.modules.sys.service.impl;
 
 import cn.hoshiikunn.ezshop.exception.BusinessException;
+import cn.hoshiikunn.ezshop.modules.security.authz.AuthzCacheService;
 import cn.hoshiikunn.ezshop.modules.sys.dao.SysMenuDao;
 import cn.hoshiikunn.ezshop.modules.sys.dao.SysRoleMenuDao;
 import cn.hoshiikunn.ezshop.modules.sys.entity.SysMenuEntitySys;
 import cn.hoshiikunn.ezshop.modules.sys.entity.SysRoleMenuEntity;
+import cn.hoshiikunn.ezshop.modules.sys.service.SysUserRoleService;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
@@ -52,11 +54,17 @@ public class SysRoleMenuSaveOrUpdateTest {
     @Mock
     private SysRoleMenuDao roleMenuDao;
 
+    @Mock
+    private SysUserRoleService userRoleService;
+
+    @Mock
+    private AuthzCacheService authzCacheService;
+
     private SysRoleMenuServiceImpl service;
 
     @BeforeEach
     void setUp() {
-        service = spy(new SysRoleMenuServiceImpl(menuDao));
+        service = spy(new SysRoleMenuServiceImpl(menuDao, userRoleService, authzCacheService));
         ReflectionTestUtils.setField(service, "baseMapper", roleMenuDao);
     }
 
@@ -106,10 +114,13 @@ public class SysRoleMenuSaveOrUpdateTest {
         doNothing().when(service).deleteByRoleId(anyLong());
         doReturn(true).when(service).saveBatch(anyCollection());
         when(menuDao.selectByIds(anyCollection())).thenReturn(Arrays.asList(menu(100L), menu(101L)));
+        Set<Long> userIds = Collections.singleton(1L);
+        when(userRoleService.getUserIdsByRoleId(ROLE_ID)).thenReturn(userIds);
 
         service.saveOrUpdate(ROLE_ID, new HashSet<>(Arrays.asList(100L, 101L)));
 
         verify(service).deleteByRoleId(ROLE_ID);
+        verify(authzCacheService).evict(userIds);
         @SuppressWarnings("unchecked")
         ArgumentCaptor<Collection<SysRoleMenuEntity>> captor = ArgumentCaptor.forClass(Collection.class);
         verify(service).saveBatch(captor.capture());

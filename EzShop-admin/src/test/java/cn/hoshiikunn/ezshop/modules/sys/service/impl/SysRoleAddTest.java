@@ -1,6 +1,7 @@
 package cn.hoshiikunn.ezshop.modules.sys.service.impl;
 
 import cn.hoshiikunn.ezshop.exception.BusinessException;
+import cn.hoshiikunn.ezshop.modules.security.authz.AuthzCacheService;
 import cn.hoshiikunn.ezshop.modules.sys.dao.SysRoleDao;
 import cn.hoshiikunn.ezshop.modules.sys.dto.role.SysRoleDTO;
 import cn.hoshiikunn.ezshop.modules.sys.entity.SysRoleEntitySys;
@@ -48,13 +49,16 @@ public class SysRoleAddTest {
     private SysUserRoleService userRoleService;
 
     @Mock
+    private AuthzCacheService authzCacheService;
+
+    @Mock
     private SysRoleDao roleDao;
 
     private SysRoleServiceImpl service;
 
     @BeforeEach
     void setUp() {
-        service = new SysRoleServiceImpl(roleMenuService, userRoleService);
+        service = new SysRoleServiceImpl(roleMenuService, userRoleService, authzCacheService);
         ReflectionTestUtils.setField(service, "baseMapper", roleDao);
         ReflectionTestUtils.setField(service, "entityClass", SysRoleEntitySys.class);
         TableInfoHelper.initTableInfo(new MapperBuilderAssistant(new MybatisConfiguration(), ""),
